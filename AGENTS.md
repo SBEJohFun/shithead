@@ -15,7 +15,7 @@
 | `src/rules.ts` | `effectiveRank` überspringt Dreien. `canPlay` prüft den Wert gegen den wirksamen Rang. |
 | `src/game.ts` | `newGame(1–3)` verteilt die Karten, `openPile` deckt die Startkarte auf. Platz 0 ist der Mensch. `play` akzeptiert einen Index aus `legalIndices`, `"take"` oder bei `pendingDraw` nur `"draw"`. `finished` enthält die Reihenfolge, `loser` den letzten Platz. |
 | `src/bot.ts` | `chooseMove(game, strategy)` wählt den Bot-Zug für `einfach` oder `normal`. Schwer nutzt vorerst Einfach. |
-| `src/table.ts` | `startGame(strategy, count)` steuert die Partie, Anzeige und Bot-Timer. Beim Neustart bleiben Strategie und Anzahl erhalten. |
+| `src/table.ts` | `startGame(strategy, count)` steuert die Partie, das automatische Nachziehen mit Animation und die Bot-Timer. Beim Neustart bleiben Strategie und Anzahl erhalten. |
 | `src/motion.ts` | Kartenanimationen, Ziehen mit Maus und Touch sowie Abbruch beim Seitenwechsel |
 | `tests/*.test.mjs` | Regeltests mit Node.js 22.16 oder neuer nach dem TypeScript-Build |
 | `src/cards.ts` | 52 Karten mit eindeutigen IDs wie `AS` (Pik Ass) und Darstellung der Vorderseiten |

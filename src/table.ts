@@ -8,7 +8,7 @@ const hand = document.querySelector<HTMLElement>("#hand")!;
 const playButton = document.querySelector<HTMLButtonElement>("#play")!;
 const takeButton = document.querySelector<HTMLButtonElement>("#take")!;
 const pile = document.querySelector<HTMLElement>("#pile")!;
-const deck = document.querySelector<HTMLButtonElement>(".deck")!;
+const deck = document.querySelector<HTMLElement>(".deck")!;
 const opponents = document.querySelector<HTMLElement>("#opponents")!;
 const seat = document.querySelector<HTMLTemplateElement>("#bot-seat")!;
 const status = document.querySelector<HTMLElement>("#status")!;
@@ -59,7 +59,7 @@ async function submit(move: Move, from?: DOMRect) {
   const who = turn === 0 ? "Du" : "Bot " + turn;
   const cards = cardsAt(turn);
   busy = true;
-  playButton.disabled = takeButton.disabled = deck.disabled = true;
+  playButton.disabled = takeButton.disabled = true;
   let result = "";
   if (typeof move === "number") {
     const card = player[zone(player)][move];
@@ -81,21 +81,24 @@ async function submit(move: Move, from?: DOMRect) {
     if (session !== current) return;
     play(game, move);
     result = who + (turn ? " nimmt auf." : " nimmst auf.");
-  } else {
-    const start = from ?? deck.getBoundingClientRect();
+  }
+  if (session !== current) return;
+
+  // Auch bei einem Extrazug erst vollständig nachziehen und die Animation abwarten.
+  while (game.pendingDraw) {
+    const start = deck.getBoundingClientRect();
     play(game, "draw");
-    result = who + (turn ? " zieht nach." : " ziehst nach.");
     render(result);
     status.textContent = who + (turn ? " zieht nach" : " ziehst nach");
     const target = cardsAt(turn).querySelectorAll<HTMLElement>(".card")[player.hand.length - 1];
     target.style.visibility = "hidden";
     await fly(start, target, turn === 0 ? player.hand.at(-1) : undefined);
+    if (session !== current) return;
   }
-  if (session !== current) return;
   busy = false;
   render(result);
   if (game.loser === undefined && game.turn !== 0) {
-    timer = window.setTimeout(() => submit(chooseMove(game, strategy)), game.pendingDraw ? 120 : 690);
+    timer = window.setTimeout(() => submit(chooseMove(game, strategy)), 690);
   }
 }
 
@@ -162,7 +165,7 @@ function renderHand(choices: number[]) {
 }
 
 function render(result: string) {
-  const { loser, turn, pendingDraw, finished } = game;
+  const { loser, turn, finished } = game;
   const active = !busy && loser === undefined && turn === 0;
   const choices = active ? legalIndices(game) : [];
   const top = game.pile.at(-1);
@@ -173,28 +176,26 @@ function render(result: string) {
   else pile.setAttribute("aria-label", "Leere Ablage");
   document.querySelector("#remaining")!.textContent = String(game.draw.length);
   deck.classList.toggle("empty", !game.draw.length);
-  deck.disabled = !active || !pendingDraw;
   renderBots();
   renderHand(choices);
 
   status.textContent = turnStatus(choices);
   message.textContent = result;
   const restart = loser !== undefined || finished.includes(0);
-  playButton.disabled = !restart && (!active || (!pendingDraw && !choices.length));
-  playButton.querySelector("span")!.textContent = restart ? "Neue Partie" : pendingDraw && !turn ? "Nachziehen" : "Karte spielen";
-  takeButton.disabled = !active || !!pendingDraw || !!choices.length;
+  playButton.disabled = !restart && !choices.length;
+  playButton.querySelector("span")!.textContent = restart ? "Neue Partie" : "Karte spielen";
+  takeButton.disabled = !active || !!choices.length;
   pile.classList.toggle("takeable", !takeButton.disabled);
 }
 
 function turnStatus(choices: number[]) {
-  const { turn, loser, finished, pendingDraw } = game;
+  const { turn, loser, finished } = game;
   const place = finished.indexOf(0) + 1;
   const standing = place === 1 ? "Du hast gewonnen!" : "Du bist auf Platz " + place + ".";
   if (loser === 0) return "Du hast verloren. Bot " + finished[0] + " gewinnt!";
   if (loser !== undefined) return standing + " Bot " + loser + " verliert.";
-  if (turn) return (place ? standing + " " : "") + "Bot " + turn + (pendingDraw ? " zieht nach" : " ist am Zug");
+  if (turn) return (place ? standing + " " : "") + "Bot " + turn + " ist am Zug";
   if (busy) return "Karten werden verteilt";
-  if (pendingDraw) return "Ziehe eine Karte auf deine Hand";
   if (!choices.length) return "Nimm die Ablage auf";
   const rank = effectiveRank(game.pile);
   const rule = !rank || rank === "2" ? "Freie Wahl" : rank === "7" ? "Unter 7" :
@@ -204,21 +205,16 @@ function turnStatus(choices: number[]) {
 
 playButton.onclick = () => {
   if (game.loser !== undefined || game.finished.includes(0)) return startGame(strategy, game.players.length - 1);
-  if (game.pendingDraw) return submit("draw");
   const checked = hand.querySelector<HTMLInputElement>("input:checked");
   if (checked) submit(Number(checked.value));
 };
 takeButton.onclick = () => submit("take");
-deck.onclick = () => submit("draw");
 
-function toHand(e: PointerEvent, move: "draw" | "take") {
-  if (busy || (move === "draw" ? deck : takeButton).disabled) return;
+pile.onpointerdown = e => {
+  if (busy || takeButton.disabled) return;
   beginDrag(e, {
-    face: move === "draw" ? deck : pile, target: hand,
-    card: move === "take" ? game.pile.at(-1) : undefined,
-    drop: from => submit(move, from),
-    reject: () => { message.textContent = "Lass die Karte über deiner Hand los."; },
+    face: pile, target: hand, card: game.pile.at(-1),
+    drop: from => submit("take", from),
+    reject: () => { message.textContent = "Lass die Ablage über deiner Hand los."; },
   });
-}
-deck.onpointerdown = e => toHand(e, "draw");
-pile.onpointerdown = e => toHand(e, "take");
+};

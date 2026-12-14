@@ -81,7 +81,7 @@
             <figcaption>Ablagestapel</figcaption>
           </figure>
           <figure>
-            <button type="button" class="card back deck" aria-label="Karte nachziehen" disabled><span id="remaining"></span></button>
+            <div class="card back deck"><span id="remaining"></span></div>
             <figcaption>Nachziehstapel</figcaption>
           </figure>
         </div>
@@ -112,7 +112,7 @@
     <ol>
       <li><strong>Vorbereitung</strong> – Jede Person erhält drei Handkarten, drei offene und drei verdeckte Tischkarten. Die übrigen Karten bilden den Nachziehstapel. Die erste Karte kommt offen auf die Ablage. Eine 10 räumt sofort ab, eine 8 gibt nur den Wert vor. Du beginnst.</li>
       <li><strong>Karten ablegen</strong> – Ziehe eine Karte auf die Ablage oder wähle sie aus und drücke „Karte spielen“. Auf den leeren Ablagestapel darfst du eine beliebige Karte legen. Sonst muss der Kartenwert gleich hoch oder höher sein. Auf eine 9 passt zum Beispiel eine 9 oder ein Bube, aber keine 8. Sonderkarten können diese Regel ändern.</li>
-      <li><strong>Zug beenden</strong> – Ziehe die oberste Karte vom Nachziehstapel auf deine Hand oder tippe den Stapel an, bis du wieder mindestens drei Handkarten hast oder der Stapel leer ist. Kannst du keine passende Karte legen, nimmst du den gesamten Ablagestapel auf die Hand. Danach ist die nächste Person am Zug.</li>
+      <li><strong>Zug beenden</strong> – Nach dem Ablegen ziehst du automatisch nach, bis du wieder mindestens drei Handkarten hast oder der Stapel leer ist. Kannst du keine passende Karte legen, nimmst du den gesamten Ablagestapel auf die Hand. Danach ist die nächste Person am Zug.</li>
       <li><strong>Tischkarten spielen</strong> – Sobald der Nachziehstapel leer ist, spielst du deine restlichen Handkarten, danach die offenen und zuletzt die verdeckten Tischkarten. Decke eine verdeckte Karte erst beim Spielen auf. Passt sie nicht, nimmst du diese Karte und den Ablagestapel auf die Hand.</li>
     </ol>
     <h3>Sonderkarten</h3>
@@ -121,7 +121,7 @@
       <li><strong>3 – durchsichtig</strong> – Du kannst die 3 auf jede Karte legen. Für den nächsten Zug zählt die letzte Karte unter den Dreien. Liegt dort eine 9, gilt weiter die 9. Liegen nur Dreien auf dem Stapel, darfst du jede Karte legen.</li>
       <li><strong>7 – kleiner</strong> – Nur auf kleinere Werte. Danach muss eine kleinere Karte folgen. Auch nach einer 3 gilt diese Grenze weiter.</li>
       <li><strong>8 – aussetzen</strong> – Nur auf kleinere Werte und nie auf eine wirksame 7. Die nächste Person setzt einmal aus. Auch nach einer 3 gilt weiter über 8, ohne erneutes Aussetzen.</li>
-      <li><strong>10 – abräumen</strong> – Entferne die Ablage, ziehe nach und spiele erneut.</li>
+      <li><strong>10 – abräumen</strong> – Die Ablage wird entfernt. Nach dem automatischen Nachziehen bist du wieder am Zug.</li>
     </ul>
     <p class="rules-note">2, 3 und 10 sind immer erlaubt. Die Stufe Schwer spielt derzeit wie Einfach.</p>
     <button class="primary" popovertarget="rules" popovertargetaction="hide">Zurück zum Tisch</button>

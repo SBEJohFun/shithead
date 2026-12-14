@@ -281,11 +281,11 @@ strong { color: var(--primary); }
 button:disabled, input:disabled { cursor: default; }
 
 #hand { min-height: calc(var(--width) * 1.4); border-radius: 14px; }
-#hand label, .deck, #pile.takeable { touch-action: none; -webkit-touch-callout: none; }
+#hand label, #pile.takeable { touch-action: none; -webkit-touch-callout: none; }
 #hand input:disabled { pointer-events: none; }
-#hand input:enabled, #pile.takeable, .deck:enabled { cursor: grab; }
-.deck { padding: 0; min-height: 0; grid-template-columns: 100%; }
-.deck:enabled, .over, #pile.over { outline: 3px solid var(--primary); outline-offset: 5px; }
+#hand input:enabled, #pile.takeable { cursor: grab; }
+.deck { grid-template-columns: 100%; }
+.over, #pile.over { outline: 3px solid var(--primary); outline-offset: 5px; }
 .over { background-color: #b8ef7726; }
 .dragging { opacity: .25; }
 .floating { position: fixed; pointer-events: none; z-index: 10; box-shadow: 0 10px 24px #0006; }
