@@ -1,8 +1,9 @@
-name: Frontend-Vorschau auf GitHub Pages
+name: Shithead auf GitHub Pages
 
 on:
   push:
-    branches: [frontend-test]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
