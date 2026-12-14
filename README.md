@@ -9,12 +9,24 @@ Ein Browser-Kartenspiel als Schulprojekt der Staatlichen Berufsschule Erlangen. 
 
 ## Ablauf und Grundregeln
 
-Öffne **Spielen** und wähle **Einfach**, **Normal** oder **Schwer**. Am Kartentisch kannst du Karten auswählen und die Spielregeln öffnen. Die Anbindung der Bot- und Spiellogik ist noch in Arbeit.
+Öffne **Spielen** und wähle **Einfach**, **Normal** oder **Schwer**. Du beginnst und spielst pro Zug eine Karte. Alle Stufen nutzen vorerst denselben Bot, der zufällig unter den erlaubten Zügen wählt.
 
 1. Werde alle Karten los. Wer zuletzt noch Karten hat, verliert.
 2. Lege in deinem Zug eine gleich hohe oder höhere Karte auf den Ablagestapel. Sonderkarten können diese Grundregel ändern.
 3. Kannst du keine passende Karte legen, nimmst du den Ablagestapel auf die Hand.
 4. Ist der Nachziehstapel leer, spielst du zuerst deine Handkarten, dann die offenen und zuletzt die verdeckten Tischkarten.
+
+5. Ziehe nach jedem erfolgreichen Zug nach Möglichkeit auf drei Handkarten nach. Passt eine verdeckte Karte nicht, nimm sie zusammen mit der Ablage auf.
+
+### Sonderkarten
+
+- **2** passt immer und gibt den Wert frei. Die Ablage bleibt liegen.
+- **3** passt immer. Der letzte Wert vor allen Dreien gilt weiter, ohne einen Aussetzer zu wiederholen.
+- **7** darf nur auf kleinere Werte. Danach muss eine kleinere Karte folgen.
+- **8** darf nur auf kleinere Werte und nie auf eine wirksame 7. Der Gegner setzt einmal aus. Anschließend gilt höher als 8.
+- **10** passt immer, entfernt die Ablage und gibt dir nach dem Nachziehen einen weiteren Zug.
+
+Bei freier Wahl darf jede Karte beginnen. Die 2, 3 und 10 bleiben bei jeder Einschränkung erlaubt.
 
 ## Kartenassets
 

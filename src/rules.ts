@@ -1,0 +1,21 @@
+import type { Card } from "./cards.js";
+import { ranks } from "./cards.js";
+
+type Rank = Card["rank"];
+
+// Dreien ändern nur die sichtbare Karte. Aktionen gelten ausschließlich beim Legen.
+export function effectiveRank(pile: readonly Card[]): Rank | undefined {
+  for (let i = pile.length - 1; i >= 0; i--) {
+    const rank = pile[i].rank;
+    if (rank !== "3") return rank;
+  }
+}
+
+export function canPlay(rank: Rank, on: Rank | undefined): boolean {
+  if (rank === "2" || rank === "3" || rank === "10") return true;
+  if (!on || on === "2") return true;
+  const difference = ranks.indexOf(rank) - ranks.indexOf(on);
+  if (on === "7") return difference < 0;
+  if (rank === "7" || rank === "8") return difference > 0;
+  return difference >= 0;
+}

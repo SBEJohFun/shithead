@@ -32,7 +32,7 @@
       <a class="back-link" href="#menue">← Zurück</a>
     </section>
 
-    <section id="game" aria-label="Spielvorschau" hidden>
+    <section id="game" aria-label="Spiel" hidden>
       <header>
         <a class="back-link" href="#menue">← Hauptmenü</a>
         <button popovertarget="rules">
@@ -42,7 +42,7 @@
           Spielregeln
         </button>
       </header>
-      <!-- Feste Beispielkarten, bis die Spiellogik angebunden ist. -->
+
       <section class="table" aria-label="Kartentisch">
         <div class="opponent">
           <div class="name">
@@ -52,58 +52,38 @@
             </svg>
             Bot <span id="bot-level"></span>
           </div>
-          <div class="fan" role="img" aria-label="Drei verdeckte Handkarten">
-            <div class="card back"></div>
-            <div class="card back"></div>
-            <div class="card back"></div>
-          </div>
+          <div class="fan"></div>
+          <small id="opponent-count"></small>
         </div>
 
         <div class="piles">
           <figure>
-            <div id="pile" class="card" role="img" data-card="7H"></div>
+            <div id="pile" class="card" role="img"></div>
             <figcaption>Ablagestapel</figcaption>
           </figure>
           <figure>
-            <div class="card back deck"><span>24</span></div>
+            <div class="card back deck"><span id="remaining"></span></div>
             <figcaption>Nachziehstapel</figcaption>
           </figure>
         </div>
 
         <div class="player">
           <p id="status" role="status">Du bist am Zug</p>
-          <div id="hand" role="radiogroup" aria-label="Deine Handkarten">
-            <label>
-              <input type="radio" name="card" value="10S">
-              <span class="card" aria-hidden="true"></span>
-            </label>
-            <label>
-              <input type="radio" name="card" value="JD">
-              <span class="card" aria-hidden="true"></span>
-            </label>
-            <label>
-              <input type="radio" name="card" value="8C" checked>
-              <span class="card" aria-hidden="true"></span>
-            </label>
-            <label>
-              <input type="radio" name="card" value="QH">
-              <span class="card" aria-hidden="true"></span>
-            </label>
-          </div>
+          <div id="hand" role="radiogroup"></div>
         </div>
       </section>
 
       <div class="actions">
-        <button class="primary" popovertarget="preview">
+        <button class="primary" id="play">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
-          Karte spielen
+          <span>Karte spielen</span>
         </button>
-        <button popovertarget="preview">
+        <button id="take">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
           Stapel aufnehmen
         </button>
       </div>
-      <p class="note">Vorschau · Du kannst Karten auswählen. Der Bot spielt noch nicht.</p>
+      <p class="note" id="message"></p>
     </section>
   </main>
 
@@ -111,15 +91,17 @@
     <h2 id="rules-title">Spielregeln</h2>
     <p><strong>Ziel</strong> Werde alle Karten los. Wer zuletzt noch Karten hat, verliert.</p>
     <p><strong>Dein Zug</strong> Lege eine gleich hohe oder höhere Karte auf den Ablagestapel. Sonderkarten können diese Regel ändern.</p>
+    <p><strong>2 · Neustart</strong> Immer erlaubt. Danach ist jeder Wert möglich.</p>
+    <p><strong>3 · Unsichtbar</strong> Immer erlaubt. Der letzte Wert vor den Dreien gilt weiter. Eine 8 lässt niemanden erneut aussetzen.</p>
+    <p><strong>7 · Kleiner</strong> Nur auf kleinere Werte. Danach muss eine kleinere Karte folgen.</p>
+    <p><strong>8 · Aussetzen</strong> Nur auf kleinere Werte und nie auf eine wirksame 7. Der Gegner setzt einmal aus. Danach muss der Wert höher als 8 sein.</p>
+    <p><strong>10 · Abräumen</strong> Immer erlaubt. Entferne die Ablage, ziehe nach und spiele erneut.</p>
+    <p>Nach jedem erfolgreichen Zug ziehst du nach Möglichkeit auf drei Handkarten nach. Passt eine blind gespielte Karte nicht, nimmst du sie mit der Ablage auf.</p>
     <p><strong>Keine passende Karte?</strong> Nimm den Ablagestapel auf die Hand.</p>
     <p><strong>Spielende</strong> Ist der Nachziehstapel leer, spielst du zuerst deine Handkarten, dann die offenen und zuletzt die verdeckten Tischkarten.</p>
     <button class="primary" popovertarget="rules" popovertargetaction="hide">Zurück zum Tisch</button>
   </section>
 
-  <section popover id="preview" aria-labelledby="preview-title">
-    <h2 id="preview-title">Tischvorschau</h2>
-    <p>Du kannst Karten auswählen und die Regeln nachlesen. Spielzüge sind in dieser Vorschau noch deaktiviert.</p>
-    <button class="primary" popovertarget="preview" popovertargetaction="hide">Zurück zum Tisch</button>
-  </section>
+
 </body>
 </html>
