@@ -84,3 +84,28 @@ test("Ohne passenden Zug muss auch Normal aufnehmen", () => {
   g.pile = cards("AD");
   assert.equal(normal(g), "take");
 });
+
+for (const strategy of ["einfach", "normal"]) {
+  test(strategy + " spielt gleiche Werte zusammen, aber verdeckt einzeln", () => {
+    const g = setup("6D","6S","6C");
+    const move = chooseMove(g, strategy);
+    assert.deepEqual(move, [0,1,2]);
+    play(g, move);
+    assert.equal(g.pile.length, 3);
+    play(g, "take");
+    g.bot.blind = cards("8C","8D");
+    assert.equal(typeof chooseMove(g, strategy), "number");
+  });
+
+  test(strategy + " nimmt ein einzelnes Ass freiwillig, um die 2 zu behalten", () => {
+    const g = setup("2D","4S","6C");
+    g.pile = cards("AS");
+    g.draw = cards("8D");
+    g.human.hand = cards("9D");
+    const move = chooseMove(g, strategy);
+    assert.equal(move, "take");
+    play(g, move);
+    assert.deepEqual(g.bot.hand, cards("2D","4S","6C","AS"));
+    assert.equal(g.turn, "human");
+  });
+}

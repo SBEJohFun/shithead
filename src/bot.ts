@@ -29,14 +29,15 @@ function bestBlock(game: Game, cards: Card[], options: number[]): number {
 
     // Extrazüge nur mit bekannten eigenen Folgekarten planen.
     const on = rank === "8" ? "8" : undefined;
-    const remaining = cards.filter((_, i) => i !== index);
+    const remaining = cards.filter(c => c.rank !== rank);
     const follow = remaining.length || game.draw.length ? remaining : bot.open;
     const playable = follow.filter(c => canPlay(c.rank, on));
     if (!playable.length) {
       // Keine passende Folgekarte nach einer 8 würde zur Aufnahme zwingen.
       return follow.length && !game.draw.length ? Infinity : replies(on);
     }
-    if (!game.draw.length && bot.hand.length + bot.open.length + bot.blind.length === 2) return -1;
+    const left = remaining.length + (cards === bot.hand ? bot.open.length : 0) + bot.blind.length;
+    if (!game.draw.length && left === 1) return -1;
     return Math.min(...playable.map(c => {
       if (c.rank === "10") return replies(undefined);
       return replies(c.rank === "3" ? on : c.rank);
@@ -53,13 +54,26 @@ export function chooseMove(game: Game, strategy: Strategy = "einfach"): Move {
   const options = legalIndices(game);
   if (!options.length) return "take";
   const area = zone(game.bot);
-  if (strategy === "einfach" || area === "blind") {
-    return options[Math.floor(Math.random() * options.length)];
-  }
+  const randomIndex = () => options[Math.floor(Math.random() * options.length)];
+  if (area === "blind") return randomIndex();
+
   const cards = game.bot[area];
-  options.sort((a, b) => discardOrder.indexOf(cards[a].rank) - discardOrder.indexOf(cards[b].rank));
   const { hand, open, blind } = game.human;
-  return hand.length + open.length + blind.length <= 6
-    ? bestBlock(game, cards, options)
-    : options[0];
+  const endgame = hand.length + open.length + blind.length <= 6;
+
+  // Ein einzelnes Ass mitnehmen, wenn sonst eine wertvolle Sonderkarte nötig wäre.
+  if (!endgame && area === "hand" && game.draw.length && game.pile.length === 1 &&
+      game.pile[0].rank === "A" && options.every(i => cards[i].rank !== "A")) {
+    return "take";
+  }
+
+  let index: number;
+  if (strategy === "einfach") {
+    index = randomIndex();
+  } else {
+    options.sort((a, b) => discardOrder.indexOf(cards[a].rank) - discardOrder.indexOf(cards[b].rank));
+    index = endgame ? bestBlock(game, cards, options) : options[0];
+  }
+  const group = options.filter(i => cards[i].rank === cards[index].rank);
+  return group.length > 1 ? group : index;
 }

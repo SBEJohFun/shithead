@@ -44,7 +44,7 @@ test("7 bleibt durch mehrere Dreien wirksam, ungültige Züge ändern nichts", (
   assert.deepEqual(legalIndices(g), [0]);
   const before = structuredClone(g);
   assert.throws(() => play(g, 1));
-  assert.throws(() => play(g, "take"));
+  assert.throws(() => play(g, [0, 1]));
   assert.deepEqual(g, before);
 });
 
@@ -97,4 +97,57 @@ test("Aufnehmen, offene und blinde Karten, Sieg mit letzter 10", () => {
   play(last, 0);
   assert.equal(last.winner, "human");
   assert.throws(() => play(last, 0));
+});
+
+test("Zwei Sechsen gemeinsam ablegen und erst danach auf drei nachziehen", () => {
+  const g = setup("6S","4S","6H");
+  g.draw = cards("8D","2C","AH");
+  play(g, [2,0]);
+  assert.deepEqual(g.pile, cards("6H","6S"));
+  assert.deepEqual(g.human.hand, cards("4S","AH","2C"));
+  assert.equal(g.turn, "bot");
+});
+
+test("Gemischte, doppelte, leere und verdeckte Mehrfachauswahl bleibt ohne Folgen", () => {
+  const g = setup("6S","4S","6H");
+  const before = structuredClone(g);
+  for (const move of [[], [0,0], [1,2], [0,3], "take"]) {
+    assert.throws(() => play(g, move));
+    assert.deepEqual(g, before);
+  }
+  g.human.blind = cards("5S","5H");
+  g.human.hand = [];
+  assert.throws(() => play(g, [0,1]));
+  assert.equal(g.human.blind.length, 2);
+});
+
+test("Freiwillig aufnehmen trotz passender Karte wechselt den Zug", () => {
+  const g = setup("6S");
+  g.pile = cards("4S","5S");
+  assert.deepEqual(legalIndices(g), [0]);
+  play(g, "take");
+  assert.deepEqual(g.human.hand, cards("6S","4S","5S"));
+  assert.deepEqual(g.pile, []);
+  assert.equal(g.turn, "bot");
+});
+
+test("Gleiche offene Karten können gemeinsam die Partie beenden", () => {
+  const g = setup();
+  g.human.open = cards("7H","7S");
+  g.pile = cards("6D");
+  play(g, [0,1]);
+  assert.equal(g.winner, "human");
+  assert.equal(g.pile.length, 3);
+});
+
+test("Zwei Zehnen räumen gemeinsam ab und geben einen Extrazug", () => {
+  const g = setup("10D","10C","4S");
+  g.pile = cards("AH");
+  g.draw = cards("7D","9H");
+  play(g, [0,1]);
+  assert.equal(g.pile.length, 0);
+  assert.equal(g.human.hand.length, 3);
+  assert.equal(g.turn, "human");
+  play(g, 0);
+  assert.equal(g.turn, "bot");
 });

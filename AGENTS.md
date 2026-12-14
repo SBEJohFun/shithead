@@ -13,7 +13,7 @@
 | `index.html` | Hauptmenü, Bot-Auswahl und Kartentisch |
 | `src/menu.ts` | Navigation, Menü-Emblem und Start der Partie |
 | `src/rules.ts` | `effectiveRank` überspringt Dreien. `canPlay` prüft den Wert gegen den wirksamen Rang. |
-| `src/game.ts` | `newGame`, `legalIndices` und `play` verwalten die Partie. Ein Zug ist ein Index im aktiven Kartenbereich oder `"take"`. |
+| `src/game.ts` | `newGame`, `legalIndices` und `play` verwalten die Partie. Ein Zug ist ein Index, eine Liste verschiedener Indizes für gleichrangige Karten im aktiven Bereich oder bei nicht leerer Ablage `"take"`. |
 | `src/bot.ts` | `chooseMove(game, strategy)` wählt den Bot-Zug für `einfach` oder `normal`. `startGame(strategy)` behält die Strategie beim Neustart bei. |
 | `src/table.ts` | Verbindet den Kartentisch mit dem Spielzustand und steuert den Bot-Timer. |
 | `tests/*.test.mjs` | Regeltests mit Node.js 22.16 oder neuer nach dem TypeScript-Build |

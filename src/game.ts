@@ -37,17 +37,13 @@ export function legalIndices(game: Game): number[] {
     area === "blind" || canPlay(card.rank, on) ? [index] : []);
 }
 
-export type Move = number | "take";
+export type Move = number | readonly number[] | "take";
 
 export function play(game: Game, move: Move): string {
   const { turn, pile, draw } = game;
   const player = game[turn];
   const next = turn === "human" ? "bot" : "human";
-  const choices = legalIndices(game);
   if (game.winner) throw new Error("Die Partie ist beendet.");
-  if (move === "take" ? choices.length || !pile.length : !choices.includes(move)) {
-    throw new Error("Dieser Zug ist nicht erlaubt.");
-  }
 
   function take() {
     player.hand.push(...pile.splice(0));
@@ -55,11 +51,29 @@ export function play(game: Game, move: Move): string {
     return turn === "human" ? "Du nimmst auf." : "Der Bot nimmt auf.";
   }
 
-  if (move === "take") return take();
+  if (move === "take") {
+    if (!pile.length) throw new Error("Die Ablage ist leer.");
+    return take();
+  }
+
   const area = zone(player);
-  const [card] = player[area].splice(move, 1);
+  const indices = typeof move === "number" ? [move] : [...move];
+  const choices = legalIndices(game);
+  if (!indices.length || new Set(indices).size !== indices.length ||
+      (area === "blind" && indices.length !== 1) ||
+      !indices.every(i => choices.includes(i))) {
+    throw new Error("Ungültige Kartenauswahl.");
+  }
+  const cards = indices.map(i => player[area][i]);
+  const [card] = cards;
+  if (!cards.every(c => c.rank === card.rank)) {
+    throw new Error("Alle Karten müssen denselben Wert haben.");
+  }
+
+  // Erst vollständig prüfen, dann von hinten entfernen, damit die Indizes stimmen.
   const valid = canPlay(card.rank, effectiveRank(pile));
-  pile.push(card);
+  for (const i of indices.sort((a, b) => b - a)) player[area].splice(i, 1);
+  pile.push(...cards);
   if (!valid) return card.label + " passt nicht. " + take();
 
   const rank = card.rank;
@@ -74,5 +88,5 @@ export function play(game: Game, move: Move): string {
   const action = turn === "human" ? "Du spielst " : "Der Bot spielt ";
   const effect = rank === "10" ? " Ablage entfernt." :
     rank === "8" ? (next === "human" ? " Du setzt aus." : " Der Bot setzt aus.") : "";
-  return action + card.label + "." + (game.winner ? "" : effect);
+  return action + cards.map(c => c.label).join(", ") + "." + (game.winner ? "" : effect);
 }

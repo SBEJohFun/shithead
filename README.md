@@ -9,15 +9,15 @@ Ein Browser-Kartenspiel als Schulprojekt der Staatlichen Berufsschule Erlangen. 
 
 ## Ablauf und Grundregeln
 
-Öffne **Spielen** und wähle **Einfach**, **Normal** oder **Schwer**. Die Regeln findest du oben rechts unter **Spielregeln**. Du beginnst und spielst pro Zug eine Karte. Auf **Einfach** wählt der Bot zufällig einen erlaubten Zug. **Schwer** nutzt bis zur Abstimmung seiner Strategie ebenfalls diesen Bot.
+Öffne **Spielen** und wähle **Einfach**, **Normal** oder **Schwer**. Die Regeln findest du oben rechts unter **Spielregeln**. Du beginnst. Beide Bots legen passende Karten gleichen Werts gemeinsam ab. Solange noch Karten zum Nachziehen da sind und du mehr als sechs Karten hast, nehmen sie ein einzelnes Ass freiwillig auf, wenn sie sonst eine Sonderkarte einsetzen müssten. Auf **Einfach** wählt der Bot den spielbaren Wert zufällig. **Schwer** nutzt bis zur Abstimmung seiner Strategie ebenfalls diesen Bot.
 
 Auf **Normal** spielt der Bot zuerst niedrige Karten. Sobald du insgesamt höchstens sechs Hand- und Tischkarten hast, versucht er, dir möglichst wenige Antworten zu lassen. Er berücksichtigt spielbare offene Tischkarten und plant bei 8 und 10 eine Folgekarte ein. Bei unbekannten Karten vergleicht er die erlaubten Ränge, ohne gespielte Karten mitzuzählen.
 
 Werde alle deine Karten los. Wer als Letztes noch Karten hat, verliert.
 
 1. **Vorbereitung** – Jede Person erhält drei Handkarten, drei offene und drei verdeckte Tischkarten. Die übrigen Karten bilden den Nachziehstapel.
-2. **Karten ablegen** – Auf den leeren Ablagestapel darfst du eine beliebige Karte legen. Sonst muss der Kartenwert gleich hoch oder höher sein. Auf eine 9 passt zum Beispiel eine 9 oder ein Bube, aber keine 8. Sonderkarten können diese Regel ändern.
-3. **Zug beenden** – Nach dem Ablegen ziehst du vom Nachziehstapel nach, bis du wieder mindestens drei Handkarten hast oder der Stapel leer ist. Kannst du keine passende Karte legen, nimmst du den gesamten Ablagestapel auf die Hand. Danach ist die nächste Person am Zug.
+2. **Karten ablegen** – Wähle eine oder mehrere gleichwertige Handkarten oder offene Tischkarten. Verdeckte Karten spielst du einzeln. Sonderkarten wirken einmal pro Zug. Auf eine leere Ablage passt jeder Wert. Sonst muss der Kartenwert gleich hoch oder höher sein. Auf eine 9 passt zum Beispiel eine 9 oder ein Bube, aber keine 8. Sonderkarten können diese Regel ändern.
+3. **Zug beenden** – Nach dem Ablegen ziehst du vom Nachziehstapel nach, bis du wieder mindestens drei Handkarten hast oder der Stapel leer ist. Statt zu spielen darfst du in deinem Zug jederzeit die gesamte nicht leere Ablage aufnehmen. Ohne passende Karte musst du aufnehmen. Danach ist die nächste Person am Zug.
 4. **Tischkarten spielen** – Sobald der Nachziehstapel leer ist, spielst du deine restlichen Handkarten, danach die offenen und zuletzt die verdeckten Tischkarten. Decke eine verdeckte Karte erst beim Spielen auf. Passt sie nicht, nimmst du diese Karte und den Ablagestapel auf die Hand.
 
 ### Sonderkarten

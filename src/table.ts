@@ -23,7 +23,7 @@ export function startGame(level: Strategy) {
   stopGame();
   strategy = level;
   game = newGame();
-  render(strategy === "normal" ? "Der Bot blockiert ab sechs übrigen Karten." : "Wähle eine Karte.");
+  render(strategy === "normal" ? "Der Bot blockiert ab sechs übrigen Karten." : "Wähle eine oder mehrere Karten mit gleichem Wert.");
 }
 
 function submit(move: Move) {
@@ -38,6 +38,7 @@ function render(result: string) {
   const { human, bot, winner, turn } = game;
   const active = !winner && turn === "human";
   const choices = active ? legalIndices(game) : [];
+  document.querySelector("#pile-count")!.textContent = String(game.pile.length);
   const top = game.pile.at(-1);
   pile.className = top ? "card" : "card empty";
   pile.textContent = "";
@@ -65,18 +66,27 @@ function render(result: string) {
   hand.replaceChildren();
   human[area].forEach((card, i) => {
     const label = document.createElement("label");
-    const radio = document.createElement("input");
-    radio.type = "radio";
-    radio.name = "card";
-    radio.value = String(i);
-    radio.disabled = !choices.includes(i);
-    radio.checked = choices[0] === i;
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.name = "card";
+    input.value = String(i);
+    input.disabled = !choices.includes(i);
+    input.onchange = () => {
+      if (input.checked) {
+        for (const other of selected()) {
+          if (other !== input && (area === "blind" || human[area][Number(other.value)].rank !== card.rank)) {
+            other.checked = false;
+          }
+        }
+      }
+      updatePlayButton();
+    };
     const face = document.createElement("span");
     face.className = area === "blind" ? "card back" : "card";
     face.setAttribute("aria-hidden", "true");
     if (area !== "blind") renderCardFace(face, card);
-    radio.setAttribute("aria-label", area === "blind" ? "Verdeckte Karte " + (i + 1) : card.label);
-    label.append(radio, face);
+    input.setAttribute("aria-label", area === "blind" ? "Verdeckte Karte " + (i + 1) : card.label);
+    label.append(input, face);
     hand.append(label);
   });
 
@@ -87,14 +97,24 @@ function render(result: string) {
     !active ? "Der Bot ist am Zug" : !choices.length ? "Nimm die Ablage auf" :
     "Dein Zug · " + areas[area] + " · " + rule;
   message.textContent = result;
-  playButton.disabled = !winner && !choices.length;
-  playButton.querySelector("span")!.textContent = winner ? "Neue Partie" : "Karte spielen";
-  takeButton.disabled = !active || !!choices.length;
+  updatePlayButton();
+  takeButton.disabled = !active || !game.pile.length;
+}
+
+function selected() {
+  return Array.from(hand.querySelectorAll<HTMLInputElement>("input:checked"));
+}
+
+function updatePlayButton() {
+  const count = selected().length;
+  playButton.disabled = !game.winner && count === 0;
+  playButton.querySelector("span")!.textContent = game.winner ? "Neue Partie" :
+    count > 1 ? count + " Karten spielen" : "Karte spielen";
 }
 
 playButton.onclick = () => {
   if (game.winner) return startGame(strategy);
-  const checked = hand.querySelector<HTMLInputElement>("input:checked");
-  if (checked) submit(Number(checked.value));
+  const indices = selected().map(input => Number(input.value));
+  if (indices.length) submit(indices);
 };
 takeButton.onclick = () => submit("take");
