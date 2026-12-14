@@ -26,6 +26,12 @@ jobs:
           ref: feature/vertical-slice
           path: vertical-slice
           persist-credentials: false
+      # Die erste grüne Kartentisch-Demo bleibt als eigener Stand erreichbar.
+      - uses: actions/checkout@v4
+        with:
+          ref: 49f37a19dda98844e5fe12f7fdabffd36fdf914f
+          path: kartentisch-demo
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -43,6 +49,13 @@ jobs:
           sed "s@\./src/@./$assets/@g" index.html > "$preview/index.html"
           cp src/style.css "$preview/$assets/"
           npx --yes --package typescript@5.9.3 tsc src/menu.ts --strict --module ES2022 --moduleResolution bundler --target ES2022 --outDir "$preview/$assets"
+
+      - name: Frühen Kartentisch veröffentlichen
+        run: |
+          demo=vertical-slice/dist/kartentisch-demo
+          mkdir -p "$demo/src"
+          cp kartentisch-demo/index.html "$demo/"
+          cp kartentisch-demo/src/style.css "$demo/src/"
 
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -63,9 +76,12 @@ jobs:
       - name: Vorschau prüfen
         env:
           URL: ${{ steps.deployment.outputs.page_url }}frontend-test/
+          DEMO_URL: ${{ steps.deployment.outputs.page_url }}kartentisch-demo/
         run: |
           assets="src-$GITHUB_SHA"
           curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}?v=$GITHUB_SHA" | grep -F "$assets/menu.js"
           curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}$assets/style.css" | grep -F '.levels'
           curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}$assets/menu.js" | grep -F 'hashchange'
           curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}$assets/cards.js" | grep -F 'renderCardFace'
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${DEMO_URL}?v=$GITHUB_SHA" | grep -F 'aria-label="Pik 10"'
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${DEMO_URL}src/style.css" | grep -F '#174d39'
