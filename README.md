@@ -2,8 +2,8 @@
 
 Ein Browser-Kartenspiel als Schulprojekt der Staatlichen Berufsschule Erlangen. Das Frontend entsteht mit HTML, CSS und TypeScript.
 
-- [Aktuelle Frontend-Vorschau aus `main`](https://sbejohfun.github.io/shithead/frontend-test/)
-- [Spielbarer Vertical Slice](https://sbejohfun.github.io/shithead/)
+- [Hauptprodukt · aktuelle Vorschau aus `main`](https://sbejohfun.github.io/shithead/frontend-test/)
+- [Vertical Slice für Lehrkräfte · separater Prototyp](https://sbejohfun.github.io/shithead/)
 - [Video zum Vertical Slice](./Shithead_Vertical_Slice%20Johannes_Rene_Max.mp4)
 - [Kanban-Board](https://github.com/users/SBEJohFun/projects/1)
 
