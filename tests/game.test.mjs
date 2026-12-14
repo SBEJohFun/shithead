@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { deck, ranks } from "../dist/src/cards.js";
 import { effectiveRank, canPlay } from "../dist/src/rules.js";
-import { newGame, play, legalIndices } from "../dist/src/game.js";
+import { newGame, openPile, play, legalIndices } from "../dist/src/game.js";
 
 const cards = (...ids) => ids.map(id => {
   const card = deck.find(c => c.id === id);
@@ -11,11 +11,11 @@ const cards = (...ids) => ids.map(id => {
 });
 const player = (...ids) => ({ hand: cards(...ids), open: [], blind: [] });
 const setup = (...ids) => ({
-  human: player(...ids), bot: player("4H", "5H"), pile: [], draw: [], turn: "human",
+  players: [player(...ids), player("4H", "5H")], pile: [], draw: [], turn: 0, finished: [],
 });
 
 test("52 eindeutige Karten, je 3 pro Bereich, 34 zum Ziehen", () => {
-  const { human, bot, draw } = newGame();
+  const { players: [human, bot], draw } = newGame();
   const zones = [...Object.values(human), ...Object.values(bot)];
   assert.ok(zones.every(z => z.length === 3));
   assert.equal(draw.length, 34);
@@ -37,7 +37,7 @@ test("Sonderkarten, strenge Grenzen und normale Gleichstände", () => {
 test("7 bleibt durch mehrere Dreien wirksam, ungültige Züge ändern nichts", () => {
   const g = setup("3D","6C","9C");
   g.pile = cards("7S");
-  g.bot = player("3H","KC");
+  g.players[1] = player("3H","KC");
   play(g, 0);
   play(g, 0);
   assert.equal(effectiveRank(g.pile), "7");
@@ -50,11 +50,11 @@ test("7 bleibt durch mehrere Dreien wirksam, ungültige Züge ändern nichts", (
 
 test("8 überspringt genau einmal, nach 3 gilt weiterhin über 8", () => {
   const g = setup("8C","3S","5S");
-  g.bot = player("8D","9H","4S");
+  g.players[1] = player("8D","9H","4S");
   play(g, 0);
-  assert.equal(g.turn, "human");
+  assert.equal(g.turn, 0);
   play(g, 0);
-  assert.equal(g.turn, "bot");
+  assert.equal(g.turn, 1);
   assert.deepEqual(legalIndices(g), [1]);
 });
 
@@ -72,29 +72,79 @@ test("10 räumt ab und zieht vor dem Extrazug nach", () => {
   g.draw = cards("4S","8D");
   play(g, 0);
   assert.deepEqual(g.pile, []);
-  assert.equal(g.turn, "human");
-  assert.deepEqual(g.human.hand, cards("7C","9D","8D"));
+  assert.equal(g.turn, 0);
+  assert.throws(() => play(g, 1));
+  play(g, "draw");
+  assert.deepEqual(g.players[0].hand, cards("7C","9D","8D"));
   play(g, 2);
-  assert.equal(g.turn, "human");
+  play(g, "draw");
+  assert.equal(g.turn, 0);
   assert.equal(g.draw.length, 0);
 });
 
 test("Aufnehmen, offene und blinde Karten, Sieg mit letzter 10", () => {
   const g = setup();
   g.pile = cards("AS");
-  g.human.open = cards("5S");
-  g.human.blind = cards("4S");
+  g.players[0].open = cards("5S");
+  g.players[0].blind = cards("4S");
   play(g, "take");
-  assert.equal(g.human.hand.length, 1);
+  assert.equal(g.players[0].hand.length, 1);
   play(g, 0); // Bot 4
   play(g, 0); // Ass
   play(g, "take");
   play(g, 0); // offene 5
   play(g, 0); // Bot 5
   play(g, 0); // verdeckte 4 passt nicht
-  assert.deepEqual(g.human.hand, cards("5S","5H","4S"));
+  assert.deepEqual(g.players[0].hand, cards("5S","5H","4S"));
   const last = setup("10S");
   play(last, 0);
-  assert.equal(last.winner, "human");
+  assert.equal(last.loser, 1);
   assert.throws(() => play(last, 0));
+});
+
+test("Ein bis drei Bots teilen sich ein Deck. Die Startkarte löst keinen Zug aus.", () => {
+  for (const count of [1, 2, 3]) {
+    const g = newGame(count);
+    const first = openPile(g);
+    assert.equal(g.turn, 0);
+    assert.equal(g.players.length, count + 1);
+    assert.equal(g.draw.length, 51 - 9 * (count + 1));
+    assert.deepEqual(g.pile, first.rank === "10" ? [] : [first]);
+    assert.equal(new Set([first, ...g.draw, ...g.players.flatMap(p => Object.values(p).flat())]).size, 52);
+    assert.throws(() => play(g, "draw"));
+  }
+  for (const count of [0, 1.5, 4]) assert.throws(() => newGame(count));
+});
+
+test("Eine 8 überspringt nur den nächsten aktiven Platz. Wer fertig ist, scheidet aus.", () => {
+  const g = setup("8C", "KD");
+  g.players.push(player("10S"), player("AH"));
+  play(g, 0);
+  assert.equal(g.turn, 2);
+  play(g, 0);
+  assert.equal(g.turn, 3);
+  play(g, 0);
+  assert.equal(g.turn, 0);
+  play(g, "take");
+  play(g, 0);
+  assert.equal(g.turn, 0);
+  play(g, 0);
+  play(g, "take");
+  play(g, 0);
+  assert.equal(g.loser, 1);
+  assert.deepEqual(g.finished, [2, 3, 0]);
+});
+
+test("Ein Zug endet erst nach dem Nachziehen und eine 3 wiederholt keine 8", () => {
+  const g = setup("3S","4D","6H");
+  g.pile = cards("8D");
+  g.draw = cards("AS");
+  play(g, 0);
+  assert.equal(g.turn, 0);
+  assert.deepEqual(legalIndices(g), []);
+  assert.throws(() => play(g, "take"));
+  play(g, "draw");
+  assert.equal(g.turn, 1);
+  assert.equal(g.players[0].hand.at(-1).id, "AS");
+  assert.throws(() => play(g, "draw"));
 });

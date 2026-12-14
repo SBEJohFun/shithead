@@ -23,18 +23,34 @@
     </section>
 
     <section id="difficulty" class="menu" aria-labelledby="difficulty-title" hidden>
-      <h1 id="difficulty-title">Bot-Schwierigkeit</h1>
-      <nav class="levels" aria-label="Bot-Stufe wählen">
-        <a href="#einfach"><span>Einfach</span> Stufe 1</a>
-        <a href="#normal"><span>Normal</span> Stufe 2</a>
-        <a href="#schwer"><span>Schwer</span> Stufe 3</a>
-      </nav>
+      <h1 id="difficulty-title">Partie einrichten</h1>
+      <form id="setup">
+        <fieldset>
+          <legend>Anzahl der Bots</legend>
+          <div class="levels counts">
+            <label><input type="radio" name="bots" value="1" checked><span>1 Bot</span></label>
+            <label><input type="radio" name="bots" value="2"><span>2 Bots</span></label>
+            <label><input type="radio" name="bots" value="3"><span>3 Bots</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Schwierigkeit</legend>
+          <div class="levels">
+            <label><input type="radio" name="level" value="einfach" checked><span>Einfach<small>Stufe 1</small></span></label>
+            <label><input type="radio" name="level" value="normal"><span>Normal<small>Stufe 2</small></span></label>
+            <label><input type="radio" name="level" value="schwer"><span>Schwer<small>Stufe 3</small></span></label>
+          </div>
+          <p id="hint" aria-live="polite"></p>
+        </fieldset>
+        <button type="submit" class="primary">Partie starten</button>
+      </form>
       <a class="back-link" href="#menue">← Zurück</a>
     </section>
 
     <section id="game" aria-label="Spiel" hidden>
       <header>
         <a class="back-link" href="#menue">← Hauptmenü</a>
+        <span id="bot-level"></span>
         <button popovertarget="rules">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/>
@@ -44,17 +60,20 @@
       </header>
 
       <section class="table" aria-label="Kartentisch">
-        <div class="opponent">
-          <div class="name">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="4" y="7" width="16" height="13" rx="4"/>
-              <path d="M12 7V3h-2M9 12v3m6-3v3M2 12v3m20-3v3"/>
-            </svg>
-            Bot <span id="bot-level"></span>
+        <div id="opponents"></div>
+        <template id="bot-seat">
+          <div class="opponent">
+            <div class="name">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="7" width="16" height="13" rx="4"/>
+                <path d="M12 7V3h-2M9 12v3m6-3v3M2 12v3m20-3v3"/>
+              </svg>
+              <b></b>
+            </div>
+            <div class="fan"></div>
+            <small></small>
           </div>
-          <div class="fan"></div>
-          <small id="opponent-count"></small>
-        </div>
+        </template>
 
         <div class="piles">
           <figure>
@@ -62,7 +81,7 @@
             <figcaption>Ablagestapel</figcaption>
           </figure>
           <figure>
-            <div class="card back deck"><span id="remaining"></span></div>
+            <button type="button" class="card back deck" aria-label="Karte nachziehen" disabled><span id="remaining"></span></button>
             <figcaption>Nachziehstapel</figcaption>
           </figure>
         </div>
@@ -83,7 +102,7 @@
           Stapel aufnehmen
         </button>
       </div>
-      <p class="note" id="message"></p>
+      <p class="note" id="message" aria-live="polite"></p>
     </section>
   </main>
 
@@ -91,9 +110,9 @@
     <h2 id="rules-title">Spielregeln</h2>
     <p>Werde alle deine Karten los. Wer als Letztes noch Karten hat, verliert.</p>
     <ol>
-      <li><strong>Vorbereitung</strong> – Jede Person erhält drei Handkarten, drei offene und drei verdeckte Tischkarten. Die übrigen Karten bilden den Nachziehstapel.</li>
-      <li><strong>Karten ablegen</strong> – Auf den leeren Ablagestapel darfst du eine beliebige Karte legen. Sonst muss der Kartenwert gleich hoch oder höher sein. Auf eine 9 passt zum Beispiel eine 9 oder ein Bube, aber keine 8. Sonderkarten können diese Regel ändern.</li>
-      <li><strong>Zug beenden</strong> – Nach dem Ablegen ziehst du vom Nachziehstapel nach, bis du wieder mindestens drei Handkarten hast oder der Stapel leer ist. Kannst du keine passende Karte legen, nimmst du den gesamten Ablagestapel auf die Hand. Danach ist die nächste Person am Zug.</li>
+      <li><strong>Vorbereitung</strong> – Jede Person erhält drei Handkarten, drei offene und drei verdeckte Tischkarten. Die übrigen Karten bilden den Nachziehstapel. Die erste Karte kommt offen auf die Ablage. Eine 10 räumt sofort ab, eine 8 gibt nur den Wert vor. Du beginnst.</li>
+      <li><strong>Karten ablegen</strong> – Ziehe eine Karte auf die Ablage oder wähle sie aus und drücke „Karte spielen“. Auf den leeren Ablagestapel darfst du eine beliebige Karte legen. Sonst muss der Kartenwert gleich hoch oder höher sein. Auf eine 9 passt zum Beispiel eine 9 oder ein Bube, aber keine 8. Sonderkarten können diese Regel ändern.</li>
+      <li><strong>Zug beenden</strong> – Ziehe die oberste Karte vom Nachziehstapel auf deine Hand oder tippe den Stapel an, bis du wieder mindestens drei Handkarten hast oder der Stapel leer ist. Kannst du keine passende Karte legen, nimmst du den gesamten Ablagestapel auf die Hand. Danach ist die nächste Person am Zug.</li>
       <li><strong>Tischkarten spielen</strong> – Sobald der Nachziehstapel leer ist, spielst du deine restlichen Handkarten, danach die offenen und zuletzt die verdeckten Tischkarten. Decke eine verdeckte Karte erst beim Spielen auf. Passt sie nicht, nimmst du diese Karte und den Ablagestapel auf die Hand.</li>
     </ol>
     <h3>Sonderkarten</h3>
@@ -101,10 +120,10 @@
       <li><strong>2 – Neustart</strong> – Die Ablage bleibt liegen. Danach ist jeder Wert möglich.</li>
       <li><strong>3 – durchsichtig</strong> – Du kannst die 3 auf jede Karte legen. Für den nächsten Zug zählt die letzte Karte unter den Dreien. Liegt dort eine 9, gilt weiter die 9. Liegen nur Dreien auf dem Stapel, darfst du jede Karte legen.</li>
       <li><strong>7 – kleiner</strong> – Nur auf kleinere Werte. Danach muss eine kleinere Karte folgen. Auch nach einer 3 gilt diese Grenze weiter.</li>
-      <li><strong>8 – aussetzen</strong> – Nur auf kleinere Werte und nie auf eine wirksame 7. Der Gegner setzt einmal aus. Auch nach einer 3 gilt weiter über 8, ohne erneutes Aussetzen.</li>
+      <li><strong>8 – aussetzen</strong> – Nur auf kleinere Werte und nie auf eine wirksame 7. Die nächste Person setzt einmal aus. Auch nach einer 3 gilt weiter über 8, ohne erneutes Aussetzen.</li>
       <li><strong>10 – abräumen</strong> – Entferne die Ablage, ziehe nach und spiele erneut.</li>
     </ul>
-    <p class="rules-note">2, 3 und 10 sind immer erlaubt.</p>
+    <p class="rules-note">2, 3 und 10 sind immer erlaubt. Die Stufe Schwer spielt derzeit wie Einfach.</p>
     <button class="primary" popovertarget="rules" popovertargetaction="hide">Zurück zum Tisch</button>
   </section>
 
