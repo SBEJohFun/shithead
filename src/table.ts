@@ -1,5 +1,5 @@
 import { renderCardFace } from "./cards.js";
-import { chooseMove } from "./bot.js";
+import { chooseMove, type Strategy } from "./bot.js";
 import { legalIndices, newGame, play, zone, type Game, type Move } from "./game.js";
 import { effectiveRank } from "./rules.js";
 
@@ -12,23 +12,25 @@ const status = document.querySelector<HTMLElement>("#status")!;
 const message = document.querySelector<HTMLElement>("#message")!;
 const areas = { hand: "Handkarten", open: "Offene Karten", blind: "Verdeckte Karten" };
 let game: Game;
+let strategy: Strategy;
 let timer: number | undefined;
 
 export function stopGame() {
   window.clearTimeout(timer);
 }
 
-export function startGame() {
+export function startGame(level: Strategy) {
   stopGame();
+  strategy = level;
   game = newGame();
-  render("Wähle eine Karte. Alle Stufen nutzen aktuell den einfachen Bot.");
+  render(strategy === "normal" ? "Der Bot blockiert ab sechs übrigen Karten." : "Wähle eine Karte.");
 }
 
 function submit(move: Move) {
   const result = play(game, move);
   render(result);
   if (!game.winner && game.turn === "bot") {
-    timer = window.setTimeout(() => submit(chooseMove(game)), 1100);
+    timer = window.setTimeout(() => submit(chooseMove(game, strategy)), 1100);
   }
 }
 
@@ -91,7 +93,7 @@ function render(result: string) {
 }
 
 playButton.onclick = () => {
-  if (game.winner) return startGame();
+  if (game.winner) return startGame(strategy);
   const checked = hand.querySelector<HTMLInputElement>("input:checked");
   if (checked) submit(Number(checked.value));
 };

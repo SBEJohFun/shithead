@@ -9,7 +9,9 @@ Ein Browser-Kartenspiel als Schulprojekt der Staatlichen Berufsschule Erlangen. 
 
 ## Ablauf und Grundregeln
 
-Öffne **Spielen** und wähle **Einfach**, **Normal** oder **Schwer**. Du beginnst und spielst pro Zug eine Karte. Alle Stufen nutzen vorerst denselben Bot, der zufällig unter den erlaubten Zügen wählt.
+Öffne **Spielen** und wähle **Einfach**, **Normal** oder **Schwer**. Du beginnst und spielst pro Zug eine Karte. Auf **Einfach** wählt der Bot zufällig einen erlaubten Zug. **Schwer** nutzt bis zur Abstimmung seiner Strategie ebenfalls diesen Bot.
+
+Auf **Normal** spielt der Bot zuerst niedrige Karten. Sobald du insgesamt höchstens sechs Hand- und Tischkarten hast, versucht er, dir möglichst wenige Antworten zu lassen. Er berücksichtigt spielbare offene Tischkarten und plant bei 8 und 10 eine Folgekarte ein. Bei unbekannten Karten vergleicht er die erlaubten Ränge, ohne gespielte Karten mitzuzählen.
 
 1. Werde alle Karten los. Wer zuletzt noch Karten hat, verliert.
 2. Lege in deinem Zug eine gleich hohe oder höhere Karte auf den Ablagestapel. Sonderkarten können diese Grundregel ändern.
