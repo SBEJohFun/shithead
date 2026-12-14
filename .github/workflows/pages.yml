@@ -1,0 +1,64 @@
+name: Frontend-Vorschau auf GitHub Pages
+
+on:
+  push:
+    branches: [frontend-test]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # Pages ersetzt die gesamte Website. Der Vertical Slice bleibt auf der Startseite.
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/vertical-slice
+          path: vertical-slice
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Vertical Slice bauen
+        working-directory: vertical-slice
+        run: |
+          npm install
+          npm run build -- --base=/Shithead-Vertical-Slice/
+
+      - name: Frontend unter /frontend-test/ ergänzen
+        run: |
+          mkdir -p vertical-slice/dist/frontend-test/src
+          cp index.html vertical-slice/dist/frontend-test/
+          cp src/style.css vertical-slice/dist/frontend-test/src/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: vertical-slice/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}frontend-test/
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+      - name: Vorschau prüfen
+        env:
+          URL: ${{ steps.deployment.outputs.page_url }}frontend-test/
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}" | grep -F 'id="hand"'
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}src/style.css" | grep -F '.table'
