@@ -1,3 +1,4 @@
+import { createMemory } from "../dist/src/memory.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { deck } from "../dist/src/cards.js";
@@ -17,7 +18,7 @@ function setup(...hand) {
     players: [
       { hand: cards(...hand), open: [], blind: cards("4D") },
       { hand: [], open: cards("5H","9H","QH"), blind: cards("4H","6H","7H") },
-    ], draw: [], pile: [], turn: 0, finished: [],
+    ], draw: [], pile: [], turn: 0, finished: [], memory: createMemory(),
   };
 }
 
@@ -98,3 +99,28 @@ test("Der zweite Bot nutzt seine eigenen Karten und zieht für sich selbst nach"
   assert.equal(g.players[2].hand.at(-1).id, "5C");
   assert.equal(g.turn, 0);
 });
+
+for (const strategy of ["einfach", "normal"]) {
+  test(strategy + " spielt gleiche Werte zusammen, aber verdeckt einzeln", () => {
+    const g = setup("6D","6S","6C");
+    const move = chooseMove(g, strategy);
+    assert.deepEqual(move, [0,1,2]);
+    play(g, move);
+    assert.equal(g.pile.length, 3);
+    play(g, "take");
+    g.players[0].blind = cards("8C","8D");
+    assert.equal(typeof chooseMove(g, strategy), "number");
+  });
+
+  test(strategy + " nimmt ein einzelnes Ass freiwillig, um die 2 zu behalten", () => {
+    const g = setup("2D","4S","6C");
+    g.pile = cards("AS");
+    g.draw = cards("8D");
+    g.players[1].hand = cards("9D");
+    const move = chooseMove(g, strategy);
+    assert.equal(move, "take");
+    play(g, move);
+    assert.deepEqual(g.players[0].hand, cards("2D","4S","6C","AS"));
+    assert.equal(g.turn, 1);
+  });
+}

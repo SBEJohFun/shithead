@@ -11,7 +11,7 @@ const bots = form.elements.namedItem("bots") as RadioNodeList;
 function updateHint() {
   document.querySelector("#hint")!.textContent = level.value === "normal"
     ? "Spielt niedrige Karten und blockiert im Endspiel."
-    : level.value === "schwer" ? "Noch in Entwicklung. Spielt derzeit wie Einfach."
+    : level.value === "schwer" ? "Zählt gespielte Karten und plant mit den möglichen Antworten."
     : "Wählt zufällig eine passende Karte.";
 }
 
@@ -38,7 +38,7 @@ function showPage() {
     level.value = match[1];
     bots.value = match[2] ?? "1";
     document.querySelector("#bot-level")!.textContent = { einfach: "Einfach", normal: "Normal", schwer: "Schwer" }[level.value]!;
-    startGame(level.value === "normal" ? "normal" : "einfach", Number(bots.value));
+    startGame(level.value === "schwer" ? "schwer" : level.value === "normal" ? "normal" : "einfach", Number(bots.value));
   }
   updateHint();
 }

@@ -13,8 +13,11 @@
 | `index.html` | Hauptmenü, Bot-Auswahl und Kartentisch |
 | `src/menu.ts` | Navigation, Anzahl der Bots und gemeinsame Stufe. Alte Links wie `#normal` starten mit einem Bot. |
 | `src/rules.ts` | `effectiveRank` überspringt Dreien. `canPlay` prüft den Wert gegen den wirksamen Rang. |
-| `src/game.ts` | `newGame(1–3)` verteilt die Karten, `openPile` deckt die Startkarte auf. Platz 0 ist der Mensch. `play` akzeptiert einen Index aus `legalIndices`, `"take"` oder bei `pendingDraw` nur `"draw"`. `finished` enthält die Reihenfolge, `loser` den letzten Platz. |
-| `src/bot.ts` | `chooseMove(game, strategy)` wählt den Bot-Zug für `einfach` oder `normal`. Schwer nutzt vorerst Einfach. |
+| `src/game.ts` | `newGame(1–3)` verteilt die Karten, `openPile` deckt die Startkarte auf. Platz 0 ist der Mensch. `play` akzeptiert einen Index oder mehrere verschiedene Indizes gleichen Rangs aus `legalIndices`, `"take"` oder bei `pendingDraw` nur `"draw"`. `finished` enthält die Reihenfolge, `loser` den letzten Platz. |
+| `src/bot.ts` | `chooseMove(game, strategy)` wählt den Bot-Zug für `einfach`, `normal` oder `schwer`. |
+| `src/memory.ts` | `Game.memory` speichert öffentlich sichtbare Karten pro Partie. Nur `play` aktualisiert die Zähler. |
+| `src/hard.ts` | Antwortwahrscheinlichkeiten ohne Zurücklegen, Extrazüge und begrenzte Minimax-Suche mit Alpha-Beta-Schnitt für vollständig bekannte aktive Karten |
+| `tests/benchmark.mjs` | Nach dem Build vergleicht `node tests/benchmark.mjs 500 317` Schwer und Normal auf 500 Austeilungen mit Sitzwechsel. Partien ohne Sieg nach 500 Zügen zählen separat. |
 | `src/table.ts` | `startGame(strategy, count)` steuert die Partie, das automatische Nachziehen mit Animation und die Bot-Timer. Beim Neustart bleiben Strategie und Anzahl erhalten. |
 | `src/motion.ts` | Kartenanimationen, Ziehen mit Maus und Touch sowie Abbruch beim Seitenwechsel |
 | `tests/*.test.mjs` | Regeltests mit Node.js 22.16 oder neuer nach dem TypeScript-Build |

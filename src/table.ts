@@ -61,15 +61,20 @@ async function submit(move: Move, from?: DOMRect) {
   busy = true;
   playButton.disabled = takeButton.disabled = true;
   let result = "";
-  if (typeof move === "number") {
-    const card = player[zone(player)][move];
-    const source = cards.querySelectorAll<HTMLElement>(".card")[move];
-    const start = from ?? source.getBoundingClientRect();
-    source.style.visibility = "hidden";
-    await fly(start, pile, card);
+  if (typeof move !== "string") {
+    const indices = typeof move === "number" ? [move] : move;
+    const played = indices.map(i => player[zone(player)][i]);
+    const [card] = played;
+    const faces = cards.querySelectorAll<HTMLElement>(".card");
+    const source = faces[indices[0]];
+    await Promise.all(indices.map((i, k) => {
+      const start = k === 0 && from ? from : faces[i].getBoundingClientRect();
+      faces[i].style.visibility = "hidden";
+      return fly(start, pile, played[k]);
+    }));
     if (session !== current) return;
     play(game, move);
-    result = who + (turn ? " spielt " : " spielst ") + card.label + ".";
+    result = who + (turn ? " spielt " : " spielst ") + played.map(c => c.label).join(", ") + ".";
     if (!game.pile.length && card.rank !== "10") {
       renderCardFace(pile, card);
       result = card.label + " passt nicht. " + who + (turn ? " nimmt auf." : " nimmst auf.");
@@ -136,30 +141,42 @@ function renderHand(choices: number[]) {
   hand.classList.toggle("large", human[area].length > 15);
   human[area].forEach((card, i) => {
     const label = document.createElement("label");
-    const radio = document.createElement("input");
-    radio.type = "radio";
-    radio.name = "card";
-    radio.value = String(i);
-    radio.disabled = !choices.includes(i);
-    radio.checked = choices[0] === i;
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.name = "card";
+    input.value = String(i);
+    input.disabled = !choices.includes(i);
+    input.onchange = () => {
+      if (input.checked) {
+        for (const other of selected()) {
+          if (other !== input && (area === "blind" || human[area][Number(other.value)].rank !== card.rank)) {
+            other.checked = false;
+          }
+        }
+      }
+      updatePlayButton();
+    };
     const face = document.createElement("span");
     face.className = area === "blind" ? "card back" : "card";
     face.setAttribute("aria-hidden", "true");
     if (area !== "blind") renderCardFace(face, card);
-    radio.setAttribute("aria-label", area === "blind" ? "Verdeckte Karte " + (i + 1) : card.label);
+    input.setAttribute("aria-label", area === "blind" ? "Verdeckte Karte " + (i + 1) : card.label);
     label.onpointerdown = e => {
       if (busy || game.turn !== 0 || game.pendingDraw || game.loser !== undefined) return;
       beginDrag(e, {
         face, target: pile, card: area === "blind" ? undefined : card,
         drop: from => {
-          if (choices.includes(i)) return submit(i, from);
+          if (choices.includes(i)) {
+            const others = selected().filter(c => c !== input).map(c => Number(c.value));
+            return submit(input.checked ? [i, ...others] : i, from);
+          }
           message.textContent = "Diese Karte passt nicht auf die Ablage.";
           void fly(from, face, card, true);
         },
         reject: () => { message.textContent = "Lass die Karte über der Ablage los."; },
       });
     };
-    label.append(radio, face);
+    label.append(input, face);
     hand.append(label);
   });
 }
@@ -168,6 +185,7 @@ function render(result: string) {
   const { loser, turn, finished } = game;
   const active = !busy && loser === undefined && turn === 0;
   const choices = active ? legalIndices(game) : [];
+  document.querySelector("#pile-count")!.textContent = String(game.pile.length);
   const top = game.pile.at(-1);
   pile.className = top ? "card" : "card empty";
   pile.textContent = "";
@@ -181,11 +199,21 @@ function render(result: string) {
 
   status.textContent = turnStatus(choices);
   message.textContent = result;
-  const restart = loser !== undefined || finished.includes(0);
-  playButton.disabled = !restart && !choices.length;
-  playButton.querySelector("span")!.textContent = restart ? "Neue Partie" : "Karte spielen";
-  takeButton.disabled = !active || !!choices.length;
+  updatePlayButton();
+  takeButton.disabled = !active || !game.pile.length;
   pile.classList.toggle("takeable", !takeButton.disabled);
+}
+
+function selected() {
+  return Array.from(hand.querySelectorAll<HTMLInputElement>("input:checked"));
+}
+
+function updatePlayButton() {
+  const count = selected().length;
+  const restart = game.loser !== undefined || game.finished.includes(0);
+  playButton.disabled = busy || (!restart && !count);
+  playButton.querySelector("span")!.textContent = restart ? "Neue Partie" :
+    count > 1 ? count + " Karten spielen" : "Karte spielen";
 }
 
 function turnStatus(choices: number[]) {
@@ -205,8 +233,8 @@ function turnStatus(choices: number[]) {
 
 playButton.onclick = () => {
   if (game.loser !== undefined || game.finished.includes(0)) return startGame(strategy, game.players.length - 1);
-  const checked = hand.querySelector<HTMLInputElement>("input:checked");
-  if (checked) submit(Number(checked.value));
+  const indices = selected().map(c => Number(c.value));
+  if (indices.length) submit(indices);
 };
 takeButton.onclick = () => submit("take");
 

@@ -1,8 +1,10 @@
+import { createMemory, recordClear, recordPlay, recordTake, type Memory } from "./memory.js";
 import { deck, type Card } from "./cards.js";
 import { canPlay, effectiveRank } from "./rules.js";
 
 export type Player = { hand: Card[]; open: Card[]; blind: Card[] };
 export type Game = {
+  memory: Memory;
   players: Player[]; // Platz 0 ist der Mensch, danach folgen die Bots in Zugreihenfolge.
   draw: Card[];
   pile: Card[];
@@ -11,7 +13,7 @@ export type Game = {
   pendingDraw?: Card["rank"]; // Effekt der gespielten Karte erst nach dem Nachziehen ausführen.
   loser?: number;
 };
-export type Move = number | "take" | "draw";
+export type Move = number | readonly number[] | "take" | "draw";
 
 export function newGame(botCount = 1): Game {
   if (!Number.isInteger(botCount) || botCount < 1 || botCount > 3) {
@@ -25,13 +27,14 @@ export function newGame(botCount = 1): Game {
   const players = Array.from({ length: botCount + 1 }, () => ({
     hand: draw.splice(-3), open: draw.splice(-3), blind: draw.splice(-3),
   }));
-  return { players, draw, pile: [], turn: 0, finished: [] };
+  return { memory: createMemory(), players, draw, pile: [], turn: 0, finished: [] };
 }
 
 // Die Startkarte gibt nur den Wert vor. Niemand überspringt den ersten Zug.
 export function openPile(game: Game) {
   const card = game.draw.pop()!;
-  if (card.rank !== "10") game.pile.push(card);
+  if (card.rank === "10") recordClear(game.memory, [card]);
+  else game.pile.push(card);
   return card;
 }
 
@@ -84,26 +87,46 @@ export function play(game: Game, move: Move) {
     return;
   }
 
-  const choices = legalIndices(game);
-  if (move === "take" && !choices.length && pile.length) {
+  function take() {
+    if (zone(player) === "open") {
+      for (const card of player.open) game.memory.seenOpen.add(card.id);
+    }
+    recordTake(game.memory, turn, pile);
     player.hand.push(...pile.splice(0));
     finishTurn(game);
-    return;
-  }
-  if (typeof move !== "number" || !choices.includes(move)) {
-    throw new Error("Dieser Zug ist nicht erlaubt.");
-  }
-  const [card] = player[zone(player)].splice(move, 1);
-  const valid = canPlay(card.rank, effectiveRank(pile));
-  pile.push(card);
-  if (!valid) {
-    // Eine verdeckte Karte lässt sich erst nach dem Aufdecken prüfen.
-    player.hand.push(...pile.splice(0));
-    finishTurn(game);
-    return;
   }
 
-  if (card.rank === "10") pile.length = 0;
+  if (move === "take") {
+    if (!pile.length) throw new Error("Die Ablage ist leer.");
+    return take();
+  }
+
+  if (move === "draw") throw new Error("Kein Nachziehen ausstehend.");
+  const area = zone(player);
+  const indices = typeof move === "number" ? [move] : [...move];
+  const choices = legalIndices(game);
+  if (!indices.length || new Set(indices).size !== indices.length ||
+      (area === "blind" && indices.length !== 1) ||
+      !indices.every(i => choices.includes(i))) {
+    throw new Error("Ungültige Kartenauswahl.");
+  }
+  const cards = indices.map(i => player[area][i]);
+  const [card] = cards;
+  if (!cards.every(c => c.rank === card.rank)) {
+    throw new Error("Alle Karten müssen denselben Wert haben.");
+  }
+
+  // Erst vollständig prüfen, dann von hinten entfernen, damit die Indizes stimmen.
+  const valid = canPlay(card.rank, effectiveRank(pile));
+  for (const i of indices.sort((a, b) => b - a)) player[area].splice(i, 1);
+  recordPlay(game.memory, turn, cards);
+  pile.push(...cards);
+  if (!valid) return take();
+
+  if (card.rank === "10") {
+    recordClear(game.memory, pile);
+    pile.length = 0;
+  }
   if (player.hand.length < 3 && draw.length) game.pendingDraw = card.rank;
   else finishTurn(game, card.rank);
 }

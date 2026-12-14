@@ -13,13 +13,15 @@ Wähle unter **Spielen** ein bis drei Bots und eine gemeinsame Schwierigkeit. Mi
 
 - **Einfach** spielt zufällig eine erlaubte Karte.
 - **Normal** bevorzugt niedrige Karten. Hat der nächste Gegner höchstens sechs Karten übrig, versucht der Bot, dessen Antworten einzuschränken.
-- **Schwer** spielt bis zur Abstimmung der Strategie wie **Einfach**.
+- **Schwer** zählt gespielte Karten und merkt sich Aufnahmen pro Platz. Er schätzt die Wahrscheinlichkeit einer passenden Antwort aus den unbekannten Karten. Im Duell mit leerem Nachziehstapel und bekannten Gegenkarten plant er bis zu vier Züge voraus. Verdeckte Werte bleiben geheim.
+
+Die Bots legen gleiche Werte gemeinsam ab. Sie können freiwillig ein einzelnes Ass aufnehmen, um Sonderkarten zu behalten.
 
 Werde alle deine Karten los. Wer als Letztes noch Karten hat, verliert.
 
 1. **Vorbereitung** – Jede Person erhält drei Handkarten, drei offene und drei verdeckte Tischkarten. Die erste Karte vom Nachziehstapel eröffnet die Ablage. Eine 10 räumt sofort ab, eine 8 gibt nur den Wert vor. Du beginnst.
-2. **Karten ablegen** – Ziehe pro Zug eine Karte auf die Ablage oder wähle sie aus und drücke **Karte spielen**. Auf den leeren Ablagestapel darfst du eine beliebige Karte legen. Sonst muss der Kartenwert gleich hoch oder höher sein. Auf eine 9 passt zum Beispiel eine 9 oder ein Bube, aber keine 8. Sonderkarten können diese Regel ändern.
-3. **Zug beenden** – Nach dem Ablegen ziehst du automatisch nach, bis du wieder mindestens drei Handkarten hast oder der Stapel leer ist. Kannst du keine passende Karte legen, nimmst du den gesamten Ablagestapel auf die Hand. Danach ist die nächste Person am Zug.
+2. **Karten ablegen** – Ziehe pro Zug eine Karte auf die Ablage oder wähle sie aus und drücke **Karte spielen**. Für mehrere Karten wähle gleiche Werte aus und ziehe eine markierte Karte auf die Ablage oder drücke die Spieltaste. Sonderkarten wirken einmal pro Zug. Verdeckte Karten spielst du einzeln. Auf eine leere Ablage passt jeder Wert. Sonst muss der Kartenwert gleich hoch oder höher sein. Auf eine 9 passt zum Beispiel eine 9 oder ein Bube, aber keine 8. Sonderkarten können diese Regel ändern.
+3. **Zug beenden** – Nach dem Ablegen ziehst du automatisch nach, bis du wieder mindestens drei Handkarten hast oder der Stapel leer ist. Statt zu spielen darfst du in deinem Zug jederzeit die gesamte nicht leere Ablage aufnehmen. Ohne passende Karte musst du aufnehmen. Danach ist die nächste Person am Zug.
 4. **Tischkarten spielen** – Sobald der Nachziehstapel leer ist, spielst du deine restlichen Handkarten, danach die offenen und zuletzt die verdeckten Tischkarten. Decke eine verdeckte Karte erst beim Spielen auf. Passt sie nicht, nimmst du diese Karte und den Ablagestapel auf die Hand.
 
 ### Sonderkarten

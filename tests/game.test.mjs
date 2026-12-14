@@ -1,3 +1,4 @@
+import { createMemory } from "../dist/src/memory.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { deck, ranks } from "../dist/src/cards.js";
@@ -11,7 +12,7 @@ const cards = (...ids) => ids.map(id => {
 });
 const player = (...ids) => ({ hand: cards(...ids), open: [], blind: [] });
 const setup = (...ids) => ({
-  players: [player(...ids), player("4H", "5H")], pile: [], draw: [], turn: 0, finished: [],
+  players: [player(...ids), player("4H", "5H")], pile: [], draw: [], turn: 0, finished: [], memory: createMemory(),
 });
 
 test("52 eindeutige Karten, je 3 pro Bereich, 34 zum Ziehen", () => {
@@ -44,7 +45,7 @@ test("7 bleibt durch mehrere Dreien wirksam, ungültige Züge ändern nichts", (
   assert.deepEqual(legalIndices(g), [0]);
   const before = structuredClone(g);
   assert.throws(() => play(g, 1));
-  assert.throws(() => play(g, "take"));
+  assert.throws(() => play(g, [0,1]));
   assert.deepEqual(g, before);
 });
 
@@ -147,4 +148,61 @@ test("Ein Zug endet erst nach dem Nachziehen und eine 3 wiederholt keine 8", () 
   assert.equal(g.turn, 1);
   assert.equal(g.players[0].hand.at(-1).id, "AS");
   assert.throws(() => play(g, "draw"));
+});
+
+test("Zwei Sechsen gemeinsam ablegen und erst danach auf drei nachziehen", () => {
+  const g = setup("6S","4S","6H");
+  g.draw = cards("8D","2C","AH");
+  play(g, [2,0]);
+  play(g, "draw");
+  play(g, "draw");
+  assert.deepEqual(g.pile, cards("6H","6S"));
+  assert.deepEqual(g.players[0].hand, cards("4S","AH","2C"));
+  assert.equal(g.turn, 1);
+});
+
+test("Gemischte, doppelte, leere und verdeckte Mehrfachauswahl bleibt ohne Folgen", () => {
+  const g = setup("6S","4S","6H");
+  const before = structuredClone(g);
+  for (const move of [[], [0,0], [1,2], [0,3], "take"]) {
+    assert.throws(() => play(g, move));
+    assert.deepEqual(g, before);
+  }
+  g.players[0].blind = cards("5S","5H");
+  g.players[0].hand = [];
+  assert.throws(() => play(g, [0,1]));
+  assert.equal(g.players[0].blind.length, 2);
+});
+
+test("Freiwillig aufnehmen trotz passender Karte wechselt den Zug", () => {
+  const g = setup("6S");
+  g.pile = cards("4S","5S");
+  assert.deepEqual(legalIndices(g), [0]);
+  play(g, "take");
+  assert.deepEqual(g.players[0].hand, cards("6S","4S","5S"));
+  assert.deepEqual(g.pile, []);
+  assert.equal(g.turn, 1);
+});
+
+test("Gleiche offene Karten können gemeinsam die Partie beenden", () => {
+  const g = setup();
+  g.players[0].open = cards("7H","7S");
+  g.pile = cards("6D");
+  play(g, [0,1]);
+  assert.equal(g.loser, 1);
+  assert.equal(g.pile.length, 3);
+});
+
+test("Zwei Zehnen räumen gemeinsam ab und geben einen Extrazug", () => {
+  const g = setup("10D","10C","4S");
+  g.pile = cards("AH");
+  g.draw = cards("7D","9H");
+  play(g, [0,1]);
+  play(g, "draw");
+  play(g, "draw");
+  assert.equal(g.pile.length, 0);
+  assert.equal(g.players[0].hand.length, 3);
+  assert.equal(g.turn, 0);
+  play(g, 0);
+  assert.equal(g.turn, 1);
 });
