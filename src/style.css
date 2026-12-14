@@ -197,6 +197,17 @@ input:focus-visible + .card { outline: 3px solid var(--accent); outline-offset: 
 }
 [popover]::backdrop { background: #040e0bbd; }
 [popover] p { line-height: 1.5; margin: 16px 0; }
+
+#rules {
+  width: min(94%, 38rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#rules h3 { margin: 1rem 0 .5rem; }
+#rules ol, #rules ul { padding-inline-start: 1.25rem; line-height: 1.5; }
+#rules li + li { margin-block-start: .55rem; }
+#rules .rules-note { color: var(--muted); font-size: .85rem; }
 strong { color: var(--primary); }
 
 @media (max-width: 600px) {

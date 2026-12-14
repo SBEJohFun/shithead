@@ -9,12 +9,21 @@ Ein Browser-Kartenspiel als Schulprojekt der Staatlichen Berufsschule Erlangen. 
 
 ## Ablauf und Grundregeln
 
-Öffne **Spielen** und wähle **Einfach**, **Normal** oder **Schwer**. Am Kartentisch kannst du Karten auswählen und die Spielregeln öffnen. Die Anbindung der Bot- und Spiellogik ist noch in Arbeit.
+Öffne **Spielen** und wähle **Einfach**, **Normal** oder **Schwer**. Am Tisch findest du die Übersicht oben rechts unter **Spielregeln**.
 
-1. Werde alle Karten los. Wer zuletzt noch Karten hat, verliert.
-2. Lege in deinem Zug eine gleich hohe oder höhere Karte auf den Ablagestapel. Sonderkarten können diese Grundregel ändern.
-3. Kannst du keine passende Karte legen, nimmst du den Ablagestapel auf die Hand.
-4. Ist der Nachziehstapel leer, spielst du zuerst deine Handkarten, dann die offenen und zuletzt die verdeckten Tischkarten.
+Werde alle deine Karten los. Wer als Letztes noch Karten hat, verliert.
+
+1. **Vorbereitung** – Jede Person erhält drei Handkarten, drei offene und drei verdeckte Tischkarten. Die übrigen Karten bilden den Nachziehstapel.
+2. **Karten ablegen** – Auf den leeren Ablagestapel darfst du eine beliebige Karte legen. Sonst muss der Kartenwert gleich hoch oder höher sein. Auf eine 9 passt zum Beispiel eine 9 oder ein Bube, aber keine 8. Sonderkarten können diese Regel ändern.
+3. **Zug beenden** – Nach dem Ablegen ziehst du vom Nachziehstapel nach, bis du wieder mindestens drei Handkarten hast oder der Stapel leer ist. Kannst du keine passende Karte legen, nimmst du den gesamten Ablagestapel auf die Hand. Danach ist die nächste Person am Zug.
+4. **Tischkarten spielen** – Sobald der Nachziehstapel leer ist, spielst du deine restlichen Handkarten, danach die offenen und zuletzt die verdeckten Tischkarten. Decke eine verdeckte Karte erst beim Spielen auf. Passt sie nicht, nimmst du diese Karte und den Ablagestapel auf die Hand.
+
+### Sonderkarten
+
+- **3 – durchsichtig** – Du kannst die 3 auf jede Karte legen. Für den nächsten Zug zählt die letzte Karte unter den Dreien. Liegt dort eine 9, gilt weiter die 9. Liegen nur Dreien auf dem Stapel, darfst du jede Karte legen.
+- **7 – höchstens 7** – Nach einer 7 darf die nächste normale Karte höchstens den Wert 7 haben. Eine 6 oder 7 passt, eine 8 nicht. Eine durchsichtige 3 lässt die Regel der 7 bestehen.
+
+Die Vorschau erklärt den Ablauf. Die Bot- und Spiellogik ist noch in Arbeit.
 
 ## Kartenassets
 

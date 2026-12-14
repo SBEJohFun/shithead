@@ -109,10 +109,19 @@
 
   <section popover id="rules" aria-labelledby="rules-title">
     <h2 id="rules-title">Spielregeln</h2>
-    <p><strong>Ziel</strong> Werde alle Karten los. Wer zuletzt noch Karten hat, verliert.</p>
-    <p><strong>Dein Zug</strong> Lege eine gleich hohe oder höhere Karte auf den Ablagestapel. Sonderkarten können diese Regel ändern.</p>
-    <p><strong>Keine passende Karte?</strong> Nimm den Ablagestapel auf die Hand.</p>
-    <p><strong>Spielende</strong> Ist der Nachziehstapel leer, spielst du zuerst deine Handkarten, dann die offenen und zuletzt die verdeckten Tischkarten.</p>
+    <p>Werde alle deine Karten los. Wer als Letztes noch Karten hat, verliert.</p>
+    <ol>
+      <li><strong>Vorbereitung</strong> – Jede Person erhält drei Handkarten, drei offene und drei verdeckte Tischkarten. Die übrigen Karten bilden den Nachziehstapel.</li>
+      <li><strong>Karten ablegen</strong> – Auf den leeren Ablagestapel darfst du eine beliebige Karte legen. Sonst muss der Kartenwert gleich hoch oder höher sein. Auf eine 9 passt zum Beispiel eine 9 oder ein Bube, aber keine 8. Sonderkarten können diese Regel ändern.</li>
+      <li><strong>Zug beenden</strong> – Nach dem Ablegen ziehst du vom Nachziehstapel nach, bis du wieder mindestens drei Handkarten hast oder der Stapel leer ist. Kannst du keine passende Karte legen, nimmst du den gesamten Ablagestapel auf die Hand. Danach ist die nächste Person am Zug.</li>
+      <li><strong>Tischkarten spielen</strong> – Sobald der Nachziehstapel leer ist, spielst du deine restlichen Handkarten, danach die offenen und zuletzt die verdeckten Tischkarten. Decke eine verdeckte Karte erst beim Spielen auf. Passt sie nicht, nimmst du diese Karte und den Ablagestapel auf die Hand.</li>
+    </ol>
+    <h3>Sonderkarten</h3>
+    <ul>
+      <li><strong>3 – durchsichtig</strong> – Du kannst die 3 auf jede Karte legen. Für den nächsten Zug zählt die letzte Karte unter den Dreien. Liegt dort eine 9, gilt weiter die 9. Liegen nur Dreien auf dem Stapel, darfst du jede Karte legen.</li>
+      <li><strong>7 – höchstens 7</strong> – Nach einer 7 darf die nächste normale Karte höchstens den Wert 7 haben. Eine 6 oder 7 passt, eine 8 nicht. Eine durchsichtige 3 lässt die Regel der 7 bestehen.</li>
+    </ul>
+    <p class="rules-note">Die Vorschau erklärt den Ablauf. Die Bot- und Spiellogik ist noch in Arbeit.</p>
     <button class="primary" popovertarget="rules" popovertargetaction="hide">Zurück zum Tisch</button>
   </section>
 
