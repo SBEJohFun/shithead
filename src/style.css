@@ -69,11 +69,34 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 .play { width: min(100%, 270px); min-height: 58px; font-size: 1.2rem; font-weight: 750; }
 .back-link { background: transparent; border-color: transparent; color: var(--muted); }
 .back-link:hover { color: var(--primary); }
-.levels { display: grid; width: min(100%, 360px); gap: 12px; }
-.levels a { min-height: 64px; padding: 12px 20px; color: var(--muted); font-size: .9rem; }
-.levels span { margin-right: auto; font-size: 1.1rem; color: #f3f7f2; }
-.levels a::after { content: "›"; font-size: 1.5rem; color: var(--primary); }
-.levels a:hover { border-color: var(--primary); }
+#setup { display: grid; gap: 26px; width: min(100%, 440px); }
+#setup fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+#setup legend { margin: 0 auto 12px; color: #d3e6dc; font-weight: 600; }
+.levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(6px, 2vw, 12px); }
+.levels span {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 5px;
+  min-height: 84px;
+  border: 1px solid #466658;
+  background: #192f27;
+  border-radius: 14px;
+  font-weight: 700;
+}
+.levels small { color: var(--muted); font-weight: 500; }
+.counts span { min-height: 50px; }
+.levels label:hover span { border-color: var(--primary); }
+.levels input:checked + span {
+  color: var(--primary);
+  background: #254731;
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.levels input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 3px; }
+#hint { margin-top: 14px; min-height: 2.8em; text-align: center; color: var(--muted); font-size: .92rem; }
+#setup button { min-height: 54px; font-size: 1.08rem; }
+#bot-level { font-size: .85rem; color: var(--accent); font-weight: 650; }
 
 /* Tisch mit schmaler Innenlinie und leichtem Filzmuster */
 .table {
@@ -105,12 +128,25 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 
 .name { gap: 8px; font-weight: 700; }
 .name svg { color: var(--accent); width: 24px; }
-.name span { font-size: .85rem; font-weight: 500; color: #d3e6dc; }
-.fan { margin: 14px 0 6px; }
-.fan .card { width: calc(var(--width) * .68); }
-.fan .card:first-child { transform: translate(32%, 7%) rotate(-13deg); }
-.fan .card:last-child { transform: translate(-32%, 7%) rotate(13deg); }
-.fan .card:nth-child(2) { z-index: 1; }
+#opponents { display: flex; justify-content: center; width: 84%; gap: 2%; }
+.opponent { width: 32%; min-width: 0; container-type: inline-size; }
+.opponent.active .name, .opponent.active svg { color: var(--primary); }
+.opponent small { color: #e0ede6; font-weight: 550; }
+.fan {
+  --width: min(42cqw, clamp(38px, 8vh, 76px));
+  min-height: calc(var(--width) * 1.4);
+  margin: 9px 0 5px;
+}
+.fan .card { flex: none; }
+.fan .card + .card {
+  margin-left: calc(min(var(--width) * min(.7, 2.2 / max(1, var(--count))), (100cqw - var(--width)) / max(1, var(--count) - 1)) - var(--width));
+}
+@container (width < 112px) {
+  .name { font-size: .82rem; gap: 4px; }
+  .name svg { width: 17px; }
+  .opponent small { font-size: .72rem; }
+  .fan .back { border-width: 1px; }
+}
 
 /* Der Kartenwert steht in beiden Ecken. */
 .card {
@@ -223,16 +259,70 @@ strong { color: var(--primary); }
 }
 
 @media (max-width: 390px) {
-  .actions svg { display: none; }
+  .actions svg, header svg { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   label .card { transition: none; }
 }
 
-.player { max-width: 94%; }
-#hand { flex-wrap: wrap; row-gap: 22px; }
+.player { width: 90%; container-type: inline-size; }
+#hand {
+  --width: clamp(36px, min(11.5vh, 19vw, (100cqw - 6px * (var(--size) - 1)) / max(1, var(--size))), 108px);
+  flex-wrap: wrap;
+  gap: 18px 6px;
+}
+#hand.many { --width: clamp(38px, 11cqw, 66px); }
+#hand.large { --width: clamp(32px, 9cqw, 48px); gap: 12px 4px; }
+#hand.many input:checked + .card { transform: translateY(-6px); outline-width: 2px; }
+#hand.many .card::before, #hand.many .card::after { font-size: max(11px, .42em); }
 #pile.empty, .deck.empty { background: transparent; box-shadow: none; border: 2px dashed #ffffff64; }
-button:disabled, input:disabled + .card { opacity: .58; }
+.actions button:disabled, input:disabled + .card { opacity: .58; }
 button:disabled, input:disabled { cursor: default; }
-.fan .card:only-child { transform: none; }
+
+#hand { min-height: calc(var(--width) * 1.4); border-radius: 14px; }
+#hand label, .deck, #pile.takeable { touch-action: none; -webkit-touch-callout: none; }
+#hand input:disabled { pointer-events: none; }
+#hand input:enabled, #pile.takeable, .deck:enabled { cursor: grab; }
+.deck { padding: 0; min-height: 0; grid-template-columns: 100%; }
+.deck:enabled, .over, #pile.over { outline: 3px solid var(--primary); outline-offset: 5px; }
+.over { background-color: #b8ef7726; }
+.dragging { opacity: .25; }
+.floating { position: fixed; pointer-events: none; z-index: 10; box-shadow: 0 10px 24px #0006; }
+@media (max-width: 700px) {
+  #opponents { width: 94%; }
+  #status { font-size: .88rem; }
+  .table { border-radius: 22% / 12%; }
+}
+@media (max-height: 780px) {
+  header { height: 54px; }
+  .table { padding: 12px 0 20px; gap: 10px; min-height: calc(100svh - 165px); }
+  .actions { margin: 10px 0 6px; }
+  #status { margin-bottom: 20px; }
+  figcaption { margin-top: 10px; }
+  .menu:not([hidden]) { gap: 16px; padding: 15px 0; }
+  #setup { gap: 14px; }
+}
+
+@media (orientation: landscape) and (max-height: 530px) {
+  :root { --width: clamp(44px, 14svh, 68px); }
+  .table { display: grid; grid-template-columns: 42% 58%; border-radius: 40px; padding: 12px; gap: 14px 0; }
+  #opponents { width: 100%; grid-column: 2; }
+  .fan { --width: min(36cqw, 10svh); margin: 4px 0; }
+  .piles { grid-area: 1 / 1 / 3 / 2; gap: 4px; }
+  figure { width: 48%; }
+  figcaption { font-size: .7rem; }
+  .player { width: 100%; }
+  #status { font-size: .8rem; }
+  #hand { min-height: 52px; }
+  .actions button { min-height: 40px; }
+  #difficulty { grid-template-columns: auto minmax(55%, 440px); align-items: center; }
+  #setup { grid-area: 1 / 2 / 3; }
+  #difficulty-title { font-size: 1.45rem; }
+}
+@media (orientation: landscape) and (max-height: 430px) {
+  header { height: 48px; }
+  .table { padding-block: 8px; gap: 6px 0; }
+  .actions { margin-block: 6px 3px; }
+  .note { font-size: .75rem; }
+}

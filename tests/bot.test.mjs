@@ -14,9 +14,10 @@ function cards(...ids) {
 
 function setup(...hand) {
   return {
-    bot: { hand: cards(...hand), open: [], blind: cards("4D") },
-    human: { hand: [], open: cards("5H","9H","QH"), blind: cards("4H","6H","7H") },
-    draw: [], pile: [], turn: "bot",
+    players: [
+      { hand: cards(...hand), open: [], blind: cards("4D") },
+      { hand: [], open: cards("5H","9H","QH"), blind: cards("4H","6H","7H") },
+    ], draw: [], pile: [], turn: 0, finished: [],
   };
 }
 
@@ -24,9 +25,9 @@ const normal = game => chooseMove(game, "normal");
 
 test("Sieben Karten: sparen. Sechs Karten: blockieren. Nach Aufnahme wieder sparen.", () => {
   const g = setup("AS","4S","7S");
-  g.human.hand = cards("8D");
+  g.players[1].hand = cards("8D");
   assert.equal(normal(g), 1);
-  g.human.hand = [];
+  g.players[1].hand = [];
   assert.equal(normal(g), 0);
   play(g, normal(g));
   play(g, "take");
@@ -35,7 +36,7 @@ test("Sieben Karten: sparen. Sechs Karten: blockieren. Nach Aufnahme wieder spar
 
 test("Die 7 blockiert offene hohe Karten einschließlich Ass besser als ein König", () => {
   const g = setup("KS","7S","6S");
-  g.human.open = cards("AH","KH","9C");
+  g.players[1].open = cards("AH","KH","9C");
   assert.equal(normal(g), 1);
   g.pile = cards("7C","3H");
   assert.equal(normal(g), 2);
@@ -43,12 +44,12 @@ test("Die 7 blockiert offene hohe Karten einschließlich Ass besser als ein Kön
 
 test("Keine Kenntnis der Hand, Blindkarten oder des Nachziehstapels", () => {
   const g = setup("9S","7S","5S");
-  g.human.open = [];
-  g.human.hand = cards("4C","5C","6C");
+  g.players[1].open = [];
+  g.players[1].hand = cards("4C","5C","6C");
   g.draw = cards("AS");
   assert.equal(normal(g), 1);
-  g.human.hand = cards("AC","KC","QC");
-  g.human.blind = cards("AH","KH","JH");
+  g.players[1].hand = cards("AC","KC","QC");
+  g.players[1].blind = cards("AH","KH","JH");
   g.draw = cards("4C");
   assert.equal(normal(g), 1);
 });
@@ -62,18 +63,18 @@ test("Eine 3 hält ein Ass wirksam, die 2 würde den Wert freigeben", () => {
 test("Keine 8 ohne Anschluss, mit sicherem Sieg zuerst den Extrazug nutzen", () => {
   const g = setup("8C","4C");
   assert.equal(normal(g), 1);
-  g.bot.hand = cards("AS","8C");
-  g.bot.blind = [];
+  g.players[0].hand = cards("AS","8C");
+  g.players[0].blind = [];
   assert.equal(normal(g), 1);
   play(g, normal(g));
   play(g, normal(g));
-  assert.equal(g.winner, "bot");
+  assert.equal(g.loser, 1);
 });
 
 test("Die 10 macht eine zuvor gesperrte 7 spielbar", () => {
   const g = setup("10D","7C","9S");
   g.pile = cards("9D");
-  g.human.open = cards("AH","KH");
+  g.players[1].open = cards("AH","KH");
   assert.equal(normal(g), 0);
   play(g, normal(g));
   assert.equal(normal(g), 0);
@@ -83,4 +84,17 @@ test("Ohne passenden Zug muss auch Normal aufnehmen", () => {
   const g = setup("7S","5S");
   g.pile = cards("AD");
   assert.equal(normal(g), "take");
+});
+
+test("Der zweite Bot nutzt seine eigenen Karten und zieht für sich selbst nach", () => {
+  const g = setup("9C", "8C", "KC");
+  g.players.push({ hand: cards("6S", "4S", "AS"), open: [], blind: [] });
+  g.turn = 2;
+  g.draw = cards("5C");
+  play(g, normal(g));
+  assert.equal(g.pile[0].id, "AS"); // Der nächste Platz hat nur noch vier Karten.
+  assert.equal(normal(g), "draw");
+  play(g, normal(g));
+  assert.equal(g.players[2].hand.at(-1).id, "5C");
+  assert.equal(g.turn, 0);
 });

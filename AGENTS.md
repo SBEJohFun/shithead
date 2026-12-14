@@ -2,7 +2,7 @@
 
 ## Einstieg
 
-- `main` ist der gemeinsame Arbeitsstand. `feature/vertical-slice` enthält den frühen Prototyp und dessen Tests. Im Branch `rene` entsteht die Spiellogik.
+- `main` ist der gemeinsame Arbeitsstand. `feature/vertical-slice` enthält den frühen Prototyp und dessen Tests. Die Spiellogik aus `rene` ist in `main` integriert.
 - [README.md](./README.md) beschreibt das Projekt und die Grundregeln. Aufgaben, Prioritäten und Schätzungen stehen im [Kanban-Board](https://github.com/users/SBEJohFun/projects/1).
 - Laut Projektantrag laufen Oberfläche, Spielregeln und Bots in TypeScript im Browser. Regelmodul, Spielzustand und Bot-Entscheidungen bleiben getrennt von der Darstellung. Der Product Owner stimmt die Algorithmen der Bot-Stufen 2 und 3 vor der Umsetzung mit dem Team ab.
 
@@ -11,11 +11,12 @@
 | Pfad | Inhalt |
 | --- | --- |
 | `index.html` | Hauptmenü, Bot-Auswahl und Kartentisch |
-| `src/menu.ts` | Navigation, Menü-Emblem und Start der Partie |
+| `src/menu.ts` | Navigation, Anzahl der Bots und gemeinsame Stufe. Alte Links wie `#normal` starten mit einem Bot. |
 | `src/rules.ts` | `effectiveRank` überspringt Dreien. `canPlay` prüft den Wert gegen den wirksamen Rang. |
-| `src/game.ts` | `newGame`, `legalIndices` und `play` verwalten die Partie. Ein Zug ist ein Index im aktiven Kartenbereich oder `"take"`. |
-| `src/bot.ts` | `chooseMove(game, strategy)` wählt den Bot-Zug für `einfach` oder `normal`. `startGame(strategy)` behält die Strategie beim Neustart bei. |
-| `src/table.ts` | Verbindet den Kartentisch mit dem Spielzustand und steuert den Bot-Timer. |
+| `src/game.ts` | `newGame(1–3)` verteilt die Karten, `openPile` deckt die Startkarte auf. Platz 0 ist der Mensch. `play` akzeptiert einen Index aus `legalIndices`, `"take"` oder bei `pendingDraw` nur `"draw"`. `finished` enthält die Reihenfolge, `loser` den letzten Platz. |
+| `src/bot.ts` | `chooseMove(game, strategy)` wählt den Bot-Zug für `einfach` oder `normal`. Schwer nutzt vorerst Einfach. |
+| `src/table.ts` | `startGame(strategy, count)` steuert die Partie, Anzeige und Bot-Timer. Beim Neustart bleiben Strategie und Anzahl erhalten. |
+| `src/motion.ts` | Kartenanimationen, Ziehen mit Maus und Touch sowie Abbruch beim Seitenwechsel |
 | `tests/*.test.mjs` | Regeltests mit Node.js 22.16 oder neuer nach dem TypeScript-Build |
 | `src/cards.ts` | 52 Karten mit eindeutigen IDs wie `AS` (Pik Ass) und Darstellung der Vorderseiten |
 | `src/style.css` | Layout, Kartenfronten und violette Kartenrückseiten |

@@ -1,0 +1,109 @@
+import { renderCardFace, type Card } from "./cards.js";
+
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+function floating(rect: DOMRect, card?: Card) {
+  const face = document.createElement("div");
+  face.className = "card floating" + (card ? "" : " back");
+  face.setAttribute("aria-hidden", "true");
+  if (card) renderCardFace(face, card);
+  face.style.left = rect.left + "px";
+  face.style.top = rect.top + "px";
+  face.style.setProperty("--width", rect.width + "px");
+  document.body.append(face);
+  return face;
+}
+
+export async function fly(from: DOMRect, to: HTMLElement, card?: Card, returning = false) {
+  if (reduced.matches || !from.width) return;
+  const end = to.getBoundingClientRect();
+  const face = floating(from, card);
+  const dx = end.left + end.width / 2 - from.left - from.width / 2;
+  const dy = end.top + end.height / 2 - from.top - from.height / 2;
+  const transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + end.width / from.width + ')';
+  const animation = face.animate([
+    { transform: "none" },
+    { transform: transform + (to.id === "pile" ? " rotate(-6deg)" : "") },
+  ], { duration: returning ? 390 : 265, easing: "cubic-bezier(.22,.65,.28,1)" });
+  try {
+    await animation.finished;
+  } catch {
+    // Ein Seitenwechsel bricht laufende Animationen ab.
+  } finally {
+    face.remove();
+  }
+}
+
+type Drag = {
+  face: HTMLElement;
+  target: HTMLElement;
+  card?: Card;
+  drop: (from: DOMRect) => void;
+  reject: () => void;
+};
+let cancelDrag: (() => void) | undefined;
+export function clearMotion() {
+  cancelDrag?.();
+  document.querySelectorAll(".floating").forEach(el => {
+    el.getAnimations().forEach(a => a.cancel());
+    el.remove();
+  });
+}
+
+export function beginDrag(event: PointerEvent, drag: Drag) {
+  if (!event.isPrimary || event.button !== 0 || cancelDrag) return;
+  const { face, target, card } = drag;
+  const handle = event.target as HTMLElement;
+  const start = face.getBoundingClientRect();
+  let ghost: HTMLElement | undefined;
+  handle.setPointerCapture(event.pointerId);
+
+  function onTarget(e: PointerEvent) {
+    const r = target.getBoundingClientRect();
+    return e.clientX >= r.left - 10 && e.clientX <= r.right + 10 &&
+      e.clientY >= r.top - 10 && e.clientY <= r.bottom + 10;
+  }
+
+  function move(e: PointerEvent) {
+    if (e.pointerId !== event.pointerId) return;
+    const x = e.clientX - event.clientX;
+    const y = e.clientY - event.clientY;
+    if (!ghost && Math.hypot(x, y) < 6) return;
+    ghost ??= floating(start, card);
+    face.classList.add("dragging");
+    ghost.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    target.classList.toggle("over", onTarget(e));
+  }
+
+  function cleanup() {
+    handle.removeEventListener("pointermove", move);
+    handle.removeEventListener("pointerup", end);
+    handle.removeEventListener("pointercancel", end);
+    handle.removeEventListener("lostpointercapture", end);
+    target.classList.remove("over");
+    face.classList.remove("dragging");
+    ghost?.remove();
+    cancelDrag = undefined;
+  }
+
+  function end(e: PointerEvent) {
+    if (e.pointerId !== event.pointerId) return;
+    const from = ghost?.getBoundingClientRect();
+    cleanup();
+    if (!from) return; // Antippen und Tastatur bleiben möglich.
+    if (e.type === "pointerup") {
+      const suppress = (click: MouseEvent) => { click.preventDefault(); click.stopImmediatePropagation(); };
+      handle.addEventListener("click", suppress, { once: true, capture: true });
+      window.setTimeout(() => handle.removeEventListener("click", suppress, true), 0);
+      if (onTarget(e)) return drag.drop(from);
+    }
+    drag.reject();
+    void fly(from, face, card, true);
+  }
+
+  cancelDrag = cleanup;
+  handle.addEventListener("pointermove", move);
+  handle.addEventListener("pointerup", end);
+  handle.addEventListener("pointercancel", end);
+  handle.addEventListener("lostpointercapture", end);
+}
