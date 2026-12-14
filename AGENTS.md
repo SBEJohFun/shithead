@@ -1,0 +1,33 @@
+# Shithead – Hinweise für Coding-Agenten
+
+## Einstieg
+
+- `main` ist der gemeinsame Arbeitsstand. `feature/vertical-slice` enthält den frühen Prototyp und dessen Tests. Im Branch `rene` entsteht die Spiellogik.
+- [README.md](./README.md) beschreibt das Projekt und die Grundregeln. Aufgaben, Prioritäten und Schätzungen stehen im [Kanban-Board](https://github.com/users/SBEJohFun/projects/1).
+- Laut Projektantrag laufen Oberfläche, Spielregeln und Bots in TypeScript im Browser. Regelmodul, Spielzustand und Bot-Entscheidungen bleiben getrennt von der Darstellung. Der Product Owner stimmt die Algorithmen der Bot-Stufen 2 und 3 vor der Umsetzung mit dem Team ab.
+
+## Dateien
+
+| Pfad | Inhalt |
+| --- | --- |
+| `index.html` | Hauptmenü, Bot-Auswahl und Kartentisch |
+| `src/menu.ts` | Navigation und Beispielkarten der Frontend-Vorschau |
+| `src/cards.ts` | 52 Karten mit eindeutigen IDs wie `AS` (Pik Ass) und Darstellung der Vorderseiten |
+| `src/style.css` | Layout, Kartenfronten und violette Kartenrückseiten |
+| `.github/workflows/pages.yml` | GitHub Pages für Frontend und Vertical Slice |
+
+## Lokal prüfen
+
+```sh
+mkdir -p dist/src
+npx --yes --package typescript@5.9.3 tsc src/menu.ts --strict --module ES2022 --moduleResolution bundler --target ES2022 --outDir dist/src
+cp index.html dist/
+cp src/style.css dist/src/
+python -m http.server 8000 --directory dist
+```
+
+Öffne anschließend `http://localhost:8000`. Der Pages-Workflow kompiliert TypeScript beim Deploy ebenfalls.
+
+## Änderungen weitergeben
+
+Wenn du Projektstruktur, Assets, Build oder Schnittstellen änderst, aktualisiere die zugehörigen Hinweise hier im selben Commit. Halte Aufgabenstatus und vorübergehende Übergaben in den zugehörigen Issues fest.

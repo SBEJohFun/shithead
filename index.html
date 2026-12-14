@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shithead – Hauptmenü</title>
   <link rel="stylesheet" href="./src/style.css">
-  <script defer src="./src/menu.js"></script>
+  <script type="module" src="./src/menu.js"></script>
 </head>
 <body>
   <main>
     <section id="home" class="menu" aria-label="Hauptmenü">
       <div class="emblem" aria-hidden="true">
         <span class="card back"></span>
-        <span class="card" data-rank="A">♠︎</span>
-        <span class="card red" data-rank="7">♥︎</span>
+        <span class="card" data-card="AS"></span>
+        <span class="card" data-card="7H"></span>
       </div>
       <h1>SHIT<span>HEAD</span></h1>
       <a class="primary play" href="#bot">
@@ -61,7 +61,7 @@
 
         <div class="piles">
           <figure>
-            <div id="pile" class="card red" role="img" aria-label="Herz 7" data-rank="7">♥︎</div>
+            <div id="pile" class="card" role="img" data-card="7H"></div>
             <figcaption>Ablagestapel</figcaption>
           </figure>
           <figure>
@@ -74,20 +74,20 @@
           <p id="status" role="status">Du bist am Zug</p>
           <div id="hand" role="radiogroup" aria-label="Deine Handkarten">
             <label>
-              <input type="radio" name="card" value="10S" aria-label="Pik 10">
-              <span class="card" data-rank="10" aria-hidden="true">♠︎</span>
+              <input type="radio" name="card" value="10S">
+              <span class="card" aria-hidden="true"></span>
             </label>
             <label>
-              <input type="radio" name="card" value="JD" aria-label="Karo Bube">
-              <span class="card red" data-rank="J" aria-hidden="true">♦︎</span>
+              <input type="radio" name="card" value="JD">
+              <span class="card" aria-hidden="true"></span>
             </label>
             <label>
-              <input type="radio" name="card" value="8C" aria-label="Kreuz 8" checked>
-              <span class="card" data-rank="8" aria-hidden="true">♣︎</span>
+              <input type="radio" name="card" value="8C" checked>
+              <span class="card" aria-hidden="true"></span>
             </label>
             <label>
-              <input type="radio" name="card" value="QH" aria-label="Herz Dame">
-              <span class="card red" data-rank="Q" aria-hidden="true">♥︎</span>
+              <input type="radio" name="card" value="QH">
+              <span class="card" aria-hidden="true"></span>
             </label>
           </div>
         </div>

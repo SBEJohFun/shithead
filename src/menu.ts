@@ -1,3 +1,5 @@
+import { deck, renderCardFace } from "./cards.js";
+
 const home = document.querySelector<HTMLElement>("#home")!;
 const difficulty = document.querySelector<HTMLElement>("#difficulty")!;
 const game = document.querySelector<HTMLElement>("#game")!;
@@ -20,6 +22,23 @@ function showPage() {
   if (location.hash) page.querySelector("a")?.focus({ preventScroll: true });
   window.scrollTo(0, 0);
 }
+
+// Das Frontend zeigt feste Beispielkarten aus dem vollständigen Deck.
+const cardsById = new Map(deck.map(card => [card.id, card]));
+
+document.querySelectorAll<HTMLElement>("[data-card]").forEach(face => {
+  const card = cardsById.get(face.dataset.card ?? "");
+  if (card) renderCardFace(face, card);
+});
+
+document.querySelectorAll<HTMLInputElement>("#hand input").forEach(input => {
+  const card = cardsById.get(input.value);
+  const face = input.nextElementSibling;
+  if (card && face instanceof HTMLElement) {
+    renderCardFace(face, card);
+    input.setAttribute("aria-label", card.label);
+  }
+});
 
 window.addEventListener("hashchange", showPage);
 showPage();

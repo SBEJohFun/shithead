@@ -33,15 +33,16 @@ jobs:
         working-directory: vertical-slice
         run: |
           npm install
-          npm run build -- --base=/Shithead-Vertical-Slice/
+          npm run build -- --base="/${GITHUB_REPOSITORY#*/}/"
 
       - name: Frontend unter /frontend-test/ ergänzen
         run: |
-          mkdir -p vertical-slice/dist/frontend-test/src
-          # Browser sollen nach einem Deploy die passenden Styles und Skripte laden.
-          sed -E "s@(src/(style\.css|menu\.js))@\1?v=$GITHUB_SHA@g" index.html > vertical-slice/dist/frontend-test/index.html
-          cp src/style.css vertical-slice/dist/frontend-test/src/
-          npx --yes --package typescript@5.9.3 tsc src/menu.ts --strict --target ES2022 --outDir vertical-slice/dist/frontend-test/src
+          preview=vertical-slice/dist/frontend-test
+          assets="src-$GITHUB_SHA"
+          mkdir -p "$preview/$assets"
+          sed "s@\./src/@./$assets/@g" index.html > "$preview/index.html"
+          cp src/style.css "$preview/$assets/"
+          npx --yes --package typescript@5.9.3 tsc src/menu.ts --strict --module ES2022 --moduleResolution bundler --target ES2022 --outDir "$preview/$assets"
 
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -63,6 +64,8 @@ jobs:
         env:
           URL: ${{ steps.deployment.outputs.page_url }}frontend-test/
         run: |
-          curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}?v=$GITHUB_SHA" | grep -F "menu.js?v=$GITHUB_SHA"
-          curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}src/style.css?v=$GITHUB_SHA" | grep -F '.levels'
-          curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}src/menu.js?v=$GITHUB_SHA" | grep -F 'hashchange'
+          assets="src-$GITHUB_SHA"
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}?v=$GITHUB_SHA" | grep -F "$assets/menu.js"
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}$assets/style.css" | grep -F '.levels'
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}$assets/menu.js" | grep -F 'hashchange'
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}$assets/cards.js" | grep -F 'renderCardFace'
