@@ -11,7 +11,12 @@
 | Pfad | Inhalt |
 | --- | --- |
 | `index.html` | Hauptmenü, Bot-Auswahl und Kartentisch |
-| `src/menu.ts` | Navigation und Beispielkarten der Frontend-Vorschau |
+| `src/menu.ts` | Navigation, Menü-Emblem und Start der Partie |
+| `src/rules.ts` | `effectiveRank` überspringt Dreien. `canPlay` prüft den Wert gegen den wirksamen Rang. |
+| `src/game.ts` | `newGame`, `legalIndices` und `play` verwalten die Partie. Ein Zug ist ein Index im aktiven Kartenbereich oder `"take"`. |
+| `src/bot.ts` | `chooseMove(game, strategy)` wählt den Bot-Zug für `einfach` oder `normal`. `startGame(strategy)` behält die Strategie beim Neustart bei. |
+| `src/table.ts` | Verbindet den Kartentisch mit dem Spielzustand und steuert den Bot-Timer. |
+| `tests/*.test.mjs` | Regeltests mit Node.js 22.16 oder neuer nach dem TypeScript-Build |
 | `src/cards.ts` | 52 Karten mit eindeutigen IDs wie `AS` (Pik Ass) und Darstellung der Vorderseiten |
 | `src/style.css` | Layout, Kartenfronten und violette Kartenrückseiten |
 | `.github/workflows/pages.yml` | GitHub Pages für Frontend und Vertical Slice |
@@ -21,6 +26,7 @@
 ```sh
 mkdir -p dist/src
 npx --yes --package typescript@5.9.3 tsc src/menu.ts --strict --module ES2022 --moduleResolution bundler --target ES2022 --outDir dist/src
+node --test tests/*.test.mjs
 cp index.html dist/
 cp src/style.css dist/src/
 python -m http.server 8000 --directory dist

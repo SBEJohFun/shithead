@@ -1,3 +1,4 @@
+import { startGame, stopGame } from "./table.js";
 import { deck, renderCardFace } from "./cards.js";
 
 const home = document.querySelector<HTMLElement>("#home")!;
@@ -12,6 +13,8 @@ function showPage() {
   const level = levels.find(link => link.hash === location.hash);
   const page = level ? game : location.hash === "#bot" ? difficulty : home;
 
+  if (level) startGame(level.hash === "#normal" ? "normal" : "einfach");
+  else stopGame();
   home.hidden = page !== home;
   difficulty.hidden = page !== difficulty;
   game.hidden = page !== game;
@@ -23,21 +26,12 @@ function showPage() {
   window.scrollTo(0, 0);
 }
 
-// Das Frontend zeigt feste Beispielkarten aus dem vollständigen Deck.
+// Karten im Menü-Emblem.
 const cardsById = new Map(deck.map(card => [card.id, card]));
 
 document.querySelectorAll<HTMLElement>("[data-card]").forEach(face => {
   const card = cardsById.get(face.dataset.card ?? "");
   if (card) renderCardFace(face, card);
-});
-
-document.querySelectorAll<HTMLInputElement>("#hand input").forEach(input => {
-  const card = cardsById.get(input.value);
-  const face = input.nextElementSibling;
-  if (card && face instanceof HTMLElement) {
-    renderCardFace(face, card);
-    input.setAttribute("aria-label", card.label);
-  }
 });
 
 window.addEventListener("hashchange", showPage);

@@ -32,7 +32,7 @@
       <a class="back-link" href="#menue">← Zurück</a>
     </section>
 
-    <section id="game" aria-label="Spielvorschau" hidden>
+    <section id="game" aria-label="Spiel" hidden>
       <header>
         <a class="back-link" href="#menue">← Hauptmenü</a>
         <button popovertarget="rules">
@@ -42,7 +42,7 @@
           Spielregeln
         </button>
       </header>
-      <!-- Feste Beispielkarten, bis die Spiellogik angebunden ist. -->
+
       <section class="table" aria-label="Kartentisch">
         <div class="opponent">
           <div class="name">
@@ -52,58 +52,38 @@
             </svg>
             Bot <span id="bot-level"></span>
           </div>
-          <div class="fan" role="img" aria-label="Drei verdeckte Handkarten">
-            <div class="card back"></div>
-            <div class="card back"></div>
-            <div class="card back"></div>
-          </div>
+          <div class="fan"></div>
+          <small id="opponent-count"></small>
         </div>
 
         <div class="piles">
           <figure>
-            <div id="pile" class="card" role="img" data-card="7H"></div>
+            <div id="pile" class="card" role="img"></div>
             <figcaption>Ablagestapel</figcaption>
           </figure>
           <figure>
-            <div class="card back deck"><span>24</span></div>
+            <div class="card back deck"><span id="remaining"></span></div>
             <figcaption>Nachziehstapel</figcaption>
           </figure>
         </div>
 
         <div class="player">
           <p id="status" role="status">Du bist am Zug</p>
-          <div id="hand" role="radiogroup" aria-label="Deine Handkarten">
-            <label>
-              <input type="radio" name="card" value="10S">
-              <span class="card" aria-hidden="true"></span>
-            </label>
-            <label>
-              <input type="radio" name="card" value="JD">
-              <span class="card" aria-hidden="true"></span>
-            </label>
-            <label>
-              <input type="radio" name="card" value="8C" checked>
-              <span class="card" aria-hidden="true"></span>
-            </label>
-            <label>
-              <input type="radio" name="card" value="QH">
-              <span class="card" aria-hidden="true"></span>
-            </label>
-          </div>
+          <div id="hand" role="radiogroup"></div>
         </div>
       </section>
 
       <div class="actions">
-        <button class="primary" popovertarget="preview">
+        <button class="primary" id="play">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
-          Karte spielen
+          <span>Karte spielen</span>
         </button>
-        <button popovertarget="preview">
+        <button id="take">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
           Stapel aufnehmen
         </button>
       </div>
-      <p class="note">Vorschau · Du kannst Karten auswählen. Der Bot spielt noch nicht.</p>
+      <p class="note" id="message"></p>
     </section>
   </main>
 
@@ -118,17 +98,16 @@
     </ol>
     <h3>Sonderkarten</h3>
     <ul>
+      <li><strong>2 – Neustart</strong> – Die Ablage bleibt liegen. Danach ist jeder Wert möglich.</li>
       <li><strong>3 – durchsichtig</strong> – Du kannst die 3 auf jede Karte legen. Für den nächsten Zug zählt die letzte Karte unter den Dreien. Liegt dort eine 9, gilt weiter die 9. Liegen nur Dreien auf dem Stapel, darfst du jede Karte legen.</li>
-      <li><strong>7 – höchstens 7</strong> – Nach einer 7 darf die nächste normale Karte höchstens den Wert 7 haben. Eine 6 oder 7 passt, eine 8 nicht. Eine durchsichtige 3 lässt die Regel der 7 bestehen.</li>
+      <li><strong>7 – kleiner</strong> – Nur auf kleinere Werte. Danach muss eine kleinere Karte folgen. Auch nach einer 3 gilt diese Grenze weiter.</li>
+      <li><strong>8 – aussetzen</strong> – Nur auf kleinere Werte und nie auf eine wirksame 7. Der Gegner setzt einmal aus. Auch nach einer 3 gilt weiter über 8, ohne erneutes Aussetzen.</li>
+      <li><strong>10 – abräumen</strong> – Entferne die Ablage, ziehe nach und spiele erneut.</li>
     </ul>
-    <p class="rules-note">Die Vorschau erklärt den Ablauf. Die Bot- und Spiellogik ist noch in Arbeit.</p>
+    <p class="rules-note">2, 3 und 10 sind immer erlaubt.</p>
     <button class="primary" popovertarget="rules" popovertargetaction="hide">Zurück zum Tisch</button>
   </section>
 
-  <section popover id="preview" aria-labelledby="preview-title">
-    <h2 id="preview-title">Tischvorschau</h2>
-    <p>Du kannst Karten auswählen und die Regeln nachlesen. Spielzüge sind in dieser Vorschau noch deaktiviert.</p>
-    <button class="primary" popovertarget="preview" popovertargetaction="hide">Zurück zum Tisch</button>
-  </section>
+
 </body>
 </html>

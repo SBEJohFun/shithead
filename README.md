@@ -9,7 +9,9 @@ Ein Browser-Kartenspiel als Schulprojekt der Staatlichen Berufsschule Erlangen. 
 
 ## Ablauf und Grundregeln
 
-Öffne **Spielen** und wähle **Einfach**, **Normal** oder **Schwer**. Am Tisch findest du die Übersicht oben rechts unter **Spielregeln**.
+Öffne **Spielen** und wähle **Einfach**, **Normal** oder **Schwer**. Die Regeln findest du oben rechts unter **Spielregeln**. Du beginnst und spielst pro Zug eine Karte. Auf **Einfach** wählt der Bot zufällig einen erlaubten Zug. **Schwer** nutzt bis zur Abstimmung seiner Strategie ebenfalls diesen Bot.
+
+Auf **Normal** spielt der Bot zuerst niedrige Karten. Sobald du insgesamt höchstens sechs Hand- und Tischkarten hast, versucht er, dir möglichst wenige Antworten zu lassen. Er berücksichtigt spielbare offene Tischkarten und plant bei 8 und 10 eine Folgekarte ein. Bei unbekannten Karten vergleicht er die erlaubten Ränge, ohne gespielte Karten mitzuzählen.
 
 Werde alle deine Karten los. Wer als Letztes noch Karten hat, verliert.
 
@@ -20,10 +22,13 @@ Werde alle deine Karten los. Wer als Letztes noch Karten hat, verliert.
 
 ### Sonderkarten
 
-- **3 – durchsichtig** – Du kannst die 3 auf jede Karte legen. Für den nächsten Zug zählt die letzte Karte unter den Dreien. Liegt dort eine 9, gilt weiter die 9. Liegen nur Dreien auf dem Stapel, darfst du jede Karte legen.
-- **7 – höchstens 7** – Nach einer 7 darf die nächste normale Karte höchstens den Wert 7 haben. Eine 6 oder 7 passt, eine 8 nicht. Eine durchsichtige 3 lässt die Regel der 7 bestehen.
+- **2** passt immer und gibt den Wert frei. Die Ablage bleibt liegen.
+- **3 – durchsichtig** – Du kannst die 3 auf jede Karte legen. Für den nächsten Zug zählt die letzte Karte unter den Dreien. Liegt dort eine 9, gilt weiter die 9. Liegen nur Dreien auf dem Stapel, darfst du jede Karte legen. Eine 8 lässt niemanden erneut aussetzen.
+- **7** darf nur auf kleinere Werte. Danach muss eine kleinere Karte folgen.
+- **8** darf nur auf kleinere Werte und nie auf eine wirksame 7. Der Gegner setzt einmal aus. Anschließend gilt höher als 8.
+- **10** passt immer, entfernt die Ablage und gibt dir nach dem Nachziehen einen weiteren Zug.
 
-Die Vorschau erklärt den Ablauf. Die Bot- und Spiellogik ist noch in Arbeit.
+Bei freier Wahl darf jede Karte beginnen. Die 2, 3 und 10 bleiben bei jeder Einschränkung erlaubt.
 
 ## Kartenassets
 
