@@ -38,7 +38,8 @@ jobs:
       - name: Frontend unter /frontend-test/ ergänzen
         run: |
           mkdir -p vertical-slice/dist/frontend-test/src
-          cp index.html vertical-slice/dist/frontend-test/
+          # Browser sollen nach einem Deploy die passenden Styles und Skripte laden.
+          sed -E "s@(src/(style\.css|menu\.js))@\1?v=$GITHUB_SHA@g" index.html > vertical-slice/dist/frontend-test/index.html
           cp src/style.css vertical-slice/dist/frontend-test/src/
           npx --yes --package typescript@5.9.3 tsc src/menu.ts --strict --target ES2022 --outDir vertical-slice/dist/frontend-test/src
 
@@ -62,6 +63,6 @@ jobs:
         env:
           URL: ${{ steps.deployment.outputs.page_url }}frontend-test/
         run: |
-          curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}" | grep -F 'id="hand"'
-          curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}src/style.css" | grep -F '.table'
-          curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}src/menu.js" | grep -F 'hashchange'
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}?v=$GITHUB_SHA" | grep -F "menu.js?v=$GITHUB_SHA"
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}src/style.css?v=$GITHUB_SHA" | grep -F '.levels'
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}src/menu.js?v=$GITHUB_SHA" | grep -F 'hashchange'

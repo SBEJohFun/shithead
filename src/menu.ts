@@ -17,7 +17,7 @@ function showPage() {
 
   const title = level ? "Kartentisch" : page === difficulty ? "Bot-Schwierigkeit" : "Hauptmenü";
   document.title = "Shithead – " + title;
-  page.querySelector("a")?.focus({ preventScroll: true });
+  if (location.hash) page.querySelector("a")?.focus({ preventScroll: true });
   window.scrollTo(0, 0);
 }
 
