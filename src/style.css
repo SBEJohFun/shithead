@@ -12,18 +12,18 @@
 body { margin: auto; width: min(94%, 1080px); padding-bottom: 12px; }
 h1, h2, p, figure { margin: 0; }
 
-header, h1, button, .name, .fan, .piles, #hand, .actions {
+header, a, button, .name, .fan, .piles, #hand, .actions {
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 header { justify-content: space-between; height: clamp(68px, 10vh, 96px); }
-h1 { font-size: 1.65rem; font-weight: 900; letter-spacing: -.04em; }
+h1 { font-size: clamp(1.65rem, 7vw, 2.25rem); letter-spacing: -.04em; }
 h1 span { color: var(--primary); }
-h1 span:first-child { margin-right: 9px; font: 1.45em Georgia, serif; transform: rotate(-12deg); }
+a { text-decoration: none; }
 
-button {
+button, a {
   background: #1d332c;
   color: inherit;
   border: 1px solid #3b594b;
@@ -37,8 +37,43 @@ button {
 
 svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 .primary { background: var(--primary); color: #11201a; border-color: transparent; }
-button:hover { filter: brightness(1.15); }
-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+button:hover, a:hover { filter: brightness(1.15); }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* Hauptmenü und Bot-Auswahl */
+.menu:not([hidden]) {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: calc(100svh - 12px);
+  padding: 32px 0;
+  gap: 30px;
+  background: radial-gradient(closest-side, #174d3980, transparent);
+}
+
+.emblem {
+  --width: clamp(80px, min(25vw, 16vh), 138px);
+  display: grid;
+  margin-bottom: calc(var(--width) * .32);
+}
+.emblem .card { grid-area: 1 / 1; box-shadow: 0 10px 24px #0005; }
+.emblem .card:first-child { transform: translate(-64%, 15%) rotate(-22deg); }
+.emblem .card:last-child { transform: translate(64%, 15%) rotate(22deg); }
+.emblem .card:nth-child(2) { z-index: 1; }
+#home h1 {
+  font-size: clamp(2.8rem, 15vw, 6rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.06em;
+}
+.play { width: min(100%, 270px); min-height: 58px; font-size: 1.2rem; font-weight: 750; }
+.back-link { background: transparent; border-color: transparent; color: var(--muted); }
+.back-link:hover { color: var(--primary); }
+.levels { display: grid; width: min(100%, 360px); gap: 12px; }
+.levels a { min-height: 64px; padding: 12px 20px; color: var(--muted); font-size: .9rem; }
+.levels span { margin-right: auto; font-size: 1.1rem; color: #f3f7f2; }
+.levels a::after { content: "›"; font-size: 1.5rem; color: var(--primary); }
+.levels a:hover { border-color: var(--primary); }
 
 /* Tisch mit schmaler Innenlinie und leichtem Filzmuster */
 .table {
@@ -166,8 +201,7 @@ strong { color: var(--primary); }
 
 @media (max-width: 600px) {
   :root { --width: clamp(52px, min(19vw, 10vh), 98px); }
-  h1 { font-size: 1.2rem; }
-  button { font-size: .85rem; padding: 8px; gap: 6px; }
+  button, .back-link { font-size: .85rem; padding: 8px; gap: 6px; }
   .table { border-radius: 26% / 13%; border-width: 5px; min-height: calc(100svh - 200px); }
   .table::before { inset: 5px; }
   figcaption, .note { font-size: .76rem; }

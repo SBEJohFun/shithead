@@ -3,83 +3,108 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Shithead – Kartentisch</title>
+  <title>Shithead – Hauptmenü</title>
   <link rel="stylesheet" href="./src/style.css">
+  <script defer src="./src/menu.js"></script>
 </head>
 <body>
-  <header>
-    <h1><span aria-hidden="true">♠︎</span> SHIT<span>HEAD</span></h1>
-    <button popovertarget="rules">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/>
-      </svg>
-      Spielregeln
-    </button>
-  </header>
-
   <main>
-    <!-- Feste Beispielkarten, bis die Spiellogik angebunden ist. -->
-    <section class="table" aria-label="Kartentisch">
-      <div class="opponent">
-        <div class="name">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="4" y="7" width="16" height="13" rx="4"/>
-            <path d="M12 7V3h-2M9 12v3m6-3v3M2 12v3m20-3v3"/>
-          </svg>
-          Bot <span>Stufe 1</span>
-        </div>
-        <div class="fan" role="img" aria-label="Drei verdeckte Handkarten">
-          <div class="card back"></div>
-          <div class="card back"></div>
-          <div class="card back"></div>
-        </div>
+    <section id="home" class="menu" aria-label="Hauptmenü">
+      <div class="emblem" aria-hidden="true">
+        <span class="card back"></span>
+        <span class="card" data-rank="A">♠︎</span>
+        <span class="card red" data-rank="7">♥︎</span>
       </div>
-
-      <div class="piles">
-        <figure>
-          <div id="pile" class="card red" role="img" aria-label="Herz 7" data-rank="7">♥︎</div>
-          <figcaption>Ablagestapel</figcaption>
-        </figure>
-        <figure>
-          <div class="card back deck"><span>24</span></div>
-          <figcaption>Nachziehstapel</figcaption>
-        </figure>
-      </div>
-
-      <div class="player">
-        <p id="status" role="status">Du bist am Zug</p>
-        <div id="hand" role="radiogroup" aria-label="Deine Handkarten">
-          <label>
-            <input type="radio" name="card" value="10S" aria-label="Pik 10">
-            <span class="card" data-rank="10" aria-hidden="true">♠︎</span>
-          </label>
-          <label>
-            <input type="radio" name="card" value="JD" aria-label="Karo Bube">
-            <span class="card red" data-rank="J" aria-hidden="true">♦︎</span>
-          </label>
-          <label>
-            <input type="radio" name="card" value="8C" aria-label="Kreuz 8" checked>
-            <span class="card" data-rank="8" aria-hidden="true">♣︎</span>
-          </label>
-          <label>
-            <input type="radio" name="card" value="QH" aria-label="Herz Dame">
-            <span class="card red" data-rank="Q" aria-hidden="true">♥︎</span>
-          </label>
-        </div>
-      </div>
+      <h1>SHIT<span>HEAD</span></h1>
+      <a class="primary play" href="#bot">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4l13 8-13 8z"/></svg>
+        Spielen
+      </a>
     </section>
 
-    <div class="actions">
-      <button class="primary" popovertarget="preview">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
-        Karte spielen
-      </button>
-      <button popovertarget="preview">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
-        Stapel aufnehmen
-      </button>
-    </div>
-    <p class="note">Vorschau · Du kannst die Handkarten auswählen.</p>
+    <section id="difficulty" class="menu" aria-labelledby="difficulty-title" hidden>
+      <h1 id="difficulty-title">Bot-Schwierigkeit</h1>
+      <nav class="levels" aria-label="Bot-Stufe wählen">
+        <a href="#einfach"><span>Einfach</span> Stufe 1</a>
+        <a href="#normal"><span>Normal</span> Stufe 2</a>
+        <a href="#schwer"><span>Schwer</span> Stufe 3</a>
+      </nav>
+      <a class="back-link" href="#menue">← Zurück</a>
+    </section>
+
+    <section id="game" aria-label="Spielvorschau" hidden>
+      <header>
+        <a class="back-link" href="#menue">← Hauptmenü</a>
+        <button popovertarget="rules">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/>
+          </svg>
+          Spielregeln
+        </button>
+      </header>
+      <!-- Feste Beispielkarten, bis die Spiellogik angebunden ist. -->
+      <section class="table" aria-label="Kartentisch">
+        <div class="opponent">
+          <div class="name">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="7" width="16" height="13" rx="4"/>
+              <path d="M12 7V3h-2M9 12v3m6-3v3M2 12v3m20-3v3"/>
+            </svg>
+            Bot <span id="bot-level"></span>
+          </div>
+          <div class="fan" role="img" aria-label="Drei verdeckte Handkarten">
+            <div class="card back"></div>
+            <div class="card back"></div>
+            <div class="card back"></div>
+          </div>
+        </div>
+
+        <div class="piles">
+          <figure>
+            <div id="pile" class="card red" role="img" aria-label="Herz 7" data-rank="7">♥︎</div>
+            <figcaption>Ablagestapel</figcaption>
+          </figure>
+          <figure>
+            <div class="card back deck"><span>24</span></div>
+            <figcaption>Nachziehstapel</figcaption>
+          </figure>
+        </div>
+
+        <div class="player">
+          <p id="status" role="status">Du bist am Zug</p>
+          <div id="hand" role="radiogroup" aria-label="Deine Handkarten">
+            <label>
+              <input type="radio" name="card" value="10S" aria-label="Pik 10">
+              <span class="card" data-rank="10" aria-hidden="true">♠︎</span>
+            </label>
+            <label>
+              <input type="radio" name="card" value="JD" aria-label="Karo Bube">
+              <span class="card red" data-rank="J" aria-hidden="true">♦︎</span>
+            </label>
+            <label>
+              <input type="radio" name="card" value="8C" aria-label="Kreuz 8" checked>
+              <span class="card" data-rank="8" aria-hidden="true">♣︎</span>
+            </label>
+            <label>
+              <input type="radio" name="card" value="QH" aria-label="Herz Dame">
+              <span class="card red" data-rank="Q" aria-hidden="true">♥︎</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button class="primary" popovertarget="preview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+          Karte spielen
+        </button>
+        <button popovertarget="preview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
+          Stapel aufnehmen
+        </button>
+      </div>
+      <p class="note">Vorschau · Du kannst Karten auswählen. Der Bot spielt noch nicht.</p>
+    </section>
   </main>
 
   <section popover id="rules" aria-labelledby="rules-title">

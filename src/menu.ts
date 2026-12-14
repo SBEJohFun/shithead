@@ -1,0 +1,25 @@
+const home = document.querySelector<HTMLElement>("#home")!;
+const difficulty = document.querySelector<HTMLElement>("#difficulty")!;
+const game = document.querySelector<HTMLElement>("#game")!;
+const botLevel = document.querySelector<HTMLElement>("#bot-level")!;
+const levels = Array.from(document.querySelectorAll<HTMLAnchorElement>(".levels a"));
+
+// Die URL merkt sich die Ansicht, damit auch die Zurück-Taste funktioniert.
+function showPage() {
+  document.querySelectorAll<HTMLElement>("[popover]").forEach(box => box.hidePopover?.());
+  const level = levels.find(link => link.hash === location.hash);
+  const page = level ? game : location.hash === "#bot" ? difficulty : home;
+
+  home.hidden = page !== home;
+  difficulty.hidden = page !== difficulty;
+  game.hidden = page !== game;
+  botLevel.textContent = level?.textContent ?? "";
+
+  const title = level ? "Kartentisch" : page === difficulty ? "Bot-Schwierigkeit" : "Hauptmenü";
+  document.title = "Shithead – " + title;
+  page.querySelector("a")?.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener("hashchange", showPage);
+showPage();

@@ -40,6 +40,7 @@ jobs:
           mkdir -p vertical-slice/dist/frontend-test/src
           cp index.html vertical-slice/dist/frontend-test/
           cp src/style.css vertical-slice/dist/frontend-test/src/
+          npx --yes --package typescript@5.9.3 tsc src/menu.ts --strict --target ES2022 --outDir vertical-slice/dist/frontend-test/src
 
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -63,3 +64,4 @@ jobs:
         run: |
           curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}" | grep -F 'id="hand"'
           curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}src/style.css" | grep -F '.table'
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}src/menu.js" | grep -F 'hashchange'
