@@ -3,8 +3,7 @@
 Ein Browser-Kartenspiel als Schulprojekt der Staatlichen Berufsschule Erlangen. Das Frontend entsteht mit HTML, CSS und TypeScript.
 
 - [Hauptprodukt · aktuelle Vorschau aus `main`](https://sbejohfun.github.io/shithead/frontend-test/)
-- [Alter grüner Kartentisch · direkte Vorschau](https://sbejohfun.github.io/shithead/kartentisch-demo/)
-- [Vertical Slice für Lehrkräfte · Ablage-Demo](https://sbejohfun.github.io/shithead/)
+- [Originaler Vertical Slice für Lehrkräfte](https://sbejohfun.github.io/shithead/). Die Demo startet mit 4♣, 6♥ und 8♠ auf der Hand und prüft beim Ausspielen den Kartenwert.
 - [Video zum Vertical Slice](./Shithead_Vertical_Slice%20Johannes_Rene_Max.mp4)
 - [Kanban-Board](https://github.com/users/SBEJohFun/projects/1)
 
