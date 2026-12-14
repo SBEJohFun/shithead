@@ -14,7 +14,10 @@
 | `src/menu.ts` | Navigation, Menü-Emblem und Start der Partie |
 | `src/rules.ts` | `effectiveRank` überspringt Dreien. `canPlay` prüft den Wert gegen den wirksamen Rang. |
 | `src/game.ts` | `newGame`, `legalIndices` und `play` verwalten die Partie. Ein Zug ist ein Index, eine Liste verschiedener Indizes für gleichrangige Karten im aktiven Bereich oder bei nicht leerer Ablage `"take"`. |
-| `src/bot.ts` | `chooseMove(game, strategy)` wählt den Bot-Zug für `einfach` oder `normal`. `startGame(strategy)` behält die Strategie beim Neustart bei. |
+| `src/bot.ts` | `chooseMove(game, strategy)` wählt den Bot-Zug für `einfach`, `normal` oder `schwer`. `startGame(strategy)` behält die Strategie beim Neustart bei. |
+| `src/memory.ts` | `Game.memory` speichert öffentlich sichtbare Karten pro Partie. Nur `play` aktualisiert die Zähler. |
+| `src/hard.ts` | Antwortwahrscheinlichkeiten ohne Zurücklegen, Extrazüge und begrenzte Minimax-Suche mit Alpha-Beta-Schnitt für vollständig bekannte aktive Karten |
+| `tests/benchmark.mjs` | Nach dem Build vergleicht `node tests/benchmark.mjs 500 317` Schwer und Normal auf 500 Austeilungen mit Sitzwechsel. Partien ohne Sieg nach 500 Zügen zählen separat. |
 | `src/table.ts` | Verbindet den Kartentisch mit dem Spielzustand und steuert den Bot-Timer. |
 | `tests/*.test.mjs` | Regeltests mit Node.js 22.16 oder neuer nach dem TypeScript-Build |
 | `src/cards.ts` | 52 Karten mit eindeutigen IDs wie `AS` (Pik Ass) und Darstellung der Vorderseiten |

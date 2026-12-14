@@ -1,3 +1,4 @@
+import { createMemory } from "../dist/src/memory.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { deck } from "../dist/src/cards.js";
@@ -16,7 +17,7 @@ function setup(...hand) {
   return {
     bot: { hand: cards(...hand), open: [], blind: cards("4D") },
     human: { hand: [], open: cards("5H","9H","QH"), blind: cards("4H","6H","7H") },
-    draw: [], pile: [], turn: "bot",
+    draw: [], pile: [], turn: "bot", memory: createMemory(),
   };
 }
 

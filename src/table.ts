@@ -23,7 +23,8 @@ export function startGame(level: Strategy) {
   stopGame();
   strategy = level;
   game = newGame();
-  render(strategy === "normal" ? "Der Bot blockiert ab sechs übrigen Karten." : "Wähle eine oder mehrere Karten mit gleichem Wert.");
+  render(strategy === "schwer" ? "Der Bot merkt sich gespielte Karten und plant seine nächsten Züge." :
+    strategy === "normal" ? "Der Bot blockiert ab sechs übrigen Karten." : "Wähle eine oder mehrere Karten mit gleichem Wert.");
 }
 
 function submit(move: Move) {

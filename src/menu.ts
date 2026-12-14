@@ -13,7 +13,7 @@ function showPage() {
   const level = levels.find(link => link.hash === location.hash);
   const page = level ? game : location.hash === "#bot" ? difficulty : home;
 
-  if (level) startGame(level.hash === "#normal" ? "normal" : "einfach");
+  if (level) startGame(level.hash === "#schwer" ? "schwer" : level.hash === "#normal" ? "normal" : "einfach");
   else stopGame();
   home.hidden = page !== home;
   difficulty.hidden = page !== difficulty;

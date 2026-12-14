@@ -1,9 +1,11 @@
+import { createMemory, recordClear, recordPlay, recordTake, type Memory } from "./memory.js";
 import { deck, type Card } from "./cards.js";
 import { canPlay, effectiveRank } from "./rules.js";
 
 export type Player = { hand: Card[]; open: Card[]; blind: Card[] };
 export type Seat = "human" | "bot";
 export type Game = {
+  memory: Memory;
   human: Player;
   bot: Player;
   draw: Card[];
@@ -21,7 +23,7 @@ export function newGame(): Game {
   const deal = (): Player => ({
     hand: draw.splice(-3), open: draw.splice(-3), blind: draw.splice(-3),
   });
-  return { human: deal(), bot: deal(), draw, pile: [], turn: "human" };
+  return { memory: createMemory(), human: deal(), bot: deal(), draw, pile: [], turn: "human" };
 }
 
 export function zone(p: Player) {
@@ -46,6 +48,10 @@ export function play(game: Game, move: Move): string {
   if (game.winner) throw new Error("Die Partie ist beendet.");
 
   function take() {
+    if (zone(player) === "open") {
+      for (const card of player.open) game.memory.seenOpen.add(card.id);
+    }
+    recordTake(game.memory, turn, pile);
     player.hand.push(...pile.splice(0));
     game.turn = next;
     return turn === "human" ? "Du nimmst auf." : "Der Bot nimmt auf.";
@@ -73,11 +79,15 @@ export function play(game: Game, move: Move): string {
   // Erst vollständig prüfen, dann von hinten entfernen, damit die Indizes stimmen.
   const valid = canPlay(card.rank, effectiveRank(pile));
   for (const i of indices.sort((a, b) => b - a)) player[area].splice(i, 1);
+  recordPlay(game.memory, turn, cards);
   pile.push(...cards);
   if (!valid) return card.label + " passt nicht. " + take();
 
   const rank = card.rank;
-  if (rank === "10") pile.length = 0;
+  if (rank === "10") {
+    recordClear(game.memory, pile);
+    pile.length = 0;
+  }
   while (player.hand.length < 3 && draw.length) player.hand.push(draw.pop()!);
 
   if (!player.hand.length && !player.open.length && !player.blind.length) {

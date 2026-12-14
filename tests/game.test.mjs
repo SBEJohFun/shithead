@@ -1,3 +1,4 @@
+import { createMemory } from "../dist/src/memory.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { deck, ranks } from "../dist/src/cards.js";
@@ -11,7 +12,7 @@ const cards = (...ids) => ids.map(id => {
 });
 const player = (...ids) => ({ hand: cards(...ids), open: [], blind: [] });
 const setup = (...ids) => ({
-  human: player(...ids), bot: player("4H", "5H"), pile: [], draw: [], turn: "human",
+  human: player(...ids), bot: player("4H", "5H"), pile: [], draw: [], turn: "human", memory: createMemory(),
 });
 
 test("52 eindeutige Karten, je 3 pro Bereich, 34 zum Ziehen", () => {

@@ -1,8 +1,9 @@
+import { chooseHardMove } from "./hard.js";
 import { ranks, type Card } from "./cards.js";
 import { legalIndices, zone, type Game, type Move } from "./game.js";
 import { canPlay, effectiveRank } from "./rules.js";
 
-export type Strategy = "einfach" | "normal";
+export type Strategy = "einfach" | "normal" | "schwer";
 type Rank = Card["rank"];
 
 // Erst niedrige Werte abwerfen, flexible Karten für später behalten.
@@ -55,6 +56,7 @@ export function chooseMove(game: Game, strategy: Strategy = "einfach"): Move {
   if (!options.length) return "take";
   const area = zone(game.bot);
   const randomIndex = () => options[Math.floor(Math.random() * options.length)];
+  if (strategy === "schwer") return chooseHardMove(game, options);
   if (area === "blind") return randomIndex();
 
   const cards = game.bot[area];

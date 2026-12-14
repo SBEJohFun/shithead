@@ -9,9 +9,11 @@ Ein Browser-Kartenspiel als Schulprojekt der Staatlichen Berufsschule Erlangen. 
 
 ## Ablauf und Grundregeln
 
-Öffne **Spielen** und wähle **Einfach**, **Normal** oder **Schwer**. Die Regeln findest du oben rechts unter **Spielregeln**. Du beginnst. Beide Bots legen passende Karten gleichen Werts gemeinsam ab. Solange noch Karten zum Nachziehen da sind und du mehr als sechs Karten hast, nehmen sie ein einzelnes Ass freiwillig auf, wenn sie sonst eine Sonderkarte einsetzen müssten. Auf **Einfach** wählt der Bot den spielbaren Wert zufällig. **Schwer** nutzt bis zur Abstimmung seiner Strategie ebenfalls diesen Bot.
+Öffne **Spielen** und wähle **Einfach**, **Normal** oder **Schwer**. Die Regeln findest du oben rechts unter **Spielregeln**. Du beginnst. Alle Bots können gleichrangige Karten gemeinsam ablegen. Solange noch Karten zum Nachziehen da sind und du mehr als sechs Karten hast, nehmen die Bots auf Einfach und Normal ein einzelnes Ass freiwillig auf, wenn sie sonst eine Sonderkarte einsetzen müssten. Auf **Einfach** wählt der Bot den spielbaren Wert zufällig.
 
 Auf **Normal** spielt der Bot zuerst niedrige Karten. Sobald du insgesamt höchstens sechs Hand- und Tischkarten hast, versucht er, dir möglichst wenige Antworten zu lassen. Er berücksichtigt spielbare offene Tischkarten und plant bei 8 und 10 eine Folgekarte ein. Bei unbekannten Karten vergleicht er die erlaubten Ränge, ohne gespielte Karten mitzuzählen.
+
+Auf **Schwer** merkt sich der Bot alle ausgespielten Karten, Aufnahmen und abgeräumten Stapel. Er kennt nur seine Hand und bereits sichtbare Karten. Aus dem unbekannten Bestand schätzt er, wie wahrscheinlich du antworten kannst. Er plant Extrazüge ein und prüft bei leerem Nachziehstapel und bekannten Gegenkarten bis zu vier weitere Züge. Für verdeckte Karten nimmt er eine zufällige Verteilung an. Mit jeder neuen Partie beginnt die Zählung von vorn.
 
 Werde alle deine Karten los. Wer als Letztes noch Karten hat, verliert.
 
