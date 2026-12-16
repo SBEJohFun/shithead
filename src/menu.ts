@@ -12,7 +12,7 @@ const bots = form.elements.namedItem("bots") as RadioNodeList;
 function updateHint() {
   document.querySelector("#hint")!.textContent = level.value === "normal"
     ? "Spielt niedrige Karten und blockiert im Endspiel."
-    : level.value === "schwer" ? "Zählt gespielte Karten und plant mit den möglichen Antworten."
+    : level.value === "schwer" ? "Zählt Karten, plant Extrazüge und blockiert Gegner im Endspiel."
     : "Wählt zufällig eine passende Karte.";
 }
 

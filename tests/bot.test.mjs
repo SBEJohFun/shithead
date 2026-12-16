@@ -145,9 +145,9 @@ test("Die Bot-Auswahl verändert die sechs Karten nicht", () => {
   const hand = cards("5C", "10D", "2H", "4S", "3H", "8S");
   const original = [...hand];
   assert.deepEqual(chooseOpen(hand, "einfach"), [0, 1, 2]);
-  for (const level of ["normal", "schwer"]) {
-    assert.deepEqual(chooseOpen(hand, level), [1, 2, 4]);
-  }
+  assert.deepEqual(chooseOpen(hand, "normal"), [1, 2, 4]);
+  // Schwer bereitet 8 → 10 vor und behält die flexible 3 auf der Hand.
+  assert.deepEqual(chooseOpen(hand, "schwer"), [1, 2, 5]);
   assert.deepEqual(hand, original);
 });
 

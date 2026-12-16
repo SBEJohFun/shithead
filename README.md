@@ -21,14 +21,14 @@ Wähle unter **Gegen Bots** ein bis drei Bots und eine gemeinsame Schwierigkeit.
 
 - **Einfach** spielt zufällig eine erlaubte Karte.
 - **Normal** bevorzugt niedrige Karten. Hat der nächste Gegner höchstens sechs Karten übrig, versucht der Bot, dessen Antworten einzuschränken.
-- **Schwer** zählt gespielte Karten und merkt sich Aufnahmen pro Platz. Er schätzt die Wahrscheinlichkeit einer passenden Antwort aus den unbekannten Karten. Im Duell mit leerem Nachziehstapel und bekannten Gegenkarten plant er bis zu vier Züge voraus. Verdeckte Werte bleiben geheim.
+- **Schwer** vergleicht alle 20 Startaufteilungen. Er merkt sich sichtbare Karten und Aufnahmen pro Platz. Im Endspiel plant er Extrazüge und prüft, ob eine niedrige Vorlage dem nächsten Spieler hilft, jemanden kurz vor dem Sieg zu blockieren.
 
-Die Bots legen gleiche Werte gemeinsam ab. Sie können freiwillig ein einzelnes Ass aufnehmen, um Sonderkarten zu behalten.
+Einfach und Normal legen gleiche Werte gemeinsam ab und können freiwillig ein einzelnes Ass aufnehmen. Schwer prüft zusätzlich Teilgruppen und die Aufnahme des gesamten Stapels. Er kann zum Beispiel eine 10 für den Übergang zu den verdeckten Karten behalten. Wie die Zugplanung funktioniert und wie du sie misst, steht in [Bot-Strategie und Tests](./BOT.md).
 
 Werde alle deine Karten los. Wer als Letztes noch Karten hat, verliert.
 
 1. **Vorbereitung** – Jede Person erhält drei verdeckte Tischkarten und sechs Karten zur Auswahl. Klicke drei beliebige Karten an oder ziehe sie in die Vorschau. Bis zur Bestätigung kannst du Karten zurücknehmen. Die übrigen drei bleiben auf deiner Hand. Einfach legt drei zufällige Karten bereit, Normal und Schwer bevorzugen starke Karten für das Endspiel. Sobald du bestätigst, werden alle offenen Reihen sichtbar. Die erste Karte vom Nachziehstapel eröffnet die Ablage. Eine 10 räumt sofort ab, eine 8 gibt nur den Wert vor. Du beginnst.
-2. **Karten ablegen** – Ziehe pro Zug eine Karte auf die Ablage oder wähle sie aus und drücke **Karte spielen**. Für mehrere Karten wähle gleiche Werte aus und ziehe eine markierte Karte auf die Ablage oder drücke die Spieltaste. Sonderkarten wirken einmal pro Zug. Verdeckte Karten spielst du einzeln. Auf eine leere Ablage passt jeder Wert. Sonst muss der Kartenwert gleich hoch oder höher sein. Auf eine 9 passt zum Beispiel eine 9 oder ein Bube, aber keine 8. Sonderkarten können diese Regel ändern.
+2. **Karten ablegen** – Ziehe pro Zug eine Karte auf die Ablage oder wähle sie aus und drücke **Karte spielen**. Für mehrere Karten wähle gleiche Werte aus und ziehe eine markierte Karte auf die Ablage oder drücke die Spieltaste. Jede gespielte 8 überspringt einen weiteren aktiven Gegner. Eine Bombe hat Vorrang. Verdeckte Karten spielst du einzeln. Auf eine leere Ablage passt jeder Wert. Sonst muss der Kartenwert gleich hoch oder höher sein. Auf eine 9 passt zum Beispiel eine 9 oder ein Bube, aber keine 8. Sonderkarten können diese Regel ändern.
 3. **Zug beenden** – Nach dem Ablegen ziehst du automatisch nach, bis du wieder mindestens drei Handkarten hast oder der Stapel leer ist. Statt zu spielen darfst du in deinem Zug jederzeit die gesamte nicht leere Ablage aufnehmen. Ohne passende Karte musst du aufnehmen. Danach ist die nächste Person am Zug.
 4. **Tischkarten spielen** – Sobald der Nachziehstapel leer ist, spielst du deine restlichen Handkarten, danach die offenen und zuletzt die verdeckten Tischkarten. Decke eine verdeckte Karte erst beim Spielen auf. Passt sie nicht, nimmst du diese Karte und den Ablagestapel auf die Hand.
 

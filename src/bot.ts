@@ -1,3 +1,4 @@
+import { hardOpening } from "./strategy.js";
 import { chooseHardMove } from "./hard.js";
 import { ranks, type Card } from "./cards.js";
 import { afterSkips, legalIndices, nextSeat, zone, type Game, type Move } from "./game.js";
@@ -9,8 +10,9 @@ type Rank = Card["rank"];
 // Erst niedrige Werte abwerfen, flexible Karten für später behalten.
 const discardOrder: Rank[] = ["4", "5", "6", "9", "J", "Q", "K", "A", "7", "8", "3", "2", "10"];
 
-// Die Karten sind bereits gemischt. Normal und Schwer sparen starke Werte fürs Endspiel.
+// Normal sortiert nach Rang, Schwer vergleicht alle möglichen Aufteilungen.
 export function chooseOpen(hand: readonly Card[], strategy: Strategy): number[] {
+  if (strategy === "schwer") return hardOpening(hand);
   const indices = hand.map((_, i) => i);
   if (strategy !== "einfach") {
     indices.sort((a, b) => discardOrder.indexOf(hand[b].rank) - discardOrder.indexOf(hand[a].rank));
@@ -72,6 +74,7 @@ export function chooseMove(game: Game, strategy: Strategy = "einfach"): Move {
   if (!options.length) return "take";
   const area = zone(game.players[game.turn]);
   const randomIndex = () => options[Math.floor(Math.random() * options.length)];
+  if (strategy === "schwer") return chooseHardMove(game);
   if (area === "blind") return randomIndex();
 
   const cards = game.players[game.turn][area];
@@ -81,7 +84,6 @@ export function chooseMove(game: Game, strategy: Strategy = "einfach"): Move {
       if (completesBomb(game.pile, rank, group.length)) return group.length === 1 ? group[0] : group;
     }
   }
-  if (strategy === "schwer") return chooseHardMove(game, options);
   const { hand, open, blind } = game.players[nextSeat(game)];
   const endgame = hand.length + open.length + blind.length <= 6;
 

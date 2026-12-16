@@ -96,8 +96,7 @@ test("Schwer liest weder gegnerische Hand noch Blindkarten oder Nachziehstapel",
   g.players[0].blind = guard(g.players[0].blind);
   g.players[1].blind = guard(g.players[1].blind);
   g.draw = guard(g.draw);
-  g.players[1].open = guard(g.players[1].open);
-  g.players[0].open = guard(g.players[0].open);
+  // Beide offenen Reihen sind laut board.ts für alle sichtbar.
   assert.equal(unseen(g).length, 43);
   assert.deepEqual(hard(g), expected);
 });

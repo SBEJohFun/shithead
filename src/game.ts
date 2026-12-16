@@ -1,4 +1,4 @@
-import { createMemory, recordClear, recordPlay, recordTake, type Memory } from "./memory.js";
+import { observe, createMemory, recordClear, recordPlay, recordTake, type Memory } from "./memory.js";
 import { deck, type Card } from "./cards.js";
 import { canPlay, completesBomb, effectiveRank } from "./rules.js";
 
@@ -84,9 +84,10 @@ export function legalIndices(game: Game): number[] {
   if (game.choosing || game.loser !== undefined || game.pendingDraw) return [];
   const player = game.players[game.turn];
   const area = zone(player);
+  if (area === "blind") return Array.from({ length: player.blind.length }, (_, i) => i);
   const on = effectiveRank(game.pile);
   return player[area].flatMap((card, index) =>
-    area === "blind" || canPlay(card.rank, on) ? [index] : []);
+    canPlay(card.rank, on) ? [index] : []);
 }
 
 function finishTurn(game: Game, effect?: TurnEffect) {
@@ -102,6 +103,17 @@ function finishTurn(game: Game, effect?: TurnEffect) {
 }
 
 export function play(game: Game, move: Move) {
+  return applyMove(game, move, true);
+}
+
+// Nur für die Suche auf einer eigenen, aus sichtbaren Informationen erzeugten Kopie.
+// Dieselben Regeln wie am Tisch, ohne die Beobachtungen der echten Partie zu verändern.
+export function simulate(game: Game, move: Move) {
+  applyMove(game, move, false);
+  while (game.pendingDraw) applyMove(game, "draw", false);
+}
+
+function applyMove(game: Game, move: Move, remember: boolean) {
   const { turn, pile, draw, players } = game;
   const player = players[turn];
   if (game.choosing) throw new Error("Wähle zuerst die Tischkarten.");
@@ -117,16 +129,17 @@ export function play(game: Game, move: Move) {
   }
 
   function take() {
-    if (zone(player) === "open") {
+    if (remember && zone(player) === "open") {
       for (const card of player.open) game.memory.seenOpen.add(card.id);
     }
-    recordTake(game.memory, turn, pile);
+    if (remember) recordTake(game.memory, turn, pile);
     player.hand.push(...pile.splice(0));
     finishTurn(game);
   }
 
   if (move === "take") {
     if (!pile.length) throw new Error("Die Ablage ist leer.");
+    if (remember) observe(game, effectiveRank(pile), []);
     return take();
   }
 
@@ -147,8 +160,9 @@ export function play(game: Game, move: Move) {
 
   // Erst vollständig prüfen, dann von hinten entfernen, damit die Indizes stimmen.
   const valid = canPlay(card.rank, effectiveRank(pile));
+  if (remember) observe(game, effectiveRank(pile), cards);
   for (const i of indices.sort((a, b) => b - a)) player[area].splice(i, 1);
-  recordPlay(game.memory, turn, cards);
+  if (remember) recordPlay(game.memory, turn, cards);
   const bomb = valid && completesBomb(pile, card.rank, cards.length);
   pile.push(...cards);
   if (!valid) return take();
@@ -158,7 +172,7 @@ export function play(game: Game, move: Move) {
   const skips = rank === "8" ? Math.min(cards.length, players.length - game.finished.length - 1) : 0;
   const effect = { rank, skips };
   if (rank === "10") {
-    recordClear(game.memory, pile);
+    if (remember) recordClear(game.memory, pile);
     pile.length = 0;
   }
   if (player.hand.length < 3 && draw.length) game.pendingDraw = effect;
