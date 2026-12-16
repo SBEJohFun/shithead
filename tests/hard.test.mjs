@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { deck } from "../dist/src/cards.js";
 import { chooseMove } from "../dist/src/bot.js";
-import { newGame, openPile, play } from "../dist/src/game.js";
+import { newGame, openPile, placeOpen, play } from "../dist/src/game.js";
 import { createMemory, unseenCards } from "../dist/src/memory.js";
 
 function cards(...ids) {
@@ -22,6 +22,12 @@ function setup(...hand) {
     ],
     draw: [], pile: [], turn: 1, finished: [], memory: createMemory(),
   };
+}
+
+function preparedGame(count = 1) {
+  const game = newGame(count);
+  placeOpen(game, game.players.map(() => [0, 1, 2]));
+  return game;
 }
 
 const hard = game => chooseMove(game, "schwer");
@@ -65,19 +71,19 @@ test("Fehlgeschlagener Blindzug verrät Karte und aufgenommene Ablage", () => {
 });
 
 test("Neue Partien haben unabhängige leere Zähler", () => {
-  const first = newGame();
+  const first = preparedGame();
   play(first, 0);
-  const next = newGame();
+  const next = preparedGame();
   assert.equal(first.memory.plays.size, 1);
   assert.equal(next.memory.plays.size, 0);
   assert.equal(next.memory.removed.size, 0);
   assert.equal(next.memory.knownHands.size, 0);
-  // Nur die drei eigenen Handkarten sind beim Start sichtbar.
-  assert.equal(unseen(next).length, 49);
+  // Drei eigene Handkarten und sechs öffentliche Tischkarten sind bekannt.
+  assert.equal(unseen(next).length, 43);
 });
 
 test("Schwer liest weder gegnerische Hand noch Blindkarten oder Nachziehstapel", () => {
-  const g = newGame();
+  const g = preparedGame();
   g.turn = 1;
   const expected = hard(g);
   const guard = list => new Proxy(list, {
@@ -92,7 +98,7 @@ test("Schwer liest weder gegnerische Hand noch Blindkarten oder Nachziehstapel",
   g.draw = guard(g.draw);
   g.players[1].open = guard(g.players[1].open);
   g.players[0].open = guard(g.players[0].open);
-  assert.equal(unseen(g).length, 49);
+  assert.equal(unseen(g).length, 43);
   assert.deepEqual(hard(g), expected);
 });
 
@@ -161,8 +167,8 @@ test("Vorausschau lässt Karten und Gedächtnis unverändert", () => {
 });
 
 test("Mehrere Bots merken sich Aufnahmen pro Platz und kennen keine fremden Handkarten", () => {
-  const g = newGame(3);
-  assert.equal(unseenCards(g.memory, g).length, 49);
+  const g = preparedGame(3);
+  assert.equal(unseenCards(g.memory, g).length, 37);
   // Feste Karten, damit weder eine 8 den nächsten Platz überspringt noch eine 10 abräumt.
   const [a, b] = cards("4H", "5S");
   g.players = [[a], cards("6D"), [b], cards("9C")].map((hand, i) => ({

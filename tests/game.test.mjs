@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { deck, ranks } from "../dist/src/cards.js";
 import { effectiveRank, canPlay } from "../dist/src/rules.js";
-import { newGame, openPile, play, legalIndices } from "../dist/src/game.js";
+import { newGame, openPile, placeOpen, play, legalIndices } from "../dist/src/game.js";
 
 const cards = (...ids) => ids.map(id => {
   const card = deck.find(c => c.id === id);
@@ -16,7 +16,9 @@ const setup = (...ids) => ({
 });
 
 test("52 eindeutige Karten, je 3 pro Bereich, 34 zum Ziehen", () => {
-  const { players: [human, bot], draw } = newGame();
+  const game = newGame();
+  placeOpen(game, [[0, 1, 2], [3, 4, 5]]);
+  const { players: [human, bot], draw } = game;
   const zones = [...Object.values(human), ...Object.values(bot)];
   assert.ok(zones.every(z => z.length === 3));
   assert.equal(draw.length, 34);
@@ -106,6 +108,7 @@ test("Aufnehmen, offene und blinde Karten, Sieg mit letzter 10", () => {
 test("Ein bis drei Bots teilen sich ein Deck. Die Startkarte löst keinen Zug aus.", () => {
   for (const count of [1, 2, 3]) {
     const g = newGame(count);
+    placeOpen(g, g.players.map(() => [0, 1, 2]));
     const first = openPile(g);
     assert.equal(g.turn, 0);
     assert.equal(g.players.length, count + 1);
@@ -232,4 +235,34 @@ test("Nachgezogene 8 ist im Extrazug spielbar und lässt erneut aussetzen", () =
   play(g, "draw");
   assert.equal(g.turn, 0);
   assert.deepEqual(g.players[0].hand, cards("4S", "6H", "9D"));
+});
+
+test("Aus sechs Karten genau drei frei wählen, ohne Blindkarten oder Stapel zu verändern", () => {
+  for (const n of [1, 2, 3]) {
+    const g = newGame(n);
+    const before = structuredClone(g);
+    assert.deepEqual(legalIndices(g), []);
+    assert.throws(() => openPile(g));
+    assert.throws(() => play(g, 0));
+    assert.throws(() => play(g, "take"));
+    assert.throws(() => placeOpen(g, []));
+    for (const invalid of [[0,1], [1,1,2], [-1,0,1], [0,1,6], [0,1,2,3], [0,1,2.5]]) {
+      const bad = g.players.map(() => [0, 1, 2]);
+      bad[n] = invalid;
+      assert.throws(() => placeOpen(g, bad));
+      assert.deepEqual(g, before);
+    }
+    const picks = g.players.map(() => [5, 0, 3]);
+    placeOpen(g, picks);
+    assert.throws(() => placeOpen(g, picks));
+    assert.deepEqual(g.draw, before.draw);
+    assert.equal(g.memory.seenOpen.size, 3 * (n + 1));
+    g.players.forEach((player, i) => {
+      const { hand, blind, open } = before.players[i];
+      assert.deepEqual([hand.length, blind.length, open.length], [6, 3, 0]);
+      assert.deepEqual(player.open, [hand[5], hand[0], hand[3]]);
+      assert.deepEqual(player.hand, [hand[1], hand[2], hand[4]]);
+      assert.deepEqual(player.blind, blind);
+    });
+  }
 });

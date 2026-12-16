@@ -2,7 +2,7 @@ import { createMemory } from "../dist/src/memory.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { deck } from "../dist/src/cards.js";
-import { chooseMove } from "../dist/src/bot.js";
+import { chooseMove, chooseOpen } from "../dist/src/bot.js";
 import { play } from "../dist/src/game.js";
 
 function cards(...ids) {
@@ -139,4 +139,14 @@ test("Alle Bot-Stufen können eine 8 auf eine 8 legen", () => {
     g.pile = cards("8D");
     assert.equal(chooseMove(g, level), 0);
   }
+});
+
+test("Die Bot-Auswahl verändert die sechs Karten nicht", () => {
+  const hand = cards("5C", "10D", "2H", "4S", "3H", "8S");
+  const original = [...hand];
+  assert.deepEqual(chooseOpen(hand, "einfach"), [0, 1, 2]);
+  for (const level of ["normal", "schwer"]) {
+    assert.deepEqual(chooseOpen(hand, level), [1, 2, 4]);
+  }
+  assert.deepEqual(hand, original);
 });

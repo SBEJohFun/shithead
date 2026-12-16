@@ -1,6 +1,7 @@
+import { showOpening } from "./opening.js";
 import { renderCardFace } from "./cards.js";
-import { chooseMove, type Strategy } from "./bot.js";
-import { legalIndices, newGame, openPile, play, zone, type Game, type Move } from "./game.js";
+import { chooseOpen, chooseMove, type Strategy } from "./bot.js";
+import { legalIndices, newGame, openPile, placeOpen, play, zone, type Game, type Move } from "./game.js";
 import { effectiveRank } from "./rules.js";
 import { beginDrag, clearMotion, fly } from "./motion.js";
 
@@ -26,12 +27,29 @@ export function stopGame() {
   clearMotion();
 }
 
-export async function startGame(level: Strategy, count: number) {
+function showRound(visible: boolean) {
+  for (const element of document.querySelectorAll<HTMLElement>("#round, #game .actions, #message")) {
+    element.hidden = !visible;
+  }
+}
+
+export function startGame(level: Strategy, count: number) {
   stopGame();
   const current = session;
   strategy = level;
   game = newGame(count);
   busy = true;
+  showRound(false);
+  const botChoices = game.players.slice(1).map(p => chooseOpen(p.hand, level));
+  showOpening(game.players[0].hand, indices => {
+    if (current !== session) return;
+    placeOpen(game, [indices, ...botChoices]);
+    showRound(true);
+    void beginRound(current, count);
+  });
+}
+
+async function beginRound(current: number, count: number) {
   opponents.replaceChildren();
   for (let i = 1; i <= count; i++) {
     const bot = seat.content.firstElementChild!.cloneNode(true) as HTMLElement;
@@ -107,10 +125,26 @@ async function submit(move: Move, from?: DOMRect) {
   }
 }
 
+// Sobald die Hand leer ist, erscheint die offene Reihe im spielbaren Kartenbereich.
+function renderOpen(box: Element, index: number) {
+  const row = box.querySelector<HTMLElement>(".open-row")!;
+  const player = game.players[index];
+  row.replaceChildren();
+  if (!player.hand.length) return;
+  for (const card of player.open) {
+    const front = document.createElement("span");
+    front.className = "card";
+    front.setAttribute("role", "img");
+    renderCardFace(front, card);
+    row.append(front);
+  }
+}
+
 function renderBots() {
   game.players.forEach((bot, i) => {
     if (!i) return;
     const box = opponents.children[i - 1];
+    renderOpen(box, i);
     box.classList.toggle("active", game.turn === i && game.loser === undefined);
     const area = zone(bot);
     const cards = bot[area];
@@ -195,6 +229,7 @@ function render(result: string) {
   document.querySelector("#remaining")!.textContent = String(game.draw.length);
   deck.classList.toggle("empty", !game.draw.length);
   renderBots();
+  renderOpen(hand.parentElement!, 0);
   renderHand(choices);
 
   status.textContent = turnStatus(choices);
