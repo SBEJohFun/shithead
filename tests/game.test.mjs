@@ -27,7 +27,7 @@ test("Sonderkarten, strenge Grenzen und normale Gleichstände", () => {
   for (const on of [undefined, ...ranks]) {
     for (const rank of ["2", "3", "10"]) assert.ok(canPlay(rank, on));
     assert.equal(canPlay("7", on), !on || ["2","3","4","5","6","7"].includes(on));
-    assert.equal(canPlay("8", on), !on || ["2","3","4","5","6"].includes(on));
+    assert.equal(canPlay("8", on), !on || ["2","3","4","5","6","8"].includes(on));
   }
   assert.ok(canPlay("9", "9"));
   assert.ok(!canPlay("Q", "K"));
@@ -49,14 +49,14 @@ test("7 bleibt durch mehrere Dreien wirksam, ungültige Züge ändern nichts", (
   assert.deepEqual(g, before);
 });
 
-test("8 überspringt genau einmal, nach 3 gilt weiterhin über 8", () => {
+test("8 überspringt genau einmal, nach 3 gilt weiterhin ab 8", () => {
   const g = setup("8C","3S","5S");
   g.players[1] = player("8D","9H","4S");
   play(g, 0);
   assert.equal(g.turn, 0);
   play(g, 0);
   assert.equal(g.turn, 1);
-  assert.deepEqual(legalIndices(g), [1]);
+  assert.deepEqual(legalIndices(g), [0,1]);
 });
 
 test("2 hebt auch nach 7 die Beschränkung auf, ohne die Ablage zu entfernen", () => {
@@ -217,4 +217,19 @@ test("7 auf 7 ist direkt und nach einer oder mehreren Dreien erlaubt", () => {
     assert.equal(effectiveRank(g.pile), "7");
     assert.equal(g.turn, 1);
   }
+});
+
+test("Nachgezogene 8 ist im Extrazug spielbar und lässt erneut aussetzen", () => {
+  const g = setup("8C", "4S", "6H");
+  g.draw = cards("9D", "8D");
+  play(g, 0);
+  assert.equal(g.pendingDraw, "8");
+  play(g, "draw");
+  assert.equal(g.turn, 0);
+  assert.deepEqual(legalIndices(g), [2]);
+  play(g, 2);
+  assert.deepEqual(g.pile, cards("8C", "8D"));
+  play(g, "draw");
+  assert.equal(g.turn, 0);
+  assert.deepEqual(g.players[0].hand, cards("4S", "6H", "9D"));
 });
