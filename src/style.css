@@ -326,3 +326,57 @@ button:disabled, input:disabled { cursor: default; }
   .actions { margin-block: 6px 3px; }
   .note { font-size: .75rem; }
 }
+
+/* Auswahl vor dem ersten Zug */
+#game [hidden] { display: none; }
+#opening { min-height: min(76svh, 720px); padding: 32px 12px; gap: 26px; }
+#opening h2 { font-size: clamp(1.3rem, 4vw, 2rem); margin-bottom: 6px; }
+#opening p { font-size: clamp(.85rem, 2vw, 1rem); }
+#slots, #six, .opening-actions, .open-row { display: flex; justify-content: center; gap: clamp(6px, 1.4vw, 16px); }
+#slots { padding: 8px; border-radius: 12px; --width: clamp(58px, min(15vw, 12vh), 100px); }
+#six { --width: clamp(36px, min(12vw, 12vh), 105px); }
+#slots button, #six button {
+  position: relative; border: 0; padding: 0; background: none; min-height: 0; border-radius: 10%;
+}
+#slots button:enabled .back { transform: translate(-5%, 6%); }
+#slots button .card + .card { position: absolute; inset: 0; }
+#chosen-count { color: var(--primary); font-weight: 650; margin-bottom: 24px; }
+#six button { touch-action: none; transition: transform .15s; }
+#six button[aria-pressed="true"] { outline: 3px solid var(--primary); transform: translateY(-10px); }
+#six button[aria-pressed="true"] .card { opacity: .7; }
+#six button:focus-visible { outline-offset: 4px; }
+.opening-actions button:disabled { opacity: .48; }
+.open-row { --width: clamp(29px, 5vh, 44px); gap: 5px; }
+.opponent .open-row { --width: min(27cqw, 4.5vh, 40px); }
+.open-row:not(:empty) { margin: 8px 0 12px; }
+.open-row .card { box-shadow: -2px 3px #714fa7, -3px 4px #dacbf2; }
+.open-row .card::before, .open-row .card::after { font-size: max(10px, .42em); }
+@media (max-width: 520px) {
+  #opening { border-radius: 32px; }
+  #six { display: grid; grid-template-columns: repeat(3, auto); --width: min(19vw, 10vh); gap: 16px; }
+  #slots { --width: min(19vw, 10vh); }
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  #opening { display: flex; padding: 8px; gap: 6px; min-height: calc(100svh - 62px); }
+  #six, #slots { --width: min(10vw, 12vh); }
+  #slots { padding: 3px; }
+  #opening h2 { font-size: 1.1rem; }
+  #chosen-count { margin-bottom: 14px; }
+}
+@media (orientation: landscape) and (max-height: 460px) {
+  #round { padding: 7px; gap: 8px; min-height: calc(100svh - 140px); }
+  #round .fan { --width: min(30cqw, 8svh); }
+  #round .opponent small { font-size: .7rem; }
+  #round .open-row { --width: min(26cqw, 7.5svh); margin: 4px 0 6px; }
+  #round .open-row .card::after { display: none; }
+  #round .open-row .card { align-items: end; padding-bottom: 2px; }
+  #round .player { grid-area: 2 / 2; position: relative; }
+  #round { grid-template-columns: 48% 52%; }
+  #round .piles { grid-area: 1 / 1; }
+  #round .player .open-row { position: absolute; top: 16%; width: 92%; right: 108%; --width: min(7vw, 11svh); }
+  #status { margin-bottom: 16px; }
+  .actions { margin: 6px 0 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #six button { transition: none; }
+}

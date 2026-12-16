@@ -59,7 +59,23 @@
         </button>
       </header>
 
-      <section class="table" aria-label="Kartentisch">
+      <section id="opening" class="table" aria-labelledby="opening-title" hidden>
+        <div>
+          <h2 id="opening-title">Wähle deine Tischkarten</h2>
+          <p>Lege drei Karten offen auf die verdeckten Karten.</p>
+        </div>
+        <div id="slots" aria-label="Vorschau der Tischkarten"></div>
+        <div>
+          <p id="chosen-count" role="status"></p>
+          <div id="six" role="group" aria-label="Sechs Startkarten"></div>
+        </div>
+        <div class="opening-actions">
+          <button id="reset-choice" disabled>Zurücksetzen</button>
+          <button class="primary" id="confirm-choice" disabled>Bestätigen</button>
+        </div>
+      </section>
+
+      <section id="round" class="table" aria-label="Kartentisch">
         <div id="opponents"></div>
         <template id="bot-seat">
           <div class="opponent">
@@ -71,6 +87,7 @@
               <b></b>
             </div>
             <div class="fan"></div>
+            <div class="open-row"></div>
             <small></small>
           </div>
         </template>
@@ -87,6 +104,7 @@
         </div>
 
         <div class="player">
+          <div class="open-row"></div>
           <p id="status" role="status">Du bist am Zug</p>
           <div id="hand" role="group"></div>
         </div>
@@ -110,7 +128,7 @@
     <h2 id="rules-title">Spielregeln</h2>
     <p>Werde alle deine Karten los. Wer als Letztes noch Karten hat, verliert.</p>
     <ol>
-      <li><strong>Vorbereitung</strong> – Jede Person erhält drei Handkarten, drei offene und drei verdeckte Tischkarten. Die übrigen Karten bilden den Nachziehstapel. Die erste Karte kommt offen auf die Ablage. Eine 10 räumt sofort ab, eine 8 gibt nur den Wert vor. Du beginnst.</li>
+      <li><strong>Vorbereitung</strong> – Jede Person erhält drei verdeckte Tischkarten und sechs Handkarten. Wähle drei beliebige Karten für die offene Reihe. Die übrigen drei bleiben auf der Hand. Alle decken ihre Auswahl gleichzeitig auf. Die übrigen Karten bilden den Nachziehstapel. Die erste Karte kommt offen auf die Ablage. Eine 10 räumt sofort ab, eine 8 gibt nur den Wert vor. Du beginnst.</li>
       <li><strong>Karten ablegen</strong> – Ziehe eine Karte auf die Ablage oder wähle sie aus und drücke „Karte spielen“. Für mehrere Karten wähle gleiche Werte aus und ziehe eine markierte Karte auf die Ablage oder drücke die Spieltaste. Sonderkarten wirken einmal pro Zug. Verdeckte Karten spielst du einzeln. Auf eine leere Ablage passt jeder Wert. Sonst muss der Kartenwert gleich hoch oder höher sein. Auf eine 9 passt zum Beispiel eine 9 oder ein Bube, aber keine 8. Sonderkarten können diese Regel ändern.</li>
       <li><strong>Zug beenden</strong> – Nach dem Ablegen ziehst du automatisch nach, bis du wieder mindestens drei Handkarten hast oder der Stapel leer ist. Statt zu spielen darfst du in deinem Zug jederzeit die gesamte nicht leere Ablage aufnehmen. Ohne passende Karte musst du aufnehmen. Danach ist die nächste Person am Zug.</li>
       <li><strong>Tischkarten spielen</strong> – Sobald der Nachziehstapel leer ist, spielst du deine restlichen Handkarten, danach die offenen und zuletzt die verdeckten Tischkarten. Decke eine verdeckte Karte erst beim Spielen auf. Passt sie nicht, nimmst du diese Karte und den Ablagestapel auf die Hand.</li>

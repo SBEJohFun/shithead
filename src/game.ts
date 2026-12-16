@@ -4,6 +4,7 @@ import { canPlay, effectiveRank } from "./rules.js";
 
 export type Player = { hand: Card[]; open: Card[]; blind: Card[] };
 export type Game = {
+  choosing: boolean;
   memory: Memory;
   players: Player[]; // Platz 0 ist der Mensch, danach folgen die Bots in Zugreihenfolge.
   draw: Card[];
@@ -25,13 +26,35 @@ export function newGame(botCount = 1): Game {
     [draw[i], draw[j]] = [draw[j], draw[i]];
   }
   const players = Array.from({ length: botCount + 1 }, () => ({
-    hand: draw.splice(-3), open: draw.splice(-3), blind: draw.splice(-3),
+    hand: draw.splice(-6), open: [], blind: draw.splice(-3),
   }));
-  return { memory: createMemory(), players, draw, pile: [], turn: 0, finished: [] };
+  return { choosing: true, memory: createMemory(), players, draw, pile: [], turn: 0, finished: [] };
+}
+
+// Alle wählen gleichzeitig. Erst nach vollständiger Prüfung werden die Karten sichtbar.
+export function placeOpen(game: Game, selections: readonly (readonly number[])[]) {
+  if (!game.choosing || selections.length !== game.players.length) {
+    throw new Error("Für jeden Platz ist genau eine Auswahl erforderlich.");
+  }
+  const choices = game.players.map((player, seat) => {
+    const indices = selections[seat];
+    if (!indices || indices.length !== 3 || new Set(indices).size !== 3 ||
+        !indices.every(i => Number.isInteger(i) && i >= 0 && i < player.hand.length)) {
+      throw new Error("Wähle drei unterschiedliche Karten aus deiner Hand.");
+    }
+    return indices.map(i => player.hand[i]);
+  });
+  game.players.forEach((player, seat) => {
+    player.open = choices[seat];
+    player.hand = player.hand.filter(card => !player.open.includes(card));
+    for (const card of player.open) game.memory.seenOpen.add(card.id);
+  });
+  game.choosing = false;
 }
 
 // Die Startkarte gibt nur den Wert vor. Niemand überspringt den ersten Zug.
 export function openPile(game: Game) {
+  if (game.choosing) throw new Error("Wähle zuerst die Tischkarten.");
   const card = game.draw.pop()!;
   if (card.rank === "10") recordClear(game.memory, [card]);
   else game.pile.push(card);
@@ -50,7 +73,7 @@ export function nextSeat(game: Game, seat = game.turn) {
 }
 
 export function legalIndices(game: Game): number[] {
-  if (game.loser !== undefined || game.pendingDraw) return [];
+  if (game.choosing || game.loser !== undefined || game.pendingDraw) return [];
   const player = game.players[game.turn];
   const area = zone(player);
   const on = effectiveRank(game.pile);
@@ -76,6 +99,7 @@ function finishTurn(game: Game, rank?: Card["rank"]) {
 export function play(game: Game, move: Move) {
   const { turn, pile, draw, players } = game;
   const player = players[turn];
+  if (game.choosing) throw new Error("Wähle zuerst die Tischkarten.");
   if (game.loser !== undefined) throw new Error("Die Partie ist beendet.");
   if (game.pendingDraw) {
     if (move !== "draw") throw new Error("Ziehe zuerst nach.");

@@ -9,6 +9,15 @@ type Rank = Card["rank"];
 // Erst niedrige Werte abwerfen, flexible Karten für später behalten.
 const discardOrder: Rank[] = ["4", "5", "6", "9", "J", "Q", "K", "A", "7", "8", "3", "2", "10"];
 
+// Die Karten sind bereits gemischt. Normal und Schwer sparen starke Werte fürs Endspiel.
+export function chooseOpen(hand: readonly Card[], strategy: Strategy): number[] {
+  const indices = hand.map((_, i) => i);
+  if (strategy !== "einfach") {
+    indices.sort((a, b) => discardOrder.indexOf(hand[b].rank) - discardOrder.indexOf(hand[a].rank));
+  }
+  return indices.slice(0, 3);
+}
+
 function bestBlock(game: Game, cards: Card[], options: number[]): number {
   const { players, turn, pile } = game;
   const bot = players[turn];

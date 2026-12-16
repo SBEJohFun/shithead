@@ -1,5 +1,5 @@
-import { newGame, openPile, play } from "../dist/src/game.js";
-import { chooseMove } from "../dist/src/bot.js";
+import { newGame, openPile, placeOpen, play } from "../dist/src/game.js";
+import { chooseMove, chooseOpen } from "../dist/src/bot.js";
 
 // Gleiche Austeilung zweimal mit vertauschten Sitzen. Beide starten gleich oft.
 const pairs = Number(process.argv[2] ?? 500);
@@ -15,6 +15,7 @@ try {
   for (let i = 0; i < pairs; i++) {
     Math.random = shuffle;
     const initial = newGame();
+    placeOpen(initial, initial.players.map(p => chooseOpen(p.hand, "normal")));
     openPile(initial);
     for (const swap of [false, true]) {
       const g = structuredClone(initial);
