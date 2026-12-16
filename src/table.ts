@@ -256,12 +256,23 @@ function render(result: string) {
   paint(board(game, 0, localNames()), result);
 }
 
+function pileHint(cards: Board["pile"]) {
+  const top = cards.at(-1)?.rank;
+  if (top !== "3" && top !== "7" && top !== "8") return "";
+  const rank = effectiveRank(cards);
+  if (!rank) return "Freie Wahl";
+  if (rank === "2") return "2 gilt weiter\nFreie Wahl";
+  const limit = rank === "7" ? "Höchstens 7" : "Mindestens " + rank;
+  return top === "3" ? rank + " gilt weiter\n" + limit : limit;
+}
+
 function paint(state: Board, result: string) {
   view = state;
   const { loser, turn } = view;
   const active = !busy && loser === undefined && turn === 0;
   const choices = active ? view.choices : [];
   document.querySelector("#pile-count")!.textContent = String(view.pile.length);
+  document.querySelector("#pile-rule")!.textContent = loser === undefined ? pileHint(view.pile) : "";
   const top = view.pile.at(-1);
   pile.className = top ? "card" : "card empty";
   pile.textContent = "";

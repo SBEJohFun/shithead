@@ -117,8 +117,11 @@
 
         <div class="piles">
           <figure>
-            <div id="pile" class="card" role="img"></div>
-            <figcaption>Ablagestapel · <span id="pile-count">0</span></figcaption>
+            <div id="pile" class="card" role="img" aria-describedby="pile-rule"></div>
+            <figcaption>
+              Ablagestapel · <span id="pile-count">0</span>
+              <span id="pile-rule" aria-live="polite" aria-atomic="true"></span>
+            </figcaption>
           </figure>
           <figure>
             <div class="card back deck"><span id="remaining"></span></div>
