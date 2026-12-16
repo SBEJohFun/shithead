@@ -40,7 +40,7 @@ test("Die 7 blockiert offene hohe Karten einschließlich Ass besser als ein Kön
   g.players[1].open = cards("AH","KH","9C");
   assert.equal(normal(g), 1);
   g.pile = cards("7C","3H");
-  assert.equal(normal(g), 2);
+  assert.equal(normal(g), 1);
 });
 
 test("Keine Kenntnis der Hand, Blindkarten oder des Nachziehstapels", () => {
@@ -124,3 +124,11 @@ for (const strategy of ["einfach", "normal"]) {
     assert.equal(g.turn, 1);
   });
 }
+
+test("Alle Bot-Stufen können nach 7 und 3 erneut eine 7 legen", () => {
+  for (const level of ["einfach", "normal", "schwer"]) {
+    const g = setup("7S", "8C");
+    g.pile = cards("7D", "3H");
+    assert.equal(chooseMove(g, level), 0);
+  }
+});
