@@ -1,4 +1,4 @@
-import { board, type Board } from "./board.js";
+import { board, skipMessage, type Board } from "./board.js";
 import { showOpening } from "./opening.js";
 import { renderCardFace } from "./cards.js";
 import { chooseOpen, chooseMove, type Strategy } from "./bot.js";
@@ -129,7 +129,7 @@ async function submit(move: Move, from?: DOMRect) {
       result = card.label + " passt nicht. " + who + (turn ? " nimmt auf." : " nimmst auf.");
       await fly(pile.getBoundingClientRect(), source);
     } else if (card.rank === "10") result += " Ablage entfernt.";
-    else if (card.rank === "8") result += " Nächster Platz setzt aus.";
+    else if (effect) result += skipMessage(effect.skips);
   } else if (move === "take") {
     await fly(from ?? pile.getBoundingClientRect(), cards.querySelector(".card")!);
     if (session !== current) return;

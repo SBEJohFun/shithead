@@ -1,6 +1,6 @@
 import { chooseHardMove } from "./hard.js";
 import { ranks, type Card } from "./cards.js";
-import { legalIndices, nextSeat, zone, type Game, type Move } from "./game.js";
+import { afterSkips, legalIndices, nextSeat, zone, type Game, type Move } from "./game.js";
 import { canPlay, completesBomb, effectiveRank } from "./rules.js";
 
 export type Strategy = "einfach" | "normal" | "schwer";
@@ -36,7 +36,7 @@ function bestBlock(game: Game, cards: Card[], options: number[]): number {
   function score(index: number) {
     const rank = cards[index].rank;
     if (rank === "8") {
-      const afterSkip = nextSeat(game, nextSeat(game));
+      const afterSkip = afterSkips(game, cards.filter(c => c.rank === "8").length);
       if (afterSkip !== turn) return replies("8", players[afterSkip]);
     }
     if (rank !== "8" && rank !== "10") {
