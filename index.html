@@ -87,8 +87,8 @@
               <b></b>
             </div>
             <div class="fan"></div>
+            <small class="card-count"></small>
             <div class="open-row"></div>
-            <small></small>
           </div>
         </template>
 
@@ -105,7 +105,10 @@
 
         <div class="player">
           <div class="open-row"></div>
-          <p id="status" role="status">Du bist am Zug</p>
+          <div class="turn-info">
+            <p id="status" role="status">Du bist am Zug</p>
+            <small class="card-count" id="hand-count"></small>
+          </div>
           <div id="hand" role="group"></div>
         </div>
       </section>

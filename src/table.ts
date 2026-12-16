@@ -6,6 +6,7 @@ import { effectiveRank } from "./rules.js";
 import { beginDrag, clearMotion, fly } from "./motion.js";
 
 const hand = document.querySelector<HTMLElement>("#hand")!;
+const handCount = document.querySelector<HTMLElement>("#hand-count")!;
 const playButton = document.querySelector<HTMLButtonElement>("#play")!;
 const takeButton = document.querySelector<HTMLButtonElement>("#take")!;
 const pile = document.querySelector<HTMLElement>("#pile")!;
@@ -15,6 +16,7 @@ const seat = document.querySelector<HTMLTemplateElement>("#bot-seat")!;
 const status = document.querySelector<HTMLElement>("#status")!;
 const message = document.querySelector<HTMLElement>("#message")!;
 const areas = { hand: "Handkarten", open: "Offene Karten", blind: "Verdeckte Karten" };
+const shortAreas = { hand: "Hand", open: "Offen", blind: "Verdeckt" };
 let game: Game;
 let strategy: Strategy;
 let timer: number | undefined;
@@ -140,6 +142,10 @@ function renderOpen(box: Element, index: number) {
   }
 }
 
+function cardCount(area: keyof typeof areas, count: number) {
+  return shortAreas[area] + " · " + count;
+}
+
 function renderBots() {
   game.players.forEach((bot, i) => {
     if (!i) return;
@@ -151,8 +157,8 @@ function renderBots() {
     const fan = cardsAt(i);
     fan.replaceChildren();
     fan.style.setProperty("--count", String(cards.length));
-    const category = area === "hand" ? "Hand" : area === "open" ? "Offen" : "Verdeckt";
-    box.querySelector("small")!.textContent = cards.length ? category + " · " + cards.length :
+    fan.setAttribute("aria-hidden", String(area !== "open"));
+    box.querySelector(".card-count")!.textContent = cards.length ? cardCount(area, cards.length) :
       "Platz " + (game.finished.indexOf(i) + 1);
     for (const card of cards) {
       const face = document.createElement("div");
@@ -168,11 +174,14 @@ function renderBots() {
 function renderHand(choices: number[]) {
   const human = game.players[0];
   const area = zone(human);
-  hand.setAttribute("aria-label", areas[area]);
+  const count = human[area].length;
+  handCount.hidden = count === 0;
+  handCount.textContent = cardCount(area, count);
+  hand.setAttribute("aria-label", areas[area] + " (" + count + ")");
   hand.replaceChildren();
-  hand.style.setProperty("--size", String(human[area].length));
-  hand.classList.toggle("many", human[area].length > 7);
-  hand.classList.toggle("large", human[area].length > 15);
+  hand.style.setProperty("--size", String(count));
+  hand.classList.toggle("many", count > 7);
+  hand.classList.toggle("large", count > 15);
   human[area].forEach((card, i) => {
     const label = document.createElement("label");
     const input = document.createElement("input");
@@ -262,7 +271,7 @@ function turnStatus(choices: number[]) {
   if (!choices.length) return "Nimm die Ablage auf";
   const rank = effectiveRank(game.pile);
   const rule = !rank || rank === "2" ? "Freie Wahl" : rank === "7" ? "Bis einschließlich 7" : "Ab " + rank;
-  return "Dein Zug · " + areas[zone(game.players[0])] + " · " + rule;
+  return "Dein Zug · " + rule;
 }
 
 playButton.onclick = () => {

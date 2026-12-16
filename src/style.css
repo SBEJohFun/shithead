@@ -131,20 +131,30 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 #opponents { display: flex; justify-content: center; width: 84%; gap: 2%; }
 .opponent { width: 32%; min-width: 0; container-type: inline-size; }
 .opponent.active .name, .opponent.active svg { color: var(--primary); }
-.opponent small { color: #e0ede6; font-weight: 550; }
+.card-count {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 12px;
+  background: #09271d99;
+  color: #e0ede6;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .fan {
   --width: min(42cqw, clamp(38px, 8vh, 76px));
+  /* Jede weitere Karte zeigt nur so viel Fläche, wie am Platz des Bots frei ist. */
+  --step: min(var(--width) * .75, var(--width) * 2.2 / max(1, var(--count)), (100cqw - var(--width)) / max(1, var(--count) - 1));
   min-height: calc(var(--width) * 1.4);
   margin: 9px 0 5px;
 }
 .fan .card { flex: none; }
-.fan .card + .card {
-  margin-left: calc(min(var(--width) * min(.7, 2.2 / max(1, var(--count))), (100cqw - var(--width)) / max(1, var(--count) - 1)) - var(--width));
-}
+.fan .card + .card { margin-left: calc(var(--step) - var(--width)); }
+.fan .back { border-width: clamp(1px, var(--step) / 5, 3px); }
 @container (width < 112px) {
   .name { font-size: .82rem; gap: 4px; }
   .name svg { width: 17px; }
-  .opponent small { font-size: .72rem; }
+  .opponent small { font-size: .72rem; padding-inline: 4px; }
   .fan .back { border-width: 1px; }
 }
 
@@ -206,9 +216,9 @@ figcaption { margin-top: 14px; font-size: .83rem; font-weight: 600; color: #e3f0
   font: 700 .85rem system-ui, sans-serif;
 }
 
-#status { font-weight: 700; color: var(--primary); margin-bottom: 26px; }
+.turn-info { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; margin-bottom: 26px; }
+#status { font-weight: 700; color: var(--primary); }
 #status::before { content: "●"; margin-right: 8px; font-size: .8em; }
-#hand { gap: clamp(6px, 1.1vw, 14px); }
 label { position: relative; cursor: pointer; }
 input { position: absolute; opacity: 0; inset: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
 label .card { pointer-events: none; transition: transform 160ms ease; }
@@ -268,12 +278,13 @@ strong { color: var(--primary); }
 
 .player { width: 90%; container-type: inline-size; }
 #hand {
-  --width: clamp(36px, min(11.5vh, 19vw, (100cqw - 6px * (var(--size) - 1)) / max(1, var(--size))), 108px);
+  --gap: clamp(4px, 36px / max(1, var(--size)), 12px);
+  --width: clamp(38px, min(11.5vh, 19vw, (100cqw - var(--gap) * (var(--size) - 1)) / max(1, var(--size))), 108px);
   flex-wrap: wrap;
-  gap: 18px 6px;
+  gap: 18px var(--gap);
 }
 #hand.many { --width: clamp(38px, 11cqw, 66px); }
-#hand.large { --width: clamp(32px, 9cqw, 48px); gap: 12px 4px; }
+#hand.large { --width: clamp(36px, 9cqw, 48px); row-gap: 12px; }
 #hand.many input:checked + .card { transform: translateY(-6px); outline-width: 2px; }
 #hand.many .card::before, #hand.many .card::after { font-size: max(11px, .42em); }
 #pile.empty, .deck.empty { background: transparent; box-shadow: none; border: 2px dashed #ffffff64; }
@@ -298,7 +309,7 @@ button:disabled, input:disabled { cursor: default; }
   header { height: 54px; }
   .table { padding: 12px 0 20px; gap: 10px; min-height: calc(100svh - 165px); }
   .actions { margin: 10px 0 6px; }
-  #status { margin-bottom: 20px; }
+  .turn-info { margin-bottom: 20px; }
   figcaption { margin-top: 10px; }
   .menu:not([hidden]) { gap: 16px; padding: 15px 0; }
   #setup { gap: 14px; }
@@ -374,7 +385,7 @@ button:disabled, input:disabled { cursor: default; }
   #round { grid-template-columns: 48% 52%; }
   #round .piles { grid-area: 1 / 1; }
   #round .player .open-row { position: absolute; top: 16%; width: 92%; right: 108%; --width: min(7vw, 11svh); }
-  #status { margin-bottom: 16px; }
+  .turn-info { margin-bottom: 16px; }
   .actions { margin: 6px 0 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
