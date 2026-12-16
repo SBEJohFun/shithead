@@ -18,8 +18,31 @@
       <h1>SHIT<span>HEAD</span></h1>
       <a class="primary play" href="#bot">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4l13 8-13 8z"/></svg>
-        Spielen
+        Gegen Bots
       </a>
+      <a class="play friends" href="#raum" data-online hidden>Mit Freunden spielen</a>
+      <a id="resume" class="back-link" hidden>Zurück zum Spielraum</a>
+    </section>
+
+    <p id="network" role="status" hidden></p>
+    <section id="lobby" class="menu" hidden aria-labelledby="lobby-title">
+      <h1 id="lobby-title">Mit Freunden spielen</h1>
+      <form id="join">
+        <label for="nickname">Dein Name</label>
+        <input id="nickname" required maxlength="20" placeholder="Spielername" autocomplete="nickname">
+        <button id="join-button" class="primary">Raum erstellen</button>
+        <p class="note">2–4 Personen · Ohne Anmeldung</p>
+      </form>
+      <div id="waiting" hidden>
+        <label for="invite">Einladungslink</label>
+        <input id="invite" readonly>
+        <button id="copy">Link kopieren</button>
+        <ul id="members" aria-live="polite"></ul>
+        <p id="room-info" class="note"></p>
+        <button id="start-online" class="primary">Partie starten</button>
+        <button id="leave-room">Raum verlassen</button>
+      </div>
+      <a class="back-link" href="#menue">← Hauptmenü</a>
     </section>
 
     <section id="difficulty" class="menu" aria-labelledby="difficulty-title" hidden>

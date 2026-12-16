@@ -1,0 +1,127 @@
+import { randomBytes } from "node:crypto";
+import { board } from "./dist/src/board.js";
+import { newGame, openPile, placeOpen, play, zone } from "./dist/src/game.js";
+
+const key = () => randomBytes(24).toString("base64url");
+const rooms = new Map();
+const ttl = 2 * 60 * 60 * 1000;
+
+export class RoomError extends Error {
+  constructor(message, status = 400) {
+    super(message);
+    this.status = status;
+  }
+}
+
+function nameFor(name, players) {
+  const value = typeof name === "string" ? name.trim() : "";
+  if (!value || value.length > 20 || /[\x00-\x1f]/.test(value)) {
+    throw new RoomError("Wähle einen Namen mit 1 bis 20 Zeichen.");
+  }
+  if (players.some(p => p.name.toLowerCase() === value.toLowerCase())) {
+    throw new RoomError("Dieser Name ist schon vergeben.");
+  }
+  return value;
+}
+
+function view(room, seat) {
+  const { id, revision, players, game, message } = room;
+  const names = players.map(p => p.name);
+  return {
+    id, revision, seat, names, message,
+    ready: players.map(p => !!p.selection),
+    phase: !game ? "lobby" : game.choosing ? "select" : game.loser === undefined ? "play" : "end",
+    board: game ? board(game, seat, names) : undefined,
+  };
+}
+
+function submit(room, seat, request) {
+  const { game, players } = room;
+  const person = players[seat];
+  if (request.action === "select") {
+    const pick = request.indices;
+    if (!game?.choosing || person.selection || !Array.isArray(pick) || pick.length !== 3 ||
+        new Set(pick).size !== 3 || !pick.every(i => Number.isInteger(i) && i >= 0 && i < 6)) {
+      throw new RoomError("Wähle drei verschiedene Startkarten.");
+    }
+    person.selection = pick;
+    if (players.every(p => p.selection)) {
+      placeOpen(game, players.map(p => p.selection));
+      openPile(game);
+      room.message = "Alle Tischkarten sind aufgedeckt.";
+    }
+    return;
+  }
+  if (request.revision !== room.revision) throw new RoomError("Der Spielstand hat sich geändert.", 409);
+  if (request.action === "start") {
+    if (seat !== 0 || players.length < 2 || (game && game.loser === undefined)) {
+      throw new RoomError("Nur der Gastgeber kann mit mindestens zwei Personen starten.");
+    }
+    room.game = newGame(players.length - 1);
+    for (const p of players) delete p.selection;
+    room.message = "";
+    return;
+  }
+  if (request.action !== "move" || !game || game.choosing ||
+      game.loser !== undefined || game.turn !== seat) {
+    throw new RoomError("Du bist nicht am Zug.", 409);
+  }
+  const move = request.move;
+  const player = game.players[seat];
+  const cards = player[zone(player)];
+  if (move !== "take" && (!Array.isArray(move) || !move.length || move.length > 4 ||
+      !move.every(i => Number.isInteger(i) && i >= 0 && i < cards.length))) {
+    throw new RoomError("Ungültige Kartenauswahl.");
+  }
+  const played = move === "take" ? [] : move.map(i => cards[i]);
+  try {
+    play(game, move);
+  } catch (error) {
+    throw new RoomError(error.message);
+  }
+  while (game.pendingDraw) play(game, "draw");
+  room.message = person.name + (played.length
+    ? " spielt " + played.map(c => c.label).join(", ") + "." : " nimmt den Stapel auf.");
+  if (played[0]?.rank === "10") room.message += " Ablage entfernt.";
+  else if (played.length && !game.pile.length) room.message += " Karte passt nicht. Stapel aufgenommen.";
+  else if (played[0]?.rank === "8") room.message += " Nächster Platz setzt aus.";
+}
+
+export function expireRooms(now = Date.now()) {
+  for (const [id, room] of rooms) if (now - room.updated >= ttl) rooms.delete(id);
+}
+
+// Pro Aktion synchron validieren und anwenden. Kein Client liefert einen Spielstand.
+export function handle(request, token) {
+  if (!request || typeof request !== "object") throw new RoomError("Ungültige Anfrage.");
+  const { action, id, name } = request;
+  if (action === "create") {
+    if (rooms.size >= 500) throw new RoomError("Der Server ist ausgelastet.", 503);
+    const host = { name: nameFor(name, []), token: key() };
+    const room = { id: key(), players: [host], revision: 1, updated: Date.now(), message: "" };
+    rooms.set(room.id, room);
+    return { token: host.token, room: view(room, 0) };
+  }
+  const room = rooms.get(id);
+  if (!room) throw new RoomError("Raum nicht gefunden oder abgelaufen.", 404);
+  if (action === "join") {
+    if (room.game || room.players.length >= 4) throw new RoomError("Der Raum ist voll oder die Partie läuft bereits.");
+    const player = { name: nameFor(name, room.players), token: key() };
+    room.players.push(player);
+    room.updated = Date.now();
+    room.revision++;
+    return { token: player.token, room: view(room, room.players.length - 1) };
+  }
+  const seat = room.players.findIndex(p => p.token === token);
+  if (seat < 0) throw new RoomError("Bitte tritt dem Raum erneut bei.", 403);
+  if (action === "leave" && !room.game) {
+    room.players.splice(seat, 1);
+    if (!room.players.length) rooms.delete(id);
+  } else if (action !== "state") {
+    submit(room, seat, request);
+  }
+  room.updated = Date.now();
+  if (action !== "state") room.revision++;
+  if (action === "leave") return {};
+  return { room: view(room, seat) };
+}

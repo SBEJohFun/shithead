@@ -1,0 +1,182 @@
+import type { RoomView } from "./board.js";
+import { showOpening } from "./opening.js";
+import { showRemote, showRound } from "./table.js";
+
+const get = (id: string) => document.getElementById(id)!;
+const game = get("game");
+const lobby = get("lobby");
+const join = get("join") as HTMLFormElement;
+const name = get("nickname") as HTMLInputElement;
+const invite = get("invite") as HTMLInputElement;
+const start = get("start-online") as HTMLButtonElement;
+const notice = get("network");
+let cancel: (() => void) | undefined;
+
+export function stopOnline() {
+  cancel?.();
+  cancel = undefined;
+  lobby.hidden = notice.hidden = true;
+  const last = sessionStorage.getItem("shithead.lastRoom");
+  const resume = get("resume") as HTMLAnchorElement;
+  resume.hidden = !last || !sessionStorage.getItem("shithead.room." + last);
+  if (!resume.hidden) resume.href = "#raum/" + last;
+}
+
+export function enterRoom(id: string) {
+  const life = new AbortController();
+  const storage = () => "shithead.room." + id;
+  let token = id && sessionStorage.getItem(storage());
+  let room: RoomView | undefined;
+  let sending = false;
+  let polling = false;
+  let selecting = false;
+  let refreshing = false;
+  let generation = 0;
+  let disconnected = false;
+  const timer = window.setInterval(() => {
+    if (token && !sending && !polling) void send("state");
+  }, 850);
+  cancel = () => {
+    life.abort();
+    clearInterval(timer);
+  };
+
+  function tell(text: string) {
+    notice.hidden = !text;
+    notice.textContent = text;
+  }
+
+  function showLobby() {
+    lobby.hidden = false;
+    game.hidden = true;
+    join.hidden = !!token;
+    get("waiting").hidden = !room;
+    get("lobby-title").textContent = room ? "Dein Spielraum" : id ? "Einladung annehmen" : "Mit Freunden spielen";
+    get("join-button").textContent = id ? "Beitreten" : "Raum erstellen";
+    if (!room) {
+      if (token) tell("Verbindung zum Spielraum wird hergestellt …");
+      return;
+    }
+    invite.value = location.href.split("#")[0] + "#raum/" + room.id;
+    get("copy").textContent = "Link kopieren";
+    get("members").replaceChildren(...room.names.map((n, i) => {
+      const row = document.createElement("li");
+      row.textContent = n + (i === room!.seat ? " (du)" : "") + (i === 0 ? " · Gastgeber" : "");
+      return row;
+    }));
+    start.hidden = room.seat !== 0;
+    start.disabled = room.names.length < 2;
+    get("room-info").textContent = room.names.length + " von 4 Plätzen belegt · " +
+      (room.seat ? "Der Gastgeber startet die Partie." : "Ab zwei Personen könnt ihr starten.");
+  }
+
+  function display(next: RoomView) {
+    room = next;
+    sessionStorage.setItem("shithead.lastRoom", next.id);
+    if (next.phase === "lobby") return showLobby();
+    lobby.hidden = true;
+    game.hidden = false;
+    get("bot-level").textContent = next.names[next.seat];
+    const state = next.board!;
+    if (next.phase === "select") {
+      showRound(false);
+      if (!next.ready[next.seat]) {
+        if (!selecting) {
+          selecting = true;
+          showOpening(state.hand, indices => {
+            selecting = false;
+            void send("select", { indices });
+          });
+        }
+      } else {
+        selecting = false;
+        get("opening").hidden = true;
+        tell("Warte auf die Tischkarten von " + next.names.filter((_, i) => !next.ready[i]).join(", ") + " …");
+      }
+      return;
+    }
+    selecting = false;
+    get("opening").hidden = true;
+    showRemote(state, next.seat === 0, next.message, move => {
+      if (move === "restart") void send("start");
+      else void send("move", { move });
+    });
+  }
+
+  async function send(action: string, extra: object = {}) {
+    const poll = action === "state";
+    if (life.signal.aborted || sending || (poll && polling)) return;
+    if (poll) polling = true;
+    else {
+      sending = true;
+      generation++;
+      tell("");
+    }
+    const version = generation;
+    try {
+      const response = await fetch("./api/room", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+        body: JSON.stringify({ action, id, revision: room?.revision, ...extra }),
+        signal: AbortSignal.any([life.signal, AbortSignal.timeout(8000)]),
+      });
+      const data = await response.json();
+      if (life.signal.aborted || version !== generation) return;
+      if (!response.ok) {
+        if (response.status === 403 || response.status === 404) {
+          sessionStorage.removeItem(storage());
+          token = null;
+          room = undefined;
+          showLobby();
+        } else if (room && !poll) {
+          refreshing = true;
+        }
+        tell(data.error);
+        return;
+      }
+      if (action === "leave") {
+        sessionStorage.removeItem(storage());
+        location.hash = "menue";
+        return;
+      }
+      const next: RoomView = data.room;
+      if (data.token) {
+        id = next.id;
+        token = data.token;
+        sessionStorage.setItem(storage(), data.token);
+        history.replaceState(null, "", "#raum/" + id);
+      }
+      if (disconnected || refreshing || !poll || next.revision !== room?.revision) {
+        disconnected = refreshing = false;
+        tell("");
+        display(next);
+      }
+    } catch {
+      if (life.signal.aborted || version !== generation) return;
+      disconnected = true;
+      tell(token ? "Verbindung unterbrochen. Versuche erneut zu verbinden …" :
+        "Spielserver nicht erreichbar. Öffne das Spiel über den Node-Server.");
+    } finally {
+      if (poll) polling = false;
+      else sending = false;
+    }
+  }
+
+  join.onsubmit = event => {
+    event.preventDefault();
+    void send(id ? "join" : "create", { name: name.value });
+  };
+  start.onclick = () => void send("start");
+  get("leave-room").onclick = () => void send("leave");
+  get("copy").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(invite.value);
+      get("copy").textContent = "Kopiert!";
+    } catch {
+      invite.select();
+      tell("Der Link ist markiert. Kopiere ihn mit Strg+C oder über das Kontextmenü.");
+    }
+  };
+  showLobby();
+  if (token) void send("state");
+}

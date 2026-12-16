@@ -7,9 +7,17 @@ Ein Browser-Kartenspiel als Schulprojekt der Staatlichen Berufsschule Erlangen. 
 - [Video zum Vertical Slice](./Shithead_Vertical_Slice%20Johannes_Rene_Max.mp4)
 - [Kanban-Board für das Team](https://github.com/users/SBEJohFun/projects/1)
 
+## Mit Freunden spielen
+
+Starte den Node-Server gemäß [Lokale Einrichtung](./AGENTS.md#lokal-prüfen) und öffne im Browser `http://localhost:8000/#raum`. Gib deinen Namen ein, erstelle den Raum und kopiere den Link. Für einen Test am selben Rechner öffnet die zweite Person den Link in einem neuen Tab oder einem anderen Browser. Alle brauchen einen eigenen Namen. Der Gastgeber startet die Partie mit zwei bis vier Personen. Nach der letzten bestätigten Tischkartenauswahl geht es los. Nach Spielende kann der Gastgeber eine Revanche starten.
+
+Der Link verwendet die Adresse des aufrufenden Browsers. `localhost` funktioniert nur auf demselben Rechner. Für einen Test im eigenen vertrauenswürdigen Heimnetz kannst du vor dem Serverstart in PowerShell `$env:HOST = "0.0.0.0"` setzen und das Spiel über die lokale IP des Rechners öffnen. Kopiere erst dann den Link. Für einen Betrieb im Internet braucht der Node-Server eine erreichbare HTTPS-Adresse. GitHub Pages stellt nur den Bot-Modus bereit.
+
+Der Sitzplatz bleibt beim Neuladen im selben Tab erhalten. Eine laufende Partie wartet auf abwesende Spieler. Räume liegen im Arbeitsspeicher und verfallen nach zwei Stunden ohne Anfragen oder beim Serverneustart. Teile den Link nur mit den gewünschten Mitspielern.
+
 ## Ablauf und Grundregeln
 
-Wähle unter **Spielen** ein bis drei Bots und eine gemeinsame Schwierigkeit. Mit **Partie starten** kommst du an den Tisch. **Neue Partie** behält die Auswahl bei.
+Wähle unter **Gegen Bots** ein bis drei Bots und eine gemeinsame Schwierigkeit. Mit **Partie starten** kommst du an den Tisch. **Neue Partie** behält die Auswahl bei.
 
 - **Einfach** spielt zufällig eine erlaubte Karte.
 - **Normal** bevorzugt niedrige Karten. Hat der nächste Gegner höchstens sechs Karten übrig, versucht der Bot, dessen Antworten einzuschränken.
