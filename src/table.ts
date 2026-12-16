@@ -1,4 +1,4 @@
-import { board, type Board } from "./board.js";
+import { board, type Board, type PlayedCard } from "./board.js";
 import { showOpening } from "./opening.js";
 import { renderCardFace } from "./cards.js";
 import { chooseOpen, chooseMove, type Strategy } from "./bot.js";
@@ -68,7 +68,15 @@ function localNames() {
   return game.players.map((_, i) => i ? "Bot " + i : "Du");
 }
 
-export function showRemote(state: Board, isHost: boolean, result: string, send: typeof remote) {
+export async function showRemote(
+  state: Board, isHost: boolean, result: string, send: typeof remote, played?: PlayedCard[],
+) {
+  if (played?.length) {
+    const current = session;
+    busy = true;
+    await animatePlay(view.turn, played);
+    if (session !== current) return;
+  }
   remote = send;
   host = isHost;
   busy = false;
@@ -92,13 +100,23 @@ function cardsAt(index: number) {
   return index === 0 ? hand : opponents.children[index - 1].querySelector<HTMLElement>(".fan")!;
 }
 
+async function animatePlay(turn: number, played: PlayedCard[], from?: DOMRect) {
+  const faces = cardsAt(turn).querySelectorAll<HTMLElement>(".card");
+  await Promise.all(played.map(({ card, index }, k) => {
+    const face = faces[index];
+    const start = k === 0 && from ? from : face.getBoundingClientRect();
+    face.style.visibility = "hidden";
+    return fly(start, pile, card, false, k * 65);
+  }));
+}
+
 async function submit(move: Move, from?: DOMRect) {
   if (busy || view.loser !== undefined) return;
   if (remote) {
     if (view.turn !== 0) return;
     busy = true;
     playButton.disabled = takeButton.disabled = true;
-    remote(move);
+    remote(typeof move === "number" ? [move] : move);
     return;
   }
   const current = session;
@@ -111,18 +129,13 @@ async function submit(move: Move, from?: DOMRect) {
   let result = "";
   if (typeof move !== "string") {
     const indices = typeof move === "number" ? [move] : move;
-    const played = indices.map(i => player[zone(player)][i]);
-    const [card] = played;
-    const faces = cards.querySelectorAll<HTMLElement>(".card");
-    const source = faces[indices[0]];
-    await Promise.all(indices.map((i, k) => {
-      const start = k === 0 && from ? from : faces[i].getBoundingClientRect();
-      faces[i].style.visibility = "hidden";
-      return fly(start, pile, played[k]);
-    }));
-    if (session !== current) return;
+    const played = indices.map(index => ({ card: player[zone(player)][index], index }));
+    const card = played[0].card;
+    const source = cards.querySelectorAll<HTMLElement>(".card")[indices[0]];
     const effect = play(game, move);
-    result = who + (turn ? " spielt " : " spielst ") + played.map(c => c.label).join(", ") + ".";
+    await animatePlay(turn, played, from);
+    if (session !== current) return;
+    result = who + (turn ? " spielt " : " spielst ") + played.map(({ card }) => card.label).join(", ") + ".";
     if (effect === "bomb") result += " Bombe! Ablage entfernt.";
     else if (!game.pile.length && card.rank !== "10") {
       renderCardFace(pile, card);

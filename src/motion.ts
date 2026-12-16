@@ -14,17 +14,25 @@ function floating(rect: DOMRect, card?: Card) {
   return face;
 }
 
-export async function fly(from: DOMRect, to: HTMLElement, card?: Card, returning = false) {
+export async function fly(from: DOMRect, to: HTMLElement, card?: Card, returning = false, delay = 0) {
   if (reduced.matches || !from.width) return;
   const end = to.getBoundingClientRect();
   const face = floating(from, card);
   const dx = end.left + end.width / 2 - from.left - from.width / 2;
   const dy = end.top + end.height / 2 - from.top - from.height / 2;
-  const transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + end.width / from.width + ')';
-  const animation = face.animate([
+  const placing = to.id === "pile";
+  // Die gedrehte Ablage hat ein größeres Begrenzungsrechteck als die Karte.
+  const scale = to.offsetWidth / from.width;
+  const target = `translate(${dx}px, ${dy}px) scale(${scale})`;
+  const frames = placing ? [
     { transform: "none" },
-    { transform: transform + (to.id === "pile" ? " rotate(-6deg)" : "") },
-  ], { duration: returning ? 390 : 265, easing: "cubic-bezier(.22,.65,.28,1)" });
+    { transform: `translate(${dx * .6}px, ${dy * .6 - 12}px) scale(${(1 + scale) * .55}) rotate(-3deg)`, offset: .55 },
+    { transform: target + " rotate(-6deg)" },
+  ] : [{ transform: "none" }, { transform: target }];
+  const animation = face.animate(frames, {
+    delay, fill: "both", duration: returning ? 390 : placing ? 310 : 265,
+    easing: "cubic-bezier(.22,.65,.28,1)",
+  });
   try {
     await animation.finished;
   } catch {

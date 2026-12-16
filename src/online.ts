@@ -71,6 +71,7 @@ export function enterRoom(id: string) {
   }
 
   function display(next: RoomView) {
+    const consecutive = room?.phase === "play" && next.revision === room.revision + 1;
     room = next;
     sessionStorage.setItem("shithead.lastRoom", next.id);
     if (next.phase === "lobby") return showLobby();
@@ -97,10 +98,10 @@ export function enterRoom(id: string) {
     }
     selecting = false;
     get("opening").hidden = true;
-    showRemote(state, next.seat === 0, next.message, move => {
+    return showRemote(state, next.seat === 0, next.message, move => {
       if (move === "restart") void send("start");
       else void send("move", { move });
-    });
+    }, consecutive ? next.played : undefined);
   }
 
   async function send(action: string, extra: object = {}) {
@@ -149,7 +150,7 @@ export function enterRoom(id: string) {
       if (disconnected || refreshing || !poll || next.revision !== room?.revision) {
         disconnected = refreshing = false;
         tell("");
-        display(next);
+        await display(next);
       }
     } catch {
       if (life.signal.aborted || version !== generation) return;
