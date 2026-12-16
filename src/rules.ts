@@ -15,7 +15,7 @@ export function canPlay(rank: Rank, on: Rank | undefined): boolean {
   if (rank === "2" || rank === "3" || rank === "10") return true;
   if (!on || on === "2") return true;
   const difference = ranks.indexOf(rank) - ranks.indexOf(on);
-  if (on === "7") return difference < 0;
+  if (on === "7") return difference <= 0;
   if (rank === "7" || rank === "8") return difference > 0;
   return difference >= 0;
 }

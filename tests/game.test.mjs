@@ -26,7 +26,7 @@ test("52 eindeutige Karten, je 3 pro Bereich, 34 zum Ziehen", () => {
 test("Sonderkarten, strenge Grenzen und normale Gleichstände", () => {
   for (const on of [undefined, ...ranks]) {
     for (const rank of ["2", "3", "10"]) assert.ok(canPlay(rank, on));
-    assert.equal(canPlay("7", on), !on || ["2","3","4","5","6"].includes(on));
+    assert.equal(canPlay("7", on), !on || ["2","3","4","5","6","7"].includes(on));
     assert.equal(canPlay("8", on), !on || ["2","3","4","5","6"].includes(on));
   }
   assert.ok(canPlay("9", "9"));
@@ -205,4 +205,16 @@ test("Zwei Zehnen räumen gemeinsam ab und geben einen Extrazug", () => {
   assert.equal(g.turn, 0);
   play(g, 0);
   assert.equal(g.turn, 1);
+});
+
+test("7 auf 7 ist direkt und nach einer oder mehreren Dreien erlaubt", () => {
+  for (const threes of [[], ["3S"], ["3S", "3H"]]) {
+    const g = setup("7H", "8S", "9C");
+    g.pile = cards("7D", ...threes);
+    assert.deepEqual(legalIndices(g), [0]);
+    play(g, 0);
+    assert.equal(g.pile.at(-1).id, "7H");
+    assert.equal(effectiveRank(g.pile), "7");
+    assert.equal(g.turn, 1);
+  }
 });

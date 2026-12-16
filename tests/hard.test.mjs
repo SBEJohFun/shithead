@@ -163,10 +163,11 @@ test("Vorausschau lässt Karten und Gedächtnis unverändert", () => {
 test("Mehrere Bots merken sich Aufnahmen pro Platz und kennen keine fremden Handkarten", () => {
   const g = newGame(3);
   assert.equal(unseenCards(g.memory, g).length, 49);
-  const a = g.players[0].hand[0];
-  const b = g.players[2].hand[0];
-  g.players[0].hand = [a];
-  g.players[2].hand = [b];
+  // Feste Karten, damit weder eine 8 den nächsten Platz überspringt noch eine 10 abräumt.
+  const [a, b] = cards("4H", "5S");
+  g.players = [[a], cards("6D"), [b], cards("9C")].map((hand, i) => ({
+    hand, open: [], blind: [cards("AS", "AH", "AD", "AC")[i]],
+  }));
   g.draw = [];
   play(g, 0);
   play(g, "take");

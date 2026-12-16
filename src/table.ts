@@ -226,7 +226,7 @@ function turnStatus(choices: number[]) {
   if (busy) return "Karten werden verteilt";
   if (!choices.length) return "Nimm die Ablage auf";
   const rank = effectiveRank(game.pile);
-  const rule = !rank || rank === "2" ? "Freie Wahl" : rank === "7" ? "Unter 7" :
+  const rule = !rank || rank === "2" ? "Freie Wahl" : rank === "7" ? "Bis einschließlich 7" :
     rank === "8" ? "Über 8" : "Ab " + rank;
   return "Dein Zug · " + areas[zone(game.players[0])] + " · " + rule;
 }
