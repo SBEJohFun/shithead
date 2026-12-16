@@ -132,3 +132,11 @@ test("Alle Bot-Stufen können nach 7 und 3 erneut eine 7 legen", () => {
     assert.equal(chooseMove(g, level), 0);
   }
 });
+
+test("Alle Bot-Stufen können eine 8 auf eine 8 legen", () => {
+  for (const level of ["einfach", "normal", "schwer"]) {
+    const g = setup("8S", "6C");
+    g.pile = cards("8D");
+    assert.equal(chooseMove(g, level), 0);
+  }
+});
