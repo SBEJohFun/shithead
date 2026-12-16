@@ -18,3 +18,10 @@ export function canPlay(rank: Rank, on: Rank | undefined): boolean {
   if (on === "7") return difference <= 0;
   return difference >= 0;
 }
+
+// Auch eine durchsichtige 3 ist für die Serie eine eigene Karte.
+export function completesBomb(pile: readonly Card[], rank: Rank, count: number): boolean {
+  const missing = 4 - count;
+  if (missing === 0) return true;
+  return pile.length >= missing && pile.slice(-missing).every(card => card.rank === rank);
+}

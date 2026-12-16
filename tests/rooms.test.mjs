@@ -120,3 +120,33 @@ test("Vollständige Partie mit verdeckten Karten, Platzierung und Revanche", () 
     Math.random = old;
   }
 });
+
+test("Online sehen beide nach einer Bombe die leere Ablage und den Extrazug", () => {
+  const { send, state } = create(2);
+  // Beim Mischen drei Sechsen in die Starthand und eine auf die Ablage setzen.
+  const swaps = new Map([[51, 43], [50, 30], [49, 17], [33, 4]]);
+  const random = Math.random;
+  let i = 51;
+  try {
+    Math.random = () => {
+      const pos = i--;
+      return ((swaps.get(pos) ?? pos) + 0.5) / (pos + 1);
+    };
+    send(0, "start");
+  } finally {
+    Math.random = random;
+  }
+  for (const seat of [0, 1]) send(seat, "select", { indices: [0, 1, 2] });
+  const result = send(0, "move", { move: [0, 1, 2] });
+  assert.match(result.message, /Bombe/);
+  assert.equal(result.board.hand.length, 3);
+  assert.equal(result.board.draw, 30);
+  for (const room of [result, state(1)]) {
+    assert.equal(room.message, result.message);
+    assert.deepEqual(room.board.pile, []);
+  }
+  // Jeder sieht sich selbst auf Platz 0.
+  assert.equal(result.board.turn, 0);
+  assert.equal(state(1).board.turn, 1);
+  send(0, "move", { move: [0] });
+});

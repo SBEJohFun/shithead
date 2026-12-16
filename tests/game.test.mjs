@@ -266,3 +266,64 @@ test("Aus sechs Karten genau drei frei wählen, ohne Blindkarten oder Stapel zu 
     });
   }
 });
+
+test("Bombe mit vier Sechsen in einem Zug, 1+3, 2+2, 3+1 oder vier einzelnen Zügen", () => {
+  for (const sizes of [[4], [1,3], [2,2], [3,1], [1,1,1,1]]) {
+    const g = setup();
+    g.pile = cards("4D");
+    const sixes = cards("6C","6S","6H","6D");
+    g.players = sizes.map((n, i) => ({ hand: [...sixes.splice(0,n), ...cards(["5C","5S","5H","5D"][i])], open: [], blind: [] }));
+    if (sizes.length === 1) g.players.push(player("9S"));
+    for (const [seat, n] of sizes.entries()) {
+      assert.equal(g.turn, seat);
+      const result = play(g, Array.from({length: n}, (_, i) => i));
+      if (seat < sizes.length - 1) assert.ok(g.pile.length > 0);
+      else assert.equal(result, "bomb");
+    }
+    assert.equal(g.turn, sizes.length - 1);
+    assert.deepEqual(g.pile, []);
+    assert.deepEqual(g.memory.removed, new Set(["4D","6C","6S","6H","6D"]));
+    assert.deepEqual(legalIndices(g), [0]);
+  }
+});
+
+test("Eine durchsichtige 3 trennt zwei Paare desselben Werts", () => {
+  const g = setup("6D","6H","9C");
+  g.pile = cards("6S","6C","3H");
+  play(g, [0,1]);
+  assert.equal(g.pile.length, 5);
+  assert.equal(g.turn, 1);
+});
+
+test("Vier Achten räumen ab, Nachziehen kommt vor dem freien Extrazug", () => {
+  const g = setup("8C","8D","8H");
+  g.players.push(player("KS"));
+  g.pile = cards("8S");
+  g.draw = cards("2C","5D","6H");
+  play(g, [0,1,2]);
+  assert.equal(g.pile.length, 0);
+  for (let i=0; i<3; i++) {
+    assert.throws(() => play(g, 0));
+    play(g, "draw");
+  }
+  assert.equal(g.turn, 0);
+  assert.deepEqual(legalIndices(g), [0,1,2]);
+});
+
+test("Die vierte 7 als letzte Blindkarte beendet den Platz und gibt die Runde frei", () => {
+  const g = setup();
+  g.players.push(player("JC"));
+  g.players[0].blind = cards("7S");
+  g.pile = cards("7C","7D","7H");
+  assert.equal(play(g, 0), "bomb");
+  assert.deepEqual(g.finished, [0]);
+  assert.equal(g.turn, 1);
+  assert.equal(g.pile.length, 0);
+});
+
+test("Vier unpassende Sechsen dürfen eine 9 nicht umgehen", () => {
+  const g = setup("6S","6D","6H","6C");
+  g.pile = cards("9S");
+  assert.throws(() => play(g, [0,1,2,3]));
+  assert.deepEqual(g.pile, cards("9S"));
+});

@@ -15,8 +15,8 @@
 | `src/board.ts` | Gemeinsame Tischansicht, relativ zum eigenen Platz. Nur die eigene Hand und öffentliche Kartenwerte dürfen zum Client. |
 | `src/online.ts` | Einladung per `#raum/<id>`, Sitzplatz per Bearer-Token im sessionStorage. Neue Stände alle 850 ms abrufen. |
 | `src/menu.ts` | Navigation, Anzahl der Bots und gemeinsame Stufe. Alte Links wie `#normal` starten mit einem Bot. |
-| `src/rules.ts` | `effectiveRank` überspringt Dreien. `canPlay` prüft den Wert gegen den wirksamen Rang. |
-| `src/game.ts` | `newGame(1–3)` verteilt sechs Handkarten und drei verdeckte Karten pro Platz. `placeOpen(game, selections)` bestätigt drei Indizes pro Platz, `openPile` deckt die Startkarte auf. Platz 0 ist der Mensch. `play` akzeptiert einen Index oder mehrere verschiedene Indizes gleichen Rangs aus `legalIndices`, `"take"` oder bei `pendingDraw` nur `"draw"`. `finished` enthält die Reihenfolge, `loser` den letzten Platz. |
+| `src/rules.ts` | `effectiveRank` überspringt Dreien. `canPlay` prüft den Wert gegen den wirksamen Rang. `completesBomb` prüft die tatsächliche Kartenfolge. |
+| `src/game.ts` | `newGame(1–3)` verteilt sechs Handkarten und drei verdeckte Karten pro Platz. `placeOpen(game, selections)` bestätigt drei Indizes pro Platz, `openPile` deckt die Startkarte auf. Platz 0 ist der Mensch. `play` akzeptiert einen Index oder mehrere verschiedene Indizes gleichen Rangs aus `legalIndices`, `"take"` oder bei `pendingDraw` nur `"draw"`. Bei vier gleichen Karten in Folge meldet `play` den Wert `"bomb"` und führt den Effekt der 10 aus. `finished` enthält die Reihenfolge, `loser` den letzten Platz. |
 | `src/bot.ts` | `chooseMove(game, strategy)` wählt den Bot-Zug für `einfach`, `normal` oder `schwer`. |
 | `src/memory.ts` | `Game.memory` speichert öffentlich sichtbare Karten pro Partie. `placeOpen` merkt sich die offenen Karten, `openPile` die abgeräumte Start-Zehn und `play` die weiteren Züge. |
 | `src/hard.ts` | Antwortwahrscheinlichkeiten ohne Zurücklegen, Extrazüge und begrenzte Minimax-Suche mit Alpha-Beta-Schnitt für vollständig bekannte aktive Karten |

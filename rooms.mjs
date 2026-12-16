@@ -74,15 +74,17 @@ function submit(room, seat, request) {
     throw new RoomError("Ungültige Kartenauswahl.");
   }
   const played = move === "take" ? [] : move.map(i => cards[i]);
+  let effect;
   try {
-    play(game, move);
+    effect = play(game, move);
   } catch (error) {
     throw new RoomError(error.message);
   }
   while (game.pendingDraw) play(game, "draw");
   room.message = person.name + (played.length
     ? " spielt " + played.map(c => c.label).join(", ") + "." : " nimmt den Stapel auf.");
-  if (played[0]?.rank === "10") room.message += " Ablage entfernt.";
+  if (effect === "bomb") room.message += " Bombe! Ablage entfernt.";
+  else if (played[0]?.rank === "10") room.message += " Ablage entfernt.";
   else if (played.length && !game.pile.length) room.message += " Karte passt nicht. Stapel aufgenommen.";
   else if (played[0]?.rank === "8") room.message += " Nächster Platz setzt aus.";
 }
