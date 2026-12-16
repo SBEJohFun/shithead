@@ -91,9 +91,10 @@ async function submit(move: Move, from?: DOMRect) {
       return fly(start, pile, played[k]);
     }));
     if (session !== current) return;
-    play(game, move);
+    const effect = play(game, move);
     result = who + (turn ? " spielt " : " spielst ") + played.map(c => c.label).join(", ") + ".";
-    if (!game.pile.length && card.rank !== "10") {
+    if (effect === "bomb") result += " Bombe! Ablage entfernt.";
+    else if (!game.pile.length && card.rank !== "10") {
       renderCardFace(pile, card);
       result = card.label + " passt nicht. " + who + (turn ? " nimmt auf." : " nimmst auf.");
       await fly(pile.getBoundingClientRect(), source);

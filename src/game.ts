@@ -1,6 +1,6 @@
 import { createMemory, recordClear, recordPlay, recordTake, type Memory } from "./memory.js";
 import { deck, type Card } from "./cards.js";
-import { canPlay, effectiveRank } from "./rules.js";
+import { canPlay, completesBomb, effectiveRank } from "./rules.js";
 
 export type Player = { hand: Card[]; open: Card[]; blind: Card[] };
 export type Game = {
@@ -144,13 +144,17 @@ export function play(game: Game, move: Move) {
   const valid = canPlay(card.rank, effectiveRank(pile));
   for (const i of indices.sort((a, b) => b - a)) player[area].splice(i, 1);
   recordPlay(game.memory, turn, cards);
+  const bomb = valid && completesBomb(pile, card.rank, cards.length);
   pile.push(...cards);
   if (!valid) return take();
 
-  if (card.rank === "10") {
+  // Eine Bombe übernimmt den Effekt der 10, auch bei vier Achten.
+  const effect = bomb ? "10" : card.rank;
+  if (effect === "10") {
     recordClear(game.memory, pile);
     pile.length = 0;
   }
-  if (player.hand.length < 3 && draw.length) game.pendingDraw = card.rank;
-  else finishTurn(game, card.rank);
+  if (player.hand.length < 3 && draw.length) game.pendingDraw = effect;
+  else finishTurn(game, effect);
+  if (bomb) return "bomb" as const;
 }

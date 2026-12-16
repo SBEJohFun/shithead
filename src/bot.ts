@@ -1,7 +1,7 @@
 import { chooseHardMove } from "./hard.js";
 import { ranks, type Card } from "./cards.js";
 import { legalIndices, nextSeat, zone, type Game, type Move } from "./game.js";
-import { canPlay, effectiveRank } from "./rules.js";
+import { canPlay, completesBomb, effectiveRank } from "./rules.js";
 
 export type Strategy = "einfach" | "normal" | "schwer";
 type Rank = Card["rank"];
@@ -72,10 +72,16 @@ export function chooseMove(game: Game, strategy: Strategy = "einfach"): Move {
   if (!options.length) return "take";
   const area = zone(game.players[game.turn]);
   const randomIndex = () => options[Math.floor(Math.random() * options.length)];
-  if (strategy === "schwer") return chooseHardMove(game, options);
   if (area === "blind") return randomIndex();
 
   const cards = game.players[game.turn][area];
+  if (strategy !== "einfach") {
+    for (const rank of new Set(options.map(i => cards[i].rank))) {
+      const group = options.filter(i => cards[i].rank === rank);
+      if (completesBomb(game.pile, rank, group.length)) return group.length === 1 ? group[0] : group;
+    }
+  }
+  if (strategy === "schwer") return chooseHardMove(game, options);
   const { hand, open, blind } = game.players[nextSeat(game)];
   const endgame = hand.length + open.length + blind.length <= 6;
 

@@ -30,6 +30,7 @@ Werde alle deine Karten los. Wer als Letztes noch Karten hat, verliert.
 - **3 – durchsichtig** – Du kannst die 3 auf jede Karte legen. Für den nächsten Zug zählt die letzte Karte unter den Dreien. Liegt dort eine 9, gilt weiter die 9. Liegen nur Dreien auf dem Stapel, darfst du jede Karte legen. Eine 8 lässt niemanden erneut aussetzen.
 - **7** darf auf kleinere Werte und auf eine weitere 7. Danach gilt höchstens 7, auch nach einer oder mehreren Dreien. Die Folge 7 → 3 → 7 ist erlaubt.
 - **8** passt auf kleinere Werte außer 7 und auf eine weitere 8. Jede neu gespielte 8 überspringt den nächsten aktiven Platz. Im Duell kannst du also eine nachgezogene 8 direkt ausspielen. Eine 3 behält den Wert 8 bei und löst selbst kein Aussetzen aus.
+- **Bombe** – Vier direkt aufeinanderfolgende Karten desselben Werts räumen die gesamte Ablage ab. Ob du alle vier auf einmal spielst oder etwa drei Sechsen auf eine einzelne 6 legst, ist egal. Du ziehst wie bei einer 10 nach und bist erneut am Zug, sofern du noch Karten hast. Ein anderer Wert, auch eine 3, unterbricht die Serie.
 - **10** passt immer, entfernt die Ablage und gibt dir nach dem Nachziehen einen weiteren Zug.
 
 Bei freier Wahl darf jede Karte beginnen. Die 2, 3 und 10 bleiben bei jeder Einschränkung erlaubt.
