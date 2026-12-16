@@ -19,6 +19,14 @@ export function canPlay(rank: Rank, on: Rank | undefined): boolean {
   return difference >= 0;
 }
 
+export function playError(card: Card, pile: readonly Card[]) {
+  const on = effectiveRank(pile);
+  if (!on || canPlay(card.rank, on)) return;
+  const limit = on === "7" ? "höchstens 7" : "mindestens " + on;
+  const reason = pile.at(-1)?.rank === "3" ? "Unter der 3 gilt " : "Hier gilt ";
+  return card.label + " passt nicht. " + reason + limit + ".";
+}
+
 // Auch eine durchsichtige 3 ist für die Serie eine eigene Karte.
 export function completesBomb(pile: readonly Card[], rank: Rank, count: number): boolean {
   const missing = 4 - count;

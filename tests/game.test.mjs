@@ -46,7 +46,7 @@ test("7 bleibt durch mehrere Dreien wirksam, ungültige Züge ändern nichts", (
   assert.equal(effectiveRank(g.pile), "7");
   assert.deepEqual(legalIndices(g), [0]);
   const before = structuredClone(g);
-  assert.throws(() => play(g, 1));
+  assert.throws(() => play(g, 1), /Kreuz 9 passt nicht.*Unter der 3 gilt höchstens 7/);
   assert.throws(() => play(g, [0,1]));
   assert.deepEqual(g, before);
 });
@@ -326,4 +326,17 @@ test("Vier unpassende Sechsen dürfen eine 9 nicht umgehen", () => {
   g.pile = cards("9S");
   assert.throws(() => play(g, [0,1,2,3]));
   assert.deepEqual(g.pile, cards("9S"));
+});
+
+test("Unpassende Hand- und Tischkarten erklären die Untergrenze ohne Zustandsänderung", () => {
+  for (const area of ["hand", "open"]) {
+    const g = setup();
+    g.players[0][area] = cards("6D", "2S");
+    g.pile = cards("8H");
+    const before = structuredClone(g);
+    assert.throws(() => play(g, 0), /Karo 6 passt nicht.*mindestens 8/);
+    assert.deepEqual(g, before);
+    play(g, 1);
+    assert.equal(g.pile.at(-1).rank, "2");
+  }
 });

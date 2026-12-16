@@ -282,6 +282,8 @@ button:disabled, input:disabled { cursor: default; }
 
 #hand { min-height: calc(var(--width) * 1.4); border-radius: 14px; }
 #hand label, #pile.takeable { touch-action: none; -webkit-touch-callout: none; }
+#status.invalid { color: #ffe2ab; }
+#status.invalid::before { content: "!"; }
 #hand input:disabled { pointer-events: none; }
 #hand input:enabled, #pile.takeable { cursor: grab; }
 .deck { grid-template-columns: 100%; }

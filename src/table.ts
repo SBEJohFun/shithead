@@ -3,7 +3,7 @@ import { showOpening } from "./opening.js";
 import { renderCardFace } from "./cards.js";
 import { chooseOpen, chooseMove, type Strategy } from "./bot.js";
 import { legalIndices, newGame, openPile, placeOpen, play, zone, type Game, type Move } from "./game.js";
-import { effectiveRank } from "./rules.js";
+import { effectiveRank, playError } from "./rules.js";
 import { beginDrag, clearMotion, fly } from "./motion.js";
 
 const hand = document.querySelector<HTMLElement>("#hand")!;
@@ -218,6 +218,10 @@ function renderHand(choices: number[]) {
     input.value = String(i);
     input.disabled = !choices.includes(i);
     input.onchange = () => {
+      if (status.classList.contains("invalid")) {
+        status.classList.remove("invalid");
+        status.textContent = turnStatus(choices);
+      }
       if (input.checked) {
         for (const other of selected()) {
           if (other !== input && (!card || cards[Number(other.value)]?.rank !== card.rank)) {
@@ -232,6 +236,14 @@ function renderHand(choices: number[]) {
     face.setAttribute("aria-hidden", "true");
     if (card) renderCardFace(face, card);
     input.setAttribute("aria-label", card?.label ?? "Verdeckte Karte " + (i + 1));
+    const explain = () => {
+      if (!card || busy || view.turn !== 0 || view.loser !== undefined) return;
+      const error = playError(card, view.pile);
+      if (!error) return;
+      status.classList.add("invalid");
+      status.textContent = error + (choices.length ? "" : " Nimm die Ablage auf.");
+    };
+    if (input.disabled) label.onclick = explain;
     label.onpointerdown = e => {
       if (busy || view.turn !== 0 || view.loser !== undefined) return;
       beginDrag(e, {
@@ -241,7 +253,7 @@ function renderHand(choices: number[]) {
             const others = selected().filter(c => c !== input).map(c => Number(c.value));
             return submit(input.checked ? [i, ...others] : i, from);
           }
-          message.textContent = "Diese Karte passt nicht auf die Ablage.";
+          explain();
           void fly(from, face, card ?? undefined, true);
         },
         reject: () => { message.textContent = "Lass die Karte über der Ablage los."; },
@@ -274,6 +286,7 @@ function paint(state: Board, result: string) {
   renderOpen(hand.parentElement!, 0);
   renderHand(choices);
 
+  status.classList.remove("invalid");
   status.textContent = turnStatus(choices);
   message.textContent = result;
   updatePlayButton();
