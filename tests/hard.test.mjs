@@ -46,7 +46,7 @@ test("Gruppen zählen pro Karte, Wiederholungen ändern nicht die Zahl physische
   assert.deepEqual(m.knownHands.get(0), new Set(["6S","6H"]));
   assert.equal(unseen(g).length, 47);
   play(g, 0); // 4D
-  play(g, 1); // 6S erneut gespielt
+  play(g, 0); // 6S erneut gespielt
   assert.deepEqual(m.knownHands.get(0), new Set(["6H"]));
   assert.equal(m.plays.get("6S"), 2);
   assert.equal(m.plays.get("6H"), 1);
