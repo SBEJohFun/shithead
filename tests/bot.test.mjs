@@ -150,3 +150,14 @@ test("Die Bot-Auswahl verändert die sechs Karten nicht", () => {
   }
   assert.deepEqual(hand, original);
 });
+
+test("Normal und Schwer nutzen eine mögliche Bombe vor einer einzelnen hohen Karte", () => {
+  for (const level of ["normal", "schwer"]) {
+    const g = setup("AS","6C","6D");
+    g.pile = cards("6H","6S");
+    const move = chooseMove(g, level);
+    assert.deepEqual(move, [1,2]);
+    assert.equal(play(g, move), "bomb");
+    assert.equal(g.turn, 0);
+  }
+});

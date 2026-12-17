@@ -11,9 +11,12 @@
 | Pfad | Inhalt |
 | --- | --- |
 | `index.html` | Hauptmenü, Bot-Auswahl und Kartentisch |
+| `server.mjs`, `rooms.mjs` | HTTP-Server und Räume für 2–4 Personen. POST `/api/room` verarbeitet create, join, state, leave, start, select und move. Der Server verwaltet das Deck und ruft die kompilierte Spielregel-Logik auf. |
+| `src/board.ts` | Gemeinsame Tischansicht, relativ zum eigenen Platz. Nur die eigene Hand und öffentliche Kartenwerte dürfen zum Client. |
+| `src/online.ts` | Einladung per `#raum/<id>`, Sitzplatz per Bearer-Token im sessionStorage. Neue Stände alle 850 ms abrufen. |
 | `src/menu.ts` | Navigation, Anzahl der Bots und gemeinsame Stufe. Alte Links wie `#normal` starten mit einem Bot. |
-| `src/rules.ts` | `effectiveRank` überspringt Dreien. `canPlay` prüft den Wert gegen den wirksamen Rang. |
-| `src/game.ts` | `newGame(1–3)` verteilt sechs Handkarten und drei verdeckte Karten pro Platz. `placeOpen(game, selections)` bestätigt drei Indizes pro Platz, `openPile` deckt die Startkarte auf. Platz 0 ist der Mensch. `play` akzeptiert einen Index oder mehrere verschiedene Indizes gleichen Rangs aus `legalIndices`, `"take"` oder bei `pendingDraw` nur `"draw"`. `finished` enthält die Reihenfolge, `loser` den letzten Platz. |
+| `src/rules.ts` | `effectiveRank` überspringt Dreien. `canPlay` prüft den Wert gegen den wirksamen Rang. `completesBomb` prüft die tatsächliche Kartenfolge. |
+| `src/game.ts` | `newGame(1–3)` verteilt sechs Handkarten und drei verdeckte Karten pro Platz. `placeOpen(game, selections)` bestätigt drei Indizes pro Platz, `openPile` deckt die Startkarte auf. Platz 0 ist der Mensch. `play` akzeptiert einen Index oder mehrere verschiedene Indizes gleichen Rangs aus `legalIndices`, `"take"` oder bei `pendingDraw` nur `"draw"`. Bei Achten meldet `play` die Anzahl übersprungener Gegner als `{ skips }`. `pendingDraw` speichert Rang und Anzahl bis zum letzten Nachziehen. Bei vier gleichen Karten in Folge meldet `play` den Wert `"bomb"` und führt den Effekt der 10 aus. `finished` enthält die Reihenfolge, `loser` den letzten Platz. |
 | `src/bot.ts` | `chooseMove(game, strategy)` wählt den Bot-Zug für `einfach`, `normal` oder `schwer`. |
 | `src/memory.ts` | `Game.memory` speichert öffentlich sichtbare Karten pro Partie. `placeOpen` merkt sich die offenen Karten, `openPile` die abgeräumte Start-Zehn und `play` die weiteren Züge. |
 | `src/hard.ts` | Antwortwahrscheinlichkeiten ohne Zurücklegen, Extrazüge und begrenzte Minimax-Suche mit Alpha-Beta-Schnitt für vollständig bekannte aktive Karten |
@@ -34,10 +37,10 @@ npx --yes --package typescript@5.9.3 tsc src/menu.ts --strict --module ES2022 --
 node --test tests/*.test.mjs
 cp index.html dist/
 cp src/style.css dist/src/
-python -m http.server 8000 --directory dist
+node server.mjs
 ```
 
-Öffne anschließend `http://localhost:8000`. Der Pages-Workflow kompiliert TypeScript beim Deploy ebenfalls.
+Öffne anschließend `http://localhost:8000`. Node.js ab 22.16 wird benötigt. Der Server bindet standardmäßig an 127.0.0.1. HOST und PORT sind konfigurierbar. Nach Änderungen an der serverseitigen Spiellogik neu kompilieren und den Server neu starten. Der Pages-Workflow kompiliert TypeScript beim Deploy ebenfalls.
 
 ## Änderungen weitergeben
 

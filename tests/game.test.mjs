@@ -226,7 +226,7 @@ test("Nachgezogene 8 ist im Extrazug spielbar und lässt erneut aussetzen", () =
   const g = setup("8C", "4S", "6H");
   g.draw = cards("9D", "8D");
   play(g, 0);
-  assert.equal(g.pendingDraw, "8");
+  assert.deepEqual(g.pendingDraw, { rank: "8", skips: 1 });
   play(g, "draw");
   assert.equal(g.turn, 0);
   assert.deepEqual(legalIndices(g), [2]);
@@ -265,4 +265,99 @@ test("Aus sechs Karten genau drei frei wählen, ohne Blindkarten oder Stapel zu 
       assert.deepEqual(player.blind, blind);
     });
   }
+});
+
+test("Bombe mit vier Sechsen in einem Zug, 1+3, 2+2, 3+1 oder vier einzelnen Zügen", () => {
+  for (const sizes of [[4], [1,3], [2,2], [3,1], [1,1,1,1]]) {
+    const g = setup();
+    g.pile = cards("4D");
+    const sixes = cards("6C","6S","6H","6D");
+    g.players = sizes.map((n, i) => ({ hand: [...sixes.splice(0,n), ...cards(["5C","5S","5H","5D"][i])], open: [], blind: [] }));
+    if (sizes.length === 1) g.players.push(player("9S"));
+    for (const [seat, n] of sizes.entries()) {
+      assert.equal(g.turn, seat);
+      const result = play(g, Array.from({length: n}, (_, i) => i));
+      if (seat < sizes.length - 1) assert.ok(g.pile.length > 0);
+      else assert.equal(result, "bomb");
+    }
+    assert.equal(g.turn, sizes.length - 1);
+    assert.deepEqual(g.pile, []);
+    assert.deepEqual(g.memory.removed, new Set(["4D","6C","6S","6H","6D"]));
+    assert.deepEqual(legalIndices(g), [0]);
+  }
+});
+
+test("Eine durchsichtige 3 trennt zwei Paare desselben Werts", () => {
+  const g = setup("6D","6H","9C");
+  g.pile = cards("6S","6C","3H");
+  play(g, [0,1]);
+  assert.equal(g.pile.length, 5);
+  assert.equal(g.turn, 1);
+});
+
+test("Vier Achten räumen ab, Nachziehen kommt vor dem freien Extrazug", () => {
+  const g = setup("8C","8D","8H");
+  g.players.push(player("KS"));
+  g.pile = cards("8S");
+  g.draw = cards("2C","5D","6H");
+  play(g, [0,1,2]);
+  assert.equal(g.pile.length, 0);
+  for (let i=0; i<3; i++) {
+    assert.throws(() => play(g, 0));
+    play(g, "draw");
+  }
+  assert.equal(g.turn, 0);
+  assert.deepEqual(legalIndices(g), [0,1,2]);
+});
+
+test("Die vierte 7 als letzte Blindkarte beendet den Platz und gibt die Runde frei", () => {
+  const g = setup();
+  g.players.push(player("JC"));
+  g.players[0].blind = cards("7S");
+  g.pile = cards("7C","7D","7H");
+  assert.equal(play(g, 0), "bomb");
+  assert.deepEqual(g.finished, [0]);
+  assert.equal(g.turn, 1);
+  assert.equal(g.pile.length, 0);
+});
+
+test("Vier unpassende Sechsen dürfen eine 9 nicht umgehen", () => {
+  const g = setup("6S","6D","6H","6C");
+  g.pile = cards("9S");
+  assert.throws(() => play(g, [0,1,2,3]));
+  assert.deepEqual(g.pile, cards("9S"));
+});
+
+test("Jede neu gespielte Acht überspringt einen anderen aktiven Gegner", () => {
+  for (const [players, count, expected] of [[4,2,3], [4,3,0], [3,2,0], [2,2,0]]) {
+    const g = setup("8S", "8H", "8D", "9C");
+    if (players >= 3) g.players.push(player("JD"));
+    if (players === 4) g.players.push(player("KC"));
+    play(g, [0,1,2].slice(0, count));
+    assert.equal(g.turn, expected);
+    assert.equal(g.pile.length, count);
+  }
+});
+
+test("Alte Achten und ausgeschiedene Plätze zählen bei zwei neuen Achten nicht mit", () => {
+  const g = setup("8S", "8H", "9C");
+  g.players.push(player("JD"), player("KC"));
+  g.pile = cards("8D");
+  play(g, [0,1]);
+  assert.equal(g.turn, 3);
+
+  const h = setup("8S", "8H", "9C");
+  h.players.push(player(), player("KC"));
+  h.finished.push(2);
+  play(h, [0,1]);
+  assert.equal(h.turn, 0);
+});
+
+test("Mit zwei letzten offenen Achten ausscheiden und zwei aktive Plätze überspringen", () => {
+  const g = setup();
+  g.players[0].open = cards("8S", "8H");
+  g.players.push(player("JD"), player("KC"));
+  play(g, [0,1]);
+  assert.deepEqual(g.finished, [0]);
+  assert.equal(g.turn, 3);
 });

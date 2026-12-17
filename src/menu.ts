@@ -1,3 +1,4 @@
+import { enterRoom, stopOnline } from "./online.js";
 import { startGame, stopGame } from "./table.js";
 import { deck, renderCardFace } from "./cards.js";
 
@@ -23,10 +24,12 @@ form.onsubmit = event => {
 
 // Alte Links wie #normal starten weiterhin eine Partie mit einem Bot.
 function showPage() {
+  stopOnline();
   stopGame();
   document.querySelectorAll<HTMLElement>("[popover]").forEach(box => box.hidePopover?.());
   const match = /^#(einfach|normal|schwer)(?:-([123]))?$/.exec(location.hash);
-  const page = match ? game : location.hash === "#bot" ? difficulty : home;
+  const room = /^#raum(?:\/([A-Za-z0-9_-]{32}))?$/.exec(location.hash);
+  const page = room ? document.querySelector<HTMLElement>("#lobby")! : match ? game : location.hash === "#bot" ? difficulty : home;
   home.hidden = page !== home;
   difficulty.hidden = page !== difficulty;
   game.hidden = page !== game;
@@ -34,7 +37,10 @@ function showPage() {
   if (location.hash) page.querySelector<HTMLElement>("a, input:checked")?.focus({ preventScroll: true });
   window.scrollTo(0, 0);
 
-  if (match) {
+  if (room) {
+    document.title = "Shithead – Mit Freunden";
+    enterRoom(room[1] ?? "");
+  } else if (match) {
     level.value = match[1];
     bots.value = match[2] ?? "1";
     document.querySelector("#bot-level")!.textContent = { einfach: "Einfach", normal: "Normal", schwer: "Schwer" }[level.value]!;

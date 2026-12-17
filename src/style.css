@@ -391,3 +391,23 @@ button:disabled, input:disabled { cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   #six button { transition: none; }
 }
+
+/* Private Räume */
+#home [hidden] { display: none; }
+.friends { margin-top: -16px; }
+#lobby [hidden] { display: none; }
+#lobby h1 { text-align: center; }
+#join, #waiting { display: grid; width: min(94%, 410px); gap: 12px; }
+#lobby input {
+  position: static; opacity: 1; cursor: text; box-sizing: border-box;
+  width: 100%; height: auto; padding: 14px; border-radius: 12px;
+  color: inherit; background: #10251c; border: 1px solid #547461; font: inherit;
+}
+#lobby input:focus { outline: 2px solid var(--primary); }
+#lobby button:disabled { opacity: .5; }
+#members { padding: 0; margin: 8px 0; list-style: none; }
+#members li { padding: 10px 0; border-bottom: 1px solid #335347; overflow-wrap: anywhere; }
+#members li::before { content: "♠"; margin-right: 12px; color: var(--primary); }
+#network { position: sticky; top: 0; z-index: 4; text-align: center; padding: 14px; color: var(--primary); background: #182b25; }
+.name b, #bot-level { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#status, #message, #network { overflow-wrap: anywhere; }

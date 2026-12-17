@@ -187,7 +187,7 @@ test("Mehrere Bots merken sich Aufnahmen pro Platz und kennen keine fremden Hand
   assert.ok(g.memory.knownHands.get(3).has(b.id));
 });
 
-test("Schwer überspringt mit zwei Achten nur einen Platz und zieht zuerst zweimal", () => {
+test("Schwer überspringt mit zwei Achten zwei Plätze und zieht zuerst zweimal", () => {
   const g = setup("8C","8D","4S");
   g.players.push({hand: [], open: cards("AH"), blind: []});
   g.draw = cards("6D","9H");
@@ -199,7 +199,7 @@ test("Schwer überspringt mit zwei Achten nur einen Platz und zieht zuerst zweim
     assert.equal(hard(g), "draw");
     play(g, "draw");
   }
-  assert.equal(g.turn, 0);
+  assert.equal(g.turn, 1);
   assert.deepEqual(g.players[1].hand, cards("4S","9H","6D"));
 });
 

@@ -1,0 +1,37 @@
+import { legalIndices, type Game } from "./game.js";
+
+// Nur öffentlich sichtbare Karten und die eigene Hand verlassen den Server.
+// Der eigene Platz ist für die Darstellung immer Platz 0.
+export function board(game: Game, seat: number, names: string[]) {
+  const count = game.players.length;
+  const players = game.players.map((_, offset) => {
+    const index = (seat + offset) % count;
+    const player = game.players[index];
+    return {
+      name: names[index], hand: player.hand.length, open: player.open,
+      blind: player.blind.length, place: game.finished.indexOf(index) + 1,
+    };
+  });
+  return {
+    players, hand: game.players[seat].hand, pile: game.pile, draw: game.draw.length,
+    turn: (game.turn - seat + count) % count,
+    choices: game.turn === seat ? legalIndices(game) : [],
+    loser: game.loser === undefined ? undefined : (game.loser - seat + count) % count,
+  };
+}
+
+export type Board = ReturnType<typeof board>;
+export type RoomView = {
+  id: string;
+  revision: number;
+  phase: "lobby" | "select" | "play" | "end";
+  seat: number;
+  names: string[];
+  ready: boolean[];
+  message: string;
+  board?: Board;
+};
+
+export function skipMessage(count: number) {
+  return count === 1 ? " Nächster Platz setzt aus." : " Die nächsten " + count + " Plätze setzen aus.";
+}
