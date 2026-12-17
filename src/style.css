@@ -564,13 +564,16 @@ button:disabled, input:disabled { cursor: default; }
 
 #lobby [hidden] { display: none; }
 #lobby h1 { text-align: center; }
+#lobby { grid-template-columns: minmax(0, 1fr); }
+#lobby .note, #server-help { text-align: center; }
+#server-help { line-height: 1.5; }
 #join, #waiting, #server-help { display: grid; width: min(94%, 410px); gap: 12px; }
-#lobby input {
+#lobby input, #lobby select {
   position: static; opacity: 1; cursor: text; box-sizing: border-box;
   width: 100%; height: auto; padding: 14px; border-radius: 12px;
   color: inherit; background: #10251c; border: 1px solid #547461; font: inherit;
 }
-#lobby input:focus { outline: 2px solid var(--primary); }
+#lobby input:focus, #lobby select:focus { outline: 2px solid var(--primary); }
 #lobby button:disabled { opacity: .5; }
 #members { padding: 0; margin: 8px 0; list-style: none; }
 #members li { padding: 10px 0; border-bottom: 1px solid #335347; overflow-wrap: anywhere; }

@@ -11,6 +11,8 @@
 | Pfad | Inhalt |
 | --- | --- |
 | `index.html` | Hauptmenü, Bot-Auswahl und Kartentisch |
+| `Spielserver.cmd`, `package.json`, `build.mjs` | Windows-Auswahl und plattformübergreifender Build. Wenn `scripts.cloudflare` vorhanden ist, erscheint der zusätzliche Startmodus automatisch. |
+| `network.mjs`, `.env.example` | Host, Port und private IPv4-Adressen für Einladungen. `--lan` und `--local` sind von der externen Konfiguration getrennt. |
 | `server.mjs`, `rooms.mjs` | HTTP-Server und Räume für 2–4 Personen. POST `/api/room` verarbeitet create, join, state, leave, start, select und move. Der Server verwaltet das Deck und ruft die kompilierte Spielregel-Logik auf. |
 | `src/board.ts` | Gemeinsame Tischansicht, relativ zum eigenen Platz. Nur die eigene Hand und öffentliche Kartenwerte dürfen zum Client. |
 | `src/online.ts` | Auf GitHub Pages erscheint unter `#raum` ein Serverhinweis. Auf dem Node-Server erfolgt die Einladung per `#raum/<id>`, Sitzplatz per Bearer-Token im sessionStorage. Neue Stände alle 850 ms abrufen. Bei direkt aufeinanderfolgenden Spielständen animiert der Tisch die vom Server bestätigten Karten aus `RoomView.played`. |
@@ -38,15 +40,14 @@
 ## Lokal prüfen
 
 ```sh
-mkdir -p dist/src
-npx --yes --package typescript@5.9.3 tsc src/menu.ts --strict --module ES2022 --moduleResolution bundler --target ES2022 --outDir dist/src
-cp index.html dist/
-cp src/style.css dist/src/
-node --test tests/*.test.mjs
-node server.mjs
+npm ci
+npm test
+npm run lan
 ```
 
-Öffne anschließend `http://localhost:8000`. Node.js ab 22.16 wird benötigt. Der Server bindet standardmäßig an 127.0.0.1. HOST und PORT sind konfigurierbar. Nach Änderungen an der serverseitigen Spiellogik neu kompilieren und den Server neu starten. Der Pages-Workflow kompiliert TypeScript beim Deploy ebenfalls.
+Node.js ab 22.16 verwenden. `npm test` baut vor den Tests neu. `npm run local` bindet nur an 127.0.0.1. `npm run lan` lauscht standardmäßig auf allen IPv4-Adaptern und akzeptiert HTTP nur aus privaten Netzen oder vom eigenen Gerät. Raum über `http://localhost:8000/#raum` erstellen. Bei mehreren Adaptern die Auswahl und den Link in einem zweiten Browser prüfen. Nur die Raum-ID teilen, nie das Sitzplatz-Token.
+
+`npm start` startet den konfigurierbaren Server (Standard 127.0.0.1). Für externe HTTPS-Verbindungen siehe `.env.example`. Die optionale Cloudflare-Integration kann den lokalen Server nutzen und einen eigenen Startbefehl als `npm run cloudflare` anbieten. Keine Zugangsdaten einchecken. Nach Änderungen den jeweiligen Startbefehl erneut ausführen. Der Pages-Workflow kompiliert das statische Frontend separat.
 
 ## Änderungen weitergeben
 

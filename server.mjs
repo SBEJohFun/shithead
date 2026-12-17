@@ -1,4 +1,6 @@
 import { createServer } from "node:http";
+import { createServer as createSecureServer } from "node:https";
+import { settings, lanOrigins, isLocal, isPrivateIPv4 } from "./network.mjs";
 import { readFile } from "node:fs/promises";
 import { expireRooms, handle, RoomError } from "./rooms.mjs";
 
@@ -20,15 +22,26 @@ async function requestBody(req) {
   }
 }
 
-const server = createServer(async (req, res) => {
+const { host, port, tls, publicOrigin } = settings(process.env, process.argv[2]);
+let origins = [];
+
+async function serve(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
   const path = req.url.split("?")[0];
   try {
+    const client = req.socket.remoteAddress?.replace(/^::ffff:/, "");
+    if (!tls && !isLocal(client) && !isPrivateIPv4(client)) {
+      throw new RoomError("Für externe Verbindungen ist HTTPS erforderlich.", 403);
+    }
     if (path === "/api/room" && req.method === "POST") {
       const body = await requestBody(req);
       const token = req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1];
       const data = handle(body, token);
+      // Keine internen Adressen an Gäste verteilen. Nur beim lokalen Gastgeber nötig.
+      if (data.room?.phase === "lobby" && data.room.seat === 0 && (publicOrigin || isLocal(client))) {
+        data.room.inviteOrigins = origins;
+      }
       res.setHeader("Content-Type", "application/json");
       res.end(JSON.stringify(data));
       return;
@@ -54,10 +67,35 @@ const server = createServer(async (req, res) => {
       { "Content-Type": "application/json" });
     res.end(JSON.stringify({ error: known ? error.message : "Serverfehler." }));
   }
-});
+}
 
-setInterval(expireRooms, 60000).unref();
-const host = process.env.HOST ?? "127.0.0.1";
-server.listen(Number(process.env.PORT ?? 8000), host, () => {
-  console.log("Shithead läuft auf http://" + host + ":" + server.address().port);
+const server = tls ? createSecureServer({
+  cert: await readFile(process.env.TLS_CERT),
+  key: await readFile(process.env.TLS_KEY),
+}, serve) : createServer(serve);
+
+server.on("error", error => {
+  console.error(error.code === "EADDRINUSE" ? "Port " + port + " ist belegt. Wähle einen anderen PORT in .env." : error.message);
+  process.exitCode = 1;
+});
+server.listen(port, host, () => {
+  setInterval(expireRooms, 60000).unref();
+  const boundPort = server.address().port;
+  if (publicOrigin) origins = [publicOrigin];
+  else {
+    try {
+      origins = lanOrigins(host, boundPort);
+    } catch {
+      console.warn("Netzwerkadressen nicht verfügbar. Öffne den Raum über die WLAN-IP des Laptops.");
+    }
+  }
+  const localHost = host === "0.0.0.0" ? "localhost" : host === "::1" ? "[::1]" : host;
+  const start = tls ? publicOrigin : "http://" + localHost + ":" + boundPort;
+  console.log("Shithead läuft auf " + start + "/#raum · Zum Beenden Strg+C drücken.");
+  for (const origin of origins) {
+    if (origin !== start) console.log((publicOrigin ? "Öffentlich: " : "Im LAN: ") + origin + "/#raum");
+  }
+  if (!origins.length && host === "0.0.0.0") {
+    console.log("Für Gäste die WLAN-IP des Laptops mit Port " + boundPort + " verwenden.");
+  }
 });

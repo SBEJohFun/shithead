@@ -1,0 +1,16 @@
+{
+  "name": "shithead",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.16.0" },
+  "scripts": {
+    "build": "tsc src/menu.ts --strict --module ES2022 --moduleResolution bundler --target ES2022 --outDir dist/src && node build.mjs",
+    "start": "npm run build && node --env-file-if-exists=.env server.mjs",
+    "local": "npm run build && node --env-file-if-exists=.env server.mjs --local",
+    "lan": "npm run build && node --env-file-if-exists=.env server.mjs --lan",
+    "test": "npm run build && node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

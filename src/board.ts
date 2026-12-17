@@ -29,6 +29,7 @@ export type RoomView = {
   phase: "lobby" | "select" | "play" | "end";
   seat: number;
   names: string[];
+  inviteOrigins?: string[];
   avatars: string[];
   ready: boolean[];
   message: string;

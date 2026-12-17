@@ -9,6 +9,7 @@ const lobby = get("lobby");
 const join = get("join") as HTMLFormElement;
 const name = get("nickname") as HTMLInputElement;
 const invite = get("invite") as HTMLInputElement;
+const address = get("address") as HTMLSelectElement;
 const start = get("start-online") as HTMLButtonElement;
 const notice = get("network");
 let cancel: (() => void) | undefined;
@@ -69,8 +70,26 @@ export function enterRoom(id: string) {
       if (token) tell("Verbindung zum Spielraum wird hergestellt …");
       return;
     }
-    invite.value = location.href.split("#")[0] + "#raum/" + room.id;
-    get("copy").textContent = "Link kopieren";
+    // Hinter einem HTTPS-Tunnel bleibt die öffentliche Adresse im Einladungslink.
+    const options = room.inviteOrigins?.filter(url => location.protocol !== "https:" || url.startsWith("https://"));
+    const origins = options?.length ? options : [location.origin];
+    const previous = address.value;
+    address.replaceChildren(...origins.map(url => new Option(url, url)));
+    if (origins.includes(previous)) address.value = previous;
+    address.hidden = get("address-label").hidden = origins.length < 2;
+    const suffix = "/#raum/" + room.id;
+    function updateInvite() {
+      invite.value = address.value + suffix;
+      get("copy").textContent = "Link kopieren";
+      const url = new URL(address.value);
+      const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+      get("invite-help").textContent = local
+        ? "Nur auf diesem Gerät. Für weitere Geräte mit npm run lan starten und die WLAN-IP des Laptops verwenden."
+        : url.protocol === "https:" ? "Teile den Link nur mit deinen Mitspielern."
+        : "Teile den Link im selben Netzwerk. Lass den Laptop und den Spielserver laufen.";
+    }
+    address.onchange = updateInvite;
+    updateInvite();
     get("members").replaceChildren(...room.names.map((n, i) => {
       const row = document.createElement("li");
       row.textContent = n + (i === room!.seat ? " (du)" : "") + (i === 0 ? " · Gastgeber" : "");
@@ -192,6 +211,7 @@ export function enterRoom(id: string) {
       await navigator.clipboard.writeText(invite.value);
       get("copy").textContent = "Kopiert!";
     } catch {
+      invite.focus();
       invite.select();
       tell("Der Link ist markiert. Kopiere ihn mit Strg+C oder über das Kontextmenü.");
     }

@@ -56,18 +56,34 @@ Auf eine leere Ablage passt jede Karte. **2, 3 und 10 sind immer erlaubt**, auch
 
 ## Mit Freunden spielen
 
-1. [Node-Server einrichten und starten](./AGENTS.md#lokal-prüfen). Für einen Test am selben Rechner öffne [den lokalen Spielraum](http://127.0.0.1:8000/#raum).
-2. Gib deinen Namen ein, erstelle den Raum und teile den Einladungslink nur mit deinen Mitspielern. Jeder braucht einen eigenen Namen. Am selben Rechner genügt ein zweiter Browser oder ein neuer Tab.
-3. Der Gastgeber startet die Partie. Sobald alle ihre drei Tischkarten bestätigt haben, geht es los. Nach Spielende kann der Gastgeber eine Revanche starten.
+**Ein Laptop hostet, alle anderen brauchen nur einen Browser.** Im eigenen WLAN oder LAN ist keine Portfreigabe am Router nötig. GitHub Pages selbst führt keinen Spielserver aus.
+
+1. Auf dem Laptop [Node.js ab 22.16](https://nodejs.org/) installieren, [das Projekt als ZIP](https://github.com/SBEJohFun/shithead/archive/refs/heads/main.zip) herunterladen und entpacken.
+2. Unter Windows **Spielserver.cmd** doppelklicken und **1 für LAN / WLAN** wählen. Beim ersten Start lädt npm TypeScript herunter. Falls die Firewall fragt, erlaube den Zugriff nur im vertrauenswürdigen privaten Netz.
+3. Auf dem Laptop [den Spielraum öffnen](http://localhost:8000/#raum), Namen eingeben und einen Raum erstellen. Bei mehreren Adressen die WLAN- oder LAN-IP des Laptops auswählen. Den vollständigen Link nur mit den Mitspielern teilen.
+4. Alle öffnen den Link im selben Netz und wählen unterschiedliche Namen. Der Gastgeber startet die Partie für 2–4 Personen. Sobald alle drei Tischkarten pro Person bestätigt sind, geht es los.
+
+Lass den Laptop wach und das Fenster offen. Nach dem Neuladen im selben Tab bleibt dein Platz erhalten. **Strg+C** beendet den Server. Räume verschwinden beim Neustart oder nach zwei Stunden ohne Anfragen.
 
 <details>
-<summary>Andere Geräte einladen und eine Partie fortsetzen</summary>
+<summary>Terminal, lokaler Test und Verbindungsprobleme</summary>
 
-Für andere Geräte im eigenen vertrauenswürdigen Heimnetz setze in PowerShell vor dem Serverstart `$env:HOST = "0.0.0.0"`. Öffne das Spiel über die lokale IP des Rechners und kopiere erst dann den Einladungslink. `127.0.0.1` und `localhost` zeigen immer auf das eigene Gerät. Für eine Partie über das Internet braucht der Server eine erreichbare HTTPS-Adresse.
+Im Projektordner einmal `npm ci` ausführen. Danach startet `npm run lan` den Netzwerkmodus. Für zwei Browser auf demselben Rechner wähle **2** oder `npm run local`. Beide Befehle bauen das Spiel vor dem Start.
 
-Dein Platz bleibt beim Neuladen im selben Tab erhalten. Eine laufende Partie wartet auf abwesende Spieler. Räume verfallen nach zwei Stunden ohne Anfragen oder beim Serverneustart.
+`localhost` und `127.0.0.1` zeigen immer auf das eigene Gerät. Fehlt die LAN-Adresse, prüfe unter Windows mit `ipconfig` die IPv4-Adresse des aktiven Adapters. Öffne z. B. `http://192.168.1.23:8000/#raum` mit der tatsächlichen IP des Laptops und erstelle dort den Raum. Ein Gast-WLAN kann Verbindungen zwischen Geräten blockieren.
+
+Für einen anderen TCP-Port oder einen bestimmten Adapter kopiere [.env.example](./.env.example) als `.env`, passe `PORT` oder `LAN_HOST` an und starte neu. Nutze dann die im Terminal angezeigte Adresse.
 
 </details>
+
+<details>
+<summary>Optionale externe Verbindungen</summary>
+
+Der LAN-Modus verwendet HTTP im privaten Netz. Gib diesen Modus nicht im Internet frei. Für eine separate HTTPS-Konfiguration unterstützt `npm start` die Einstellungen in [.env.example](./.env.example). Hinter einem lokalen HTTPS-Proxy genügt die externe `PUBLIC_URL` bei lokal gebundenem Server. Bei direktem HTTPS werden zusätzlich das Zertifikat und der private Schlüssel außerhalb des Projekts benötigt. Eine echte externe Runde mit Portweiterleitung ist noch [offen](https://github.com/SBEJohFun/shithead/issues/48).
+
+</details>
+
+---
 
 ## Für Lehrkräfte
 

@@ -82,10 +82,11 @@
     <section id="lobby" class="menu" hidden aria-labelledby="lobby-title">
       <h1 id="lobby-title">Mit Freunden spielen</h1>
       <div id="server-help" hidden>
-        <p>Für eine gemeinsame Partie braucht ihr einen Spielserver. Diese Seite stellt nur das Spiel gegen Bots bereit.</p>
-        <p>Du hast eine Einladung? Öffne den vollständigen Link des Gastgebers.</p>
-        <a id="local-room" class="primary" href="http://127.0.0.1:8000/#raum">Lokalen Spielserver öffnen</a>
-        <p class="note">Für Tests auf diesem Rechner mit laufendem Node-Server auf Port 8000.</p>
+        <p>Du hast eine Einladung? Öffne den vollständigen Link des Gastgebers auf deinem Gerät.</p>
+        <p>Du möchtest selbst hosten? Starte <strong>Spielserver.cmd</strong> auf deinem Windows-Laptop oder nutze <strong>npm run lan</strong> im Projektordner.</p>
+        <a id="local-room" class="primary" href="http://localhost:8000/#raum">Server auf diesem Gerät öffnen</a>
+        <a href="https://github.com/SBEJohFun/shithead#mit-freunden-spielen">Anleitung für den Spielserver</a>
+        <p class="note">GitHub Pages hostet keine Räume. Der lokale Link setzt einen laufenden Server auf Port 8000 voraus.</p>
       </div>
       <form id="join">
         <label for="nickname">Dein Name</label>
@@ -94,9 +95,12 @@
         <p class="note">2–4 Personen · Ohne Anmeldung</p>
       </form>
       <div id="waiting" hidden>
+        <label id="address-label" for="address" hidden>WLAN- oder LAN-Adresse des Laptops</label>
+        <select id="address" hidden></select>
         <label for="invite">Einladungslink</label>
         <input id="invite" readonly>
         <button id="copy">Link kopieren</button>
+        <p id="invite-help" class="note"></p>
         <ul id="members" aria-live="polite"></ul>
         <p id="room-info" class="note"></p>
         <button id="start-online" class="primary">Partie starten</button>
