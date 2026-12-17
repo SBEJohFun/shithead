@@ -12,10 +12,11 @@
 | --- | --- |
 | `index.html` | Hauptmenü, Bot-Auswahl und Kartentisch |
 | `Spielserver.cmd`, `package.json`, `build.mjs` | Windows-Auswahl und plattformübergreifender Build. Wenn `scripts.cloudflare` vorhanden ist, erscheint der zusätzliche Startmodus automatisch. |
-| `network.mjs`, `.env.example` | Host, Port und private IPv4-Adressen für Einladungen. `--lan` und `--local` sind von der externen Konfiguration getrennt. |
+| `network.mjs`, `.env.example` | Host, Port und private IPv4-Adressen für Einladungen. `--lan` und `--local` sind von der externen Konfiguration getrennt. Ist `RENDER_EXTERNAL_URL` gesetzt, lauscht der Server auf 0.0.0.0 und lädt mit dieser HTTPS-Adresse ein. |
+| `render.yaml` | Render.com-Blueprint (Gratis-Tarif, Frankfurt) für https://shithead-sbe.onrender.com. Baut mit `npm run build` und deployt bei jedem Push auf `main` neu. |
 | `server.mjs`, `rooms.mjs` | HTTP-Server und Räume für 2–4 Personen. POST `/api/room` verarbeitet create, join, state, leave, start, select und move. Der Server verwaltet das Deck und ruft die kompilierte Spielregel-Logik auf. |
 | `src/board.ts` | Gemeinsame Tischansicht, relativ zum eigenen Platz. Nur die eigene Hand und öffentliche Kartenwerte dürfen zum Client. |
-| `src/online.ts` | Auf GitHub Pages erscheint unter `#raum` ein Serverhinweis. Auf dem Node-Server erfolgt die Einladung per `#raum/<id>`, Sitzplatz per Bearer-Token im sessionStorage. Neue Stände alle 850 ms abrufen. Bei direkt aufeinanderfolgenden Spielständen animiert der Tisch die vom Server bestätigten Karten aus `RoomView.played`. |
+| `src/online.ts` | Auf GitHub Pages erscheint unter `#raum` ein Hinweis mit Link zum Online-Server auf Render und zum eigenen LAN-Server. Auf dem Node-Server erfolgt die Einladung per `#raum/<id>`, Sitzplatz per Bearer-Token im sessionStorage. Neue Stände alle 850 ms abrufen. Bei direkt aufeinanderfolgenden Spielständen animiert der Tisch die vom Server bestätigten Karten aus `RoomView.played`. |
 | `src/menu.ts` | Navigation und Bot-Auswahl. Alte Links wie `#normal` starten mit einem Bot. |
 | `src/cosmetics.ts` | `#kosmetika` und `#avatare` speichern Deck, Avatar und Bewegung lokal unter `shithead.deck`, `shithead.avatar` und `shithead.avatarMotion`. |
 | `src/avatars.ts`, `avatars/` | Feste IDs A1–A10 und B1–B10. Reihenfolge beibehalten, da die IDs gespeichert und beim Erstellen oder Betreten eines Raums übertragen werden. SVGs liegen direkt in `avatars/`, GIFs in `96/` für den Tisch und `240/` für die Auswahl. Node liefert sie direkt aus, der Pages-Workflow kopiert den Ordner. |
