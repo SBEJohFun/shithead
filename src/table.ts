@@ -1,12 +1,14 @@
-import { board, skipMessage, type Board } from "./board.js";
+import { board, skipMessage, type Board, type PlayedCard } from "./board.js";
 import { showOpening } from "./opening.js";
 import { renderCardFace } from "./cards.js";
 import { chooseOpen, chooseMove, type Strategy } from "./bot.js";
+import { focusCards } from "./keyboard.js";
 import { legalIndices, newGame, openPile, placeOpen, play, zone, type Game, type Move } from "./game.js";
-import { effectiveRank } from "./rules.js";
+import { effectiveRank, playError } from "./rules.js";
 import { beginDrag, clearMotion, fly } from "./motion.js";
 
 const hand = document.querySelector<HTMLElement>("#hand")!;
+const handCount = document.querySelector<HTMLElement>("#hand-count")!;
 const playButton = document.querySelector<HTMLButtonElement>("#play")!;
 const takeButton = document.querySelector<HTMLButtonElement>("#take")!;
 const pile = document.querySelector<HTMLElement>("#pile")!;
@@ -16,6 +18,12 @@ const seat = document.querySelector<HTMLTemplateElement>("#bot-seat")!;
 const status = document.querySelector<HTMLElement>("#status")!;
 const message = document.querySelector<HTMLElement>("#message")!;
 const areas = { hand: "Handkarten", open: "Offene Karten", blind: "Verdeckte Karten" };
+const shortAreas = { hand: "Hand", open: "Offen", blind: "Verdeckt" };
+
+function cardCount(area: keyof typeof areas, count: number) {
+  return shortAreas[area] + " · " + count;
+}
+
 let game: Game;
 let view: Board;
 let remote: ((move: Move | "restart") => void) | undefined;
@@ -68,12 +76,21 @@ function localNames() {
   return game.players.map((_, i) => i ? "Bot " + i : "Du");
 }
 
-export function showRemote(state: Board, isHost: boolean, result: string, send: typeof remote) {
+export async function showRemote(
+  state: Board, isHost: boolean, result: string, send: typeof remote, played?: PlayedCard[],
+) {
+  if (played?.length) {
+    const current = session;
+    busy = true;
+    await animatePlay(view.turn, played);
+    if (session !== current) return;
+  }
+  const firstView = !remote;
   remote = send;
   host = isHost;
   busy = false;
   showRound(true);
-  seats(state.players.map(p => p.name), true);
+  if (firstView) seats(state.players.map(p => p.name), true);
   paint(state, result);
 }
 
@@ -92,13 +109,25 @@ function cardsAt(index: number) {
   return index === 0 ? hand : opponents.children[index - 1].querySelector<HTMLElement>(".fan")!;
 }
 
+async function animatePlay(turn: number, played: PlayedCard[], from?: DOMRect) {
+  const faces = cardsAt(turn).querySelectorAll<HTMLElement>(".card");
+  // Alle Positionen vor den DOM-Änderungen messen.
+  const starts = played.map(({ index }, k) =>
+    k === 0 && from ? from : faces[index].getBoundingClientRect());
+  await Promise.all(played.map(({ card, index }, k) => {
+    const face = faces[index];
+    face.style.visibility = "hidden";
+    return fly(starts[k], pile, card, false, k * 65);
+  }));
+}
+
 async function submit(move: Move, from?: DOMRect) {
   if (busy || view.loser !== undefined) return;
   if (remote) {
     if (view.turn !== 0) return;
     busy = true;
     playButton.disabled = takeButton.disabled = true;
-    remote(move);
+    remote(typeof move === "number" ? [move] : move);
     return;
   }
   const current = session;
@@ -111,18 +140,13 @@ async function submit(move: Move, from?: DOMRect) {
   let result = "";
   if (typeof move !== "string") {
     const indices = typeof move === "number" ? [move] : move;
-    const played = indices.map(i => player[zone(player)][i]);
-    const [card] = played;
-    const faces = cards.querySelectorAll<HTMLElement>(".card");
-    const source = faces[indices[0]];
-    await Promise.all(indices.map((i, k) => {
-      const start = k === 0 && from ? from : faces[i].getBoundingClientRect();
-      faces[i].style.visibility = "hidden";
-      return fly(start, pile, played[k]);
-    }));
-    if (session !== current) return;
+    const played = indices.map(index => ({ card: player[zone(player)][index], index }));
+    const card = played[0].card;
+    const source = cards.querySelectorAll<HTMLElement>(".card")[indices[0]];
     const effect = play(game, move);
-    result = who + (turn ? " spielt " : " spielst ") + played.map(c => c.label).join(", ") + ".";
+    await animatePlay(turn, played, from);
+    if (session !== current) return;
+    result = who + (turn ? " spielt " : " spielst ") + played.map(({ card }) => card.label).join(", ") + ".";
     if (effect === "bomb") result += " Bombe! Ablage entfernt.";
     else if (!game.pile.length && card.rank !== "10") {
       renderCardFace(pile, card);
@@ -184,18 +208,26 @@ function renderOpponents() {
     const area = currentArea(bot);
     const count = area === "open" ? bot.open.length : bot[area];
     const fan = cardsAt(i);
-    fan.replaceChildren();
     fan.style.setProperty("--count", String(count));
-    const category = area === "hand" ? "Hand" : area === "open" ? "Offen" : "Verdeckt";
-    box.querySelector("small")!.textContent = count ? category + " · " + count :
-      "Platz " + bot.place;
+    fan.setAttribute("aria-hidden", String(area !== "open"));
+    box.querySelector(".card-count")!.textContent = count ? cardCount(area, count) : "Platz " + bot.place;
+
+    // Rückseiten wiederverwenden. Bei einem Bereichswechsel keine offenen Werte behalten.
+    if (fan.dataset.area !== area) {
+      fan.replaceChildren();
+      fan.dataset.area = area;
+    }
+    while (fan.childElementCount > count) fan.lastElementChild!.remove();
     for (let k = 0; k < count; k++) {
-      const face = document.createElement("div");
-      face.className = area === "open" ? "card" : "card back";
-      face.setAttribute("role", "img");
-      face.setAttribute("aria-label", "Verdeckte Karte");
+      let face = fan.children[k] as HTMLElement | undefined;
+      if (!face) {
+        face = document.createElement("div");
+        face.className = area === "open" ? "card" : "card back";
+        if (area === "open") face.setAttribute("role", "img");
+        fan.append(face);
+      }
+      face.style.visibility = "";
       if (area === "open") renderCardFace(face, bot.open[k]);
-      fan.append(face);
     }
   });
 }
@@ -205,7 +237,9 @@ function renderHand(choices: number[]) {
   const area = currentArea(human);
   const cards = area === "blind" ? Array<null>(human.blind).fill(null) :
     area === "hand" ? view.hand : human.open;
-  hand.setAttribute("aria-label", areas[area]);
+  handCount.hidden = !cards.length;
+  handCount.textContent = cardCount(area, cards.length);
+  hand.setAttribute("aria-label", areas[area] + " (" + cards.length + ")");
   hand.replaceChildren();
   hand.style.setProperty("--size", String(cards.length));
   hand.classList.toggle("many", cards.length > 7);
@@ -218,6 +252,10 @@ function renderHand(choices: number[]) {
     input.value = String(i);
     input.disabled = !choices.includes(i);
     input.onchange = () => {
+      if (status.classList.contains("invalid")) {
+        status.classList.remove("invalid");
+        status.textContent = turnStatus(choices);
+      }
       if (input.checked) {
         for (const other of selected()) {
           if (other !== input && (!card || cards[Number(other.value)]?.rank !== card.rank)) {
@@ -232,6 +270,14 @@ function renderHand(choices: number[]) {
     face.setAttribute("aria-hidden", "true");
     if (card) renderCardFace(face, card);
     input.setAttribute("aria-label", card?.label ?? "Verdeckte Karte " + (i + 1));
+    const explain = () => {
+      if (!card || busy || view.turn !== 0 || view.loser !== undefined) return;
+      const error = playError(card, view.pile);
+      if (!error) return;
+      status.classList.add("invalid");
+      status.textContent = error + (choices.length ? "" : " Nimm die Ablage auf.");
+    };
+    if (input.disabled) label.onclick = explain;
     label.onpointerdown = e => {
       if (busy || view.turn !== 0 || view.loser !== undefined) return;
       beginDrag(e, {
@@ -241,7 +287,7 @@ function renderHand(choices: number[]) {
             const others = selected().filter(c => c !== input).map(c => Number(c.value));
             return submit(input.checked ? [i, ...others] : i, from);
           }
-          message.textContent = "Diese Karte passt nicht auf die Ablage.";
+          explain();
           void fly(from, face, card ?? undefined, true);
         },
         reject: () => { message.textContent = "Lass die Karte über der Ablage los."; },
@@ -256,12 +302,23 @@ function render(result: string) {
   paint(board(game, 0, localNames()), result);
 }
 
+function pileHint(cards: Board["pile"]) {
+  const top = cards.at(-1)?.rank;
+  if (top !== "3" && top !== "7" && top !== "8") return "";
+  const rank = effectiveRank(cards);
+  if (!rank) return "Freie Wahl";
+  if (rank === "2") return "2 gilt weiter\nFreie Wahl";
+  const limit = rank === "7" ? "Höchstens 7" : "Mindestens " + rank;
+  return top === "3" ? rank + " gilt weiter\n" + limit : limit;
+}
+
 function paint(state: Board, result: string) {
   view = state;
   const { loser, turn } = view;
   const active = !busy && loser === undefined && turn === 0;
   const choices = active ? view.choices : [];
   document.querySelector("#pile-count")!.textContent = String(view.pile.length);
+  document.querySelector("#pile-rule")!.textContent = loser === undefined ? pileHint(view.pile) : "";
   const top = view.pile.at(-1);
   pile.className = top ? "card" : "card empty";
   pile.textContent = "";
@@ -274,11 +331,13 @@ function paint(state: Board, result: string) {
   renderOpen(hand.parentElement!, 0);
   renderHand(choices);
 
+  status.classList.remove("invalid");
   status.textContent = turnStatus(choices);
   message.textContent = result;
   updatePlayButton();
   takeButton.disabled = !active || !view.pile.length;
   pile.classList.toggle("takeable", !takeButton.disabled);
+  if (active || canRestart()) focusCards();
 }
 
 function selected() {
@@ -308,7 +367,7 @@ function turnStatus(choices: number[]) {
   if (!choices.length) return "Nimm die Ablage auf";
   const rank = effectiveRank(view.pile);
   const rule = !rank || rank === "2" ? "Freie Wahl" : rank === "7" ? "Bis einschließlich 7" : "Ab " + rank;
-  return "Dein Zug · " + areas[currentArea(players[0])] + " · " + rule;
+  return "Dein Zug · " + rule;
 }
 
 playButton.onclick = () => {

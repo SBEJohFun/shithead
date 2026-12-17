@@ -29,6 +29,10 @@ function view(room, seat) {
   const names = players.map(p => p.name);
   return {
     id, revision, seat, names, message,
+    // Verdeckte Hände verraten auch nach dem Zug keine Kartenpositionen.
+    played: room.played?.map(({ card, index }, i) => ({
+      card, index: seat === room.actor || room.openPlay ? index : i,
+    })),
     ready: players.map(p => !!p.selection),
     phase: !game ? "lobby" : game.choosing ? "select" : game.loser === undefined ? "play" : "end",
     board: game ? board(game, seat, names) : undefined,
@@ -60,6 +64,7 @@ function submit(room, seat, request) {
     room.game = newGame(players.length - 1);
     for (const p of players) delete p.selection;
     room.message = "";
+    delete room.played;
     return;
   }
   if (request.action !== "move" || !game || game.choosing ||
@@ -73,6 +78,7 @@ function submit(room, seat, request) {
       !move.every(i => Number.isInteger(i) && i >= 0 && i < cards.length))) {
     throw new RoomError("Ungültige Kartenauswahl.");
   }
+  const openPlay = zone(player) === "open";
   const played = move === "take" ? [] : move.map(i => cards[i]);
   let effect;
   try {
@@ -80,6 +86,9 @@ function submit(room, seat, request) {
   } catch (error) {
     throw new RoomError(error.message);
   }
+  room.actor = seat;
+  room.openPlay = openPlay;
+  room.played = played.map((card, i) => ({ card, index: move[i] }));
   while (game.pendingDraw) play(game, "draw");
   room.message = person.name + (played.length
     ? " spielt " + played.map(c => c.label).join(", ") + "." : " nimmt den Stapel auf.");

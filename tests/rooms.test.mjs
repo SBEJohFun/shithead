@@ -114,6 +114,7 @@ test("Vollständige Partie mit verdeckten Karten, Platzierung und Revanche", () 
     assert.throws(() => send(1, "start"));
     const next = send(0, "start");
     assert.equal(next.phase, "select");
+    assert.equal(next.played, undefined);
     assert.deepEqual(next.ready, [false,false]);
     assert.equal(next.board.hand.length, 6);
   } finally {
@@ -141,7 +142,11 @@ test("Online sehen beide nach einer Bombe die leere Ablage und den Extrazug", ()
   const swaps = new Map([[51, 43], [50, 30], [49, 17], [33, 4]]);
   startWithSwaps(send, swaps);
   for (const seat of [0, 1]) send(seat, "select", { indices: [0, 1, 2] });
-  const result = send(0, "move", { move: [0, 1, 2] });
+  const hand = [...state(0).board.hand];
+  const result = send(0, "move", { move: [2, 0, 1] });
+  assert.deepEqual(result.played.map(p => p.index), [2, 0, 1]);
+  assert.deepEqual(state(1).played.map(p => p.index), [0, 1, 2]);
+  assert.deepEqual(state(1).played.map(p => p.card), [hand[2], hand[0], hand[1]]);
   assert.match(result.message, /Bombe/);
   assert.equal(result.board.hand.length, 3);
   assert.equal(result.board.draw, 30);

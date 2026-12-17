@@ -1,3 +1,4 @@
+import type { Card } from "./cards.js";
 import { legalIndices, type Game } from "./game.js";
 
 // Nur öffentlich sichtbare Karten und die eigene Hand verlassen den Server.
@@ -21,6 +22,7 @@ export function board(game: Game, seat: number, names: string[]) {
 }
 
 export type Board = ReturnType<typeof board>;
+export type PlayedCard = { card: Card; index: number };
 export type RoomView = {
   id: string;
   revision: number;
@@ -29,6 +31,7 @@ export type RoomView = {
   names: string[];
   ready: boolean[];
   message: string;
+  played?: PlayedCard[];
   board?: Board;
 };
 

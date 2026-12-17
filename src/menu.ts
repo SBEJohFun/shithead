@@ -4,6 +4,8 @@ import { deck, renderCardFace } from "./cards.js";
 
 const home = document.querySelector<HTMLElement>("#home")!;
 const difficulty = document.querySelector<HTMLElement>("#difficulty")!;
+const cosmetics = document.querySelector<HTMLElement>("#cosmetics")!;
+const lobby = document.querySelector<HTMLElement>("#lobby")!;
 const game = document.querySelector<HTMLElement>("#game")!;
 const form = document.querySelector<HTMLFormElement>("#setup")!;
 const level = form.elements.namedItem("level") as RadioNodeList;
@@ -29,16 +31,19 @@ function showPage() {
   document.querySelectorAll<HTMLElement>("[popover]").forEach(box => box.hidePopover?.());
   const match = /^#(einfach|normal|schwer)(?:-([123]))?$/.exec(location.hash);
   const room = /^#raum(?:\/([A-Za-z0-9_-]{32}))?$/.exec(location.hash);
-  const page = room ? document.querySelector<HTMLElement>("#lobby")! : match ? game : location.hash === "#bot" ? difficulty : home;
-  home.hidden = page !== home;
-  difficulty.hidden = page !== difficulty;
-  game.hidden = page !== game;
-  document.title = "Shithead – " + (match ? "Kartentisch" : page === difficulty ? "Partie einrichten" : "Hauptmenü");
+  const [page, title]: [HTMLElement, string] = room ? [lobby, "Mit Freunden"]
+    : match ? [game, "Kartentisch"]
+    : location.hash === "#bot" ? [difficulty, "Partie einrichten"]
+    : location.hash === "#kosmetika" ? [cosmetics, "Kosmetika"]
+    : [home, "Hauptmenü"];
+  for (const section of [home, difficulty, cosmetics, game, lobby]) {
+    section.hidden = section !== page;
+  }
+  document.title = "Shithead – " + title;
   if (location.hash) page.querySelector<HTMLElement>("a, input:checked")?.focus({ preventScroll: true });
   window.scrollTo(0, 0);
 
   if (room) {
-    document.title = "Shithead – Mit Freunden";
     enterRoom(room[1] ?? "");
   } else if (match) {
     level.value = match[1];
@@ -49,13 +54,39 @@ function showPage() {
   updateHint();
 }
 
-// Karten im Menü-Emblem.
+// Beide Vorschauen verwenden dieselben Karten wie der Spieltisch.
 const cardsById = new Map(deck.map(card => [card.id, card]));
 
 document.querySelectorAll<HTMLElement>("[data-card]").forEach(face => {
   const card = cardsById.get(face.dataset.card ?? "");
   if (card) renderCardFace(face, card);
 });
+
+const storageKey = "shithead.deck";
+const deckOptions = document.querySelectorAll<HTMLInputElement>('input[name="deck"]');
+
+function storageUnavailable() {
+  document.querySelector("#deck-note")!.textContent = "Speichern ist blockiert. Die Auswahl gilt bis zum Neuladen.";
+}
+
+let skin = "classic";
+try {
+  if (localStorage.getItem(storageKey) === "aurora") skin = "aurora";
+} catch {
+  storageUnavailable();
+}
+document.documentElement.dataset.deck = skin;
+for (const option of deckOptions) {
+  option.checked = option.value === skin;
+  option.onchange = () => {
+    document.documentElement.dataset.deck = option.value;
+    try {
+      localStorage.setItem(storageKey, option.value);
+    } catch {
+      storageUnavailable();
+    }
+  };
+}
 
 window.addEventListener("hashchange", showPage);
 showPage();

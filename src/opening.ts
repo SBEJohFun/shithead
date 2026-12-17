@@ -1,5 +1,6 @@
 import { renderCardFace, type Card } from "./cards.js";
 import { beginDrag } from "./motion.js";
+import { focusCards } from "./keyboard.js";
 
 const opening = document.querySelector<HTMLElement>("#opening")!;
 const six = document.querySelector<HTMLElement>("#six")!;
@@ -85,4 +86,5 @@ export function showOpening(cards: readonly Card[], ready: (indices: number[]) =
   };
   six.replaceChildren(...buttons);
   refresh();
+  focusCards();
 }

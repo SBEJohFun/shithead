@@ -1,6 +1,6 @@
 import { observe, createMemory, recordClear, recordPlay, recordTake, type Memory } from "./memory.js";
 import { deck, type Card } from "./cards.js";
-import { canPlay, completesBomb, effectiveRank } from "./rules.js";
+import { canPlay, completesBomb, effectiveRank, playError } from "./rules.js";
 
 export type Player = { hand: Card[]; open: Card[]; blind: Card[] };
 type TurnEffect = { rank: Card["rank"]; skips: number };
@@ -146,10 +146,9 @@ function applyMove(game: Game, move: Move, remember: boolean) {
   if (move === "draw") throw new Error("Kein Nachziehen ausstehend.");
   const area = zone(player);
   const indices = typeof move === "number" ? [move] : [...move];
-  const choices = legalIndices(game);
   if (!indices.length || new Set(indices).size !== indices.length ||
       (area === "blind" && indices.length !== 1) ||
-      !indices.every(i => choices.includes(i))) {
+      !indices.every(i => Number.isInteger(i) && i >= 0 && i < player[area].length)) {
     throw new Error("Ungültige Kartenauswahl.");
   }
   const cards = indices.map(i => player[area][i]);
@@ -158,8 +157,11 @@ function applyMove(game: Game, move: Move, remember: boolean) {
     throw new Error("Alle Karten müssen denselben Wert haben.");
   }
 
+  const error = playError(card, pile);
+  if (area !== "blind" && error) throw new Error(error);
+
   // Erst vollständig prüfen, dann von hinten entfernen, damit die Indizes stimmen.
-  const valid = canPlay(card.rank, effectiveRank(pile));
+  const valid = !error;
   if (remember) observe(game, effectiveRank(pile), cards);
   for (const i of indices.sort((a, b) => b - a)) player[area].splice(i, 1);
   if (remember) recordPlay(game.memory, turn, cards);
