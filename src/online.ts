@@ -211,9 +211,11 @@ export function enterRoom(id: string) {
       await navigator.clipboard.writeText(invite.value);
       get("copy").textContent = "Kopiert!";
     } catch {
+      // Ohne HTTPS (z. B. http://192.168… im LAN) sperrt der Browser die Clipboard-API.
       invite.focus();
       invite.select();
-      tell("Der Link ist markiert. Kopiere ihn mit Strg+C oder über das Kontextmenü.");
+      if (document.execCommand("copy")) get("copy").textContent = "Kopiert!";
+      else tell("Der Link ist markiert. Kopiere ihn mit Strg+C oder über das Kontextmenü.");
     }
   };
   showLobby();
