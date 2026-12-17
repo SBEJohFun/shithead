@@ -40,10 +40,7 @@ const server = createServer(async (req, res) => {
     const bytes = await readFile(new URL("./dist" + asset, import.meta.url));
     const type = asset.endsWith(".js") ? "text/javascript" : asset.endsWith(".css") ? "text/css" : "text/html";
     res.setHeader("Content-Type", type + "; charset=utf-8");
-    // Nur dieser Server stellt die API bereit. Statisches Hosting bleibt im Bot-Modus.
-    res.end(asset === "/index.html"
-      ? bytes.toString().replace("data-online hidden", "data-online")
-      : bytes);
+    res.end(bytes);
   } catch (error) {
     const known = error instanceof RoomError;
     res.writeHead(known ? error.status : error.code === "ENOENT" ? 404 : 500,

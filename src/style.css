@@ -386,7 +386,7 @@ button:disabled, input:disabled { cursor: default; }
 .friends { margin-top: -16px; }
 #lobby [hidden] { display: none; }
 #lobby h1 { text-align: center; }
-#join, #waiting { display: grid; width: min(94%, 410px); gap: 12px; }
+#join, #waiting, #server-help { display: grid; width: min(94%, 410px); gap: 12px; }
 #lobby input {
   position: static; opacity: 1; cursor: text; box-sizing: border-box;
   width: 100%; height: auto; padding: 14px; border-radius: 12px;

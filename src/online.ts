@@ -23,6 +23,17 @@ export function stopOnline() {
 }
 
 export function enterRoom(id: string) {
+  const help = get("server-help");
+  function showServerHelp() {
+    lobby.hidden = false;
+    game.hidden = join.hidden = get("waiting").hidden = true;
+    help.hidden = false;
+    get("lobby-title").textContent = "Mit Freunden spielen";
+  }
+
+  // Die statische Vorschau hat keine Raum-API. Keine Namen oder Tokens dorthin senden.
+  if (location.hostname.endsWith(".github.io")) return showServerHelp();
+  help.hidden = true;
   const life = new AbortController();
   const storage = () => "shithead.room." + id;
   let token = id && sessionStorage.getItem(storage());
@@ -120,6 +131,11 @@ export function enterRoom(id: string) {
         body: JSON.stringify({ action, id, revision: room?.revision, ...extra }),
         signal: AbortSignal.any([life.signal, AbortSignal.timeout(8000)]),
       });
+      if (life.signal.aborted || version !== generation) return;
+      if (!token && !response.headers.get("content-type")?.includes("application/json") &&
+          [200, 404, 405, 501].includes(response.status)) {
+        return showServerHelp();
+      }
       const data = await response.json();
       if (life.signal.aborted || version !== generation) return;
       if (!response.ok) {

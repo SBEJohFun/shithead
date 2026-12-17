@@ -20,13 +20,19 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4l13 8-13 8z"/></svg>
         Gegen Bots
       </a>
-      <a class="play friends" href="#raum" data-online hidden>Mit Freunden spielen</a>
+      <a class="play friends" href="#raum">Mit Freunden spielen</a>
       <a id="resume" class="back-link" hidden>Zurück zum Spielraum</a>
     </section>
 
     <p id="network" role="status" hidden></p>
     <section id="lobby" class="menu" hidden aria-labelledby="lobby-title">
       <h1 id="lobby-title">Mit Freunden spielen</h1>
+      <div id="server-help" hidden>
+        <p>Für eine gemeinsame Partie braucht ihr einen Spielserver. Diese Seite stellt nur das Spiel gegen Bots bereit.</p>
+        <p>Du hast eine Einladung? Öffne den vollständigen Link des Gastgebers.</p>
+        <a id="local-room" class="primary" href="http://127.0.0.1:8000/#raum">Lokalen Spielserver öffnen</a>
+        <p class="note">Für Tests auf diesem Rechner mit laufendem Node-Server auf Port 8000.</p>
+      </div>
       <form id="join">
         <label for="nickname">Dein Name</label>
         <input id="nickname" required maxlength="20" placeholder="Spielername" autocomplete="nickname">
