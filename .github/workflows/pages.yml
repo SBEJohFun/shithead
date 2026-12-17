@@ -42,6 +42,7 @@ jobs:
           mkdir -p "$preview/$assets"
           sed "s@\./src/@./$assets/@g" index.html > "$preview/index.html"
           cp src/style.css "$preview/$assets/"
+          cp -R avatars "$preview/"
           npx --yes --package typescript@5.9.3 tsc src/menu.ts --strict --module ES2022 --moduleResolution bundler --target ES2022 --outDir "$preview/$assets"
 
       - uses: actions/upload-pages-artifact@v3
@@ -65,6 +66,9 @@ jobs:
           URL: ${{ steps.deployment.outputs.page_url }}frontend-test/
         run: |
           assets="src-$GITHUB_SHA"
+          for avatar in A1.svg 96/A3.gif 240/B2.gif; do
+            curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}avatars/$avatar" -o /dev/null
+          done
           curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}?v=$GITHUB_SHA" | grep -F "$assets/menu.js"
           curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}$assets/style.css" | grep -F '.levels'
           curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}$assets/menu.js" | grep -F 'hashchange'

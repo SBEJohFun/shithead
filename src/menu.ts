@@ -1,3 +1,4 @@
+import { showCosmetics } from "./cosmetics.js";
 import { enterRoom, stopOnline } from "./online.js";
 import { startGame, stopGame } from "./table.js";
 import { deck, renderCardFace } from "./cards.js";
@@ -34,13 +35,14 @@ function showPage() {
   const [page, title]: [HTMLElement, string] = room ? [lobby, "Mit Freunden"]
     : match ? [game, "Kartentisch"]
     : location.hash === "#bot" ? [difficulty, "Partie einrichten"]
-    : location.hash === "#kosmetika" ? [cosmetics, "Kosmetika"]
+    : ["#kosmetika", "#avatare"].includes(location.hash) ? [cosmetics, "Kosmetika"]
     : [home, "Hauptmenü"];
   for (const section of [home, difficulty, cosmetics, game, lobby]) {
     section.hidden = section !== page;
   }
+  if (page === cosmetics) showCosmetics(location.hash === "#avatare");
   document.title = "Shithead – " + title;
-  if (location.hash) page.querySelector<HTMLElement>("a, input:checked")?.focus({ preventScroll: true });
+  if (location.hash) page.querySelector<HTMLElement>("a, input:checked:not([hidden] *)")?.focus({ preventScroll: true });
   window.scrollTo(0, 0);
 
   if (room) {
@@ -61,32 +63,6 @@ document.querySelectorAll<HTMLElement>("[data-card]").forEach(face => {
   const card = cardsById.get(face.dataset.card ?? "");
   if (card) renderCardFace(face, card);
 });
-
-const storageKey = "shithead.deck";
-const deckOptions = document.querySelectorAll<HTMLInputElement>('input[name="deck"]');
-
-function storageUnavailable() {
-  document.querySelector("#deck-note")!.textContent = "Speichern ist blockiert. Die Auswahl gilt bis zum Neuladen.";
-}
-
-let skin = "classic";
-try {
-  if (localStorage.getItem(storageKey) === "aurora") skin = "aurora";
-} catch {
-  storageUnavailable();
-}
-document.documentElement.dataset.deck = skin;
-for (const option of deckOptions) {
-  option.checked = option.value === skin;
-  option.onchange = () => {
-    document.documentElement.dataset.deck = option.value;
-    try {
-      localStorage.setItem(storageKey, option.value);
-    } catch {
-      storageUnavailable();
-    }
-  };
-}
 
 window.addEventListener("hashchange", showPage);
 showPage();

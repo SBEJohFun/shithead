@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { avatarId } from "./dist/src/avatars.js";
 import { board, skipMessage } from "./dist/src/board.js";
 import { newGame, openPile, placeOpen, play, zone } from "./dist/src/game.js";
 
@@ -27,15 +28,16 @@ function nameFor(name, players) {
 function view(room, seat) {
   const { id, revision, players, game, message } = room;
   const names = players.map(p => p.name);
+  const avatars = players.map(p => p.avatar);
   return {
-    id, revision, seat, names, message,
+    id, revision, seat, names, avatars, message,
     // Verdeckte Hände verraten auch nach dem Zug keine Kartenpositionen.
     played: room.played?.map(({ card, index }, i) => ({
       card, index: seat === room.actor || room.openPlay ? index : i,
     })),
     ready: players.map(p => !!p.selection),
     phase: !game ? "lobby" : game.choosing ? "select" : game.loser === undefined ? "play" : "end",
-    board: game ? board(game, seat, names) : undefined,
+    board: game ? board(game, seat, names, avatars) : undefined,
   };
 }
 
@@ -108,7 +110,7 @@ export function handle(request, token) {
   const { action, id, name } = request;
   if (action === "create") {
     if (rooms.size >= 500) throw new RoomError("Der Server ist ausgelastet.", 503);
-    const host = { name: nameFor(name, []), token: key() };
+    const host = { name: nameFor(name, []), avatar: avatarId(request.avatar), token: key() };
     const room = { id: key(), players: [host], revision: 1, updated: Date.now(), message: "" };
     rooms.set(room.id, room);
     return { token: host.token, room: view(room, 0) };
@@ -117,7 +119,7 @@ export function handle(request, token) {
   if (!room) throw new RoomError("Raum nicht gefunden oder abgelaufen.", 404);
   if (action === "join") {
     if (room.game || room.players.length >= 4) throw new RoomError("Der Raum ist voll oder die Partie läuft bereits.");
-    const player = { name: nameFor(name, room.players), token: key() };
+    const player = { name: nameFor(name, room.players), avatar: avatarId(request.avatar), token: key() };
     room.players.push(player);
     room.updated = Date.now();
     room.revision++;

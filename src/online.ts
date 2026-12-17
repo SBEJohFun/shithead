@@ -1,3 +1,4 @@
+import { avatarImage, myAvatar } from "./cosmetics.js";
 import type { RoomView } from "./board.js";
 import { showOpening } from "./opening.js";
 import { showRemote, showRound } from "./table.js";
@@ -73,6 +74,7 @@ export function enterRoom(id: string) {
     get("members").replaceChildren(...room.names.map((n, i) => {
       const row = document.createElement("li");
       row.textContent = n + (i === room!.seat ? " (du)" : "") + (i === 0 ? " · Gastgeber" : "");
+      row.prepend(avatarImage(room!.avatars[i]));
       return row;
     }));
     start.hidden = room.seat !== 0;
@@ -181,7 +183,7 @@ export function enterRoom(id: string) {
 
   join.onsubmit = event => {
     event.preventDefault();
-    void send(id ? "join" : "create", { name: name.value });
+    void send(id ? "join" : "create", { name: name.value, avatar: myAvatar });
   };
   start.onclick = () => void send("start");
   get("leave-room").onclick = () => void send("leave");

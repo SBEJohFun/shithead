@@ -1,3 +1,5 @@
+import { tableAvatars } from "./avatars.js";
+import { avatarImage, myAvatar } from "./cosmetics.js";
 import { board, skipMessage, type Board, type PlayedCard } from "./board.js";
 import { showOpening } from "./opening.js";
 import { renderCardFace } from "./cards.js";
@@ -62,12 +64,16 @@ export function startGame(level: Strategy, count: number) {
   });
 }
 
-function seats(names: string[], online: boolean) {
+function seats(names: string[], avatars: string[]) {
+  const mine = document.querySelector<HTMLElement>("#my-seat")!;
+  mine.querySelector("img")?.remove();
+  mine.prepend(avatarImage(avatars[0]));
+  mine.querySelector("b")!.textContent = names[0];
   opponents.replaceChildren();
   for (let i = 1; i < names.length; i++) {
     const bot = seat.content.firstElementChild!.cloneNode(true) as HTMLElement;
     bot.querySelector("b")!.textContent = names[i];
-    if (online) bot.querySelector("svg")?.remove();
+    bot.querySelector(".name")!.prepend(avatarImage(avatars[i]));
     opponents.append(bot);
   }
 }
@@ -90,12 +96,12 @@ export async function showRemote(
   host = isHost;
   busy = false;
   showRound(true);
-  if (firstView) seats(state.players.map(p => p.name), true);
+  if (firstView) seats(state.players.map(p => p.name), state.players.map(p => p.avatar));
   paint(state, result);
 }
 
 async function beginRound(current: number) {
-  seats(localNames(), false);
+  seats(localNames(), tableAvatars(myAvatar, game.players.length - 1));
   render("Die erste Karte wird aufgedeckt.");
   const card = openPile(game);
   await fly(deck.getBoundingClientRect(), pile, card);
@@ -327,6 +333,7 @@ function paint(state: Board, result: string) {
   else pile.setAttribute("aria-label", "Leere Ablage");
   document.querySelector("#remaining")!.textContent = String(view.draw);
   deck.classList.toggle("empty", !view.draw);
+  document.querySelector("#my-seat")!.classList.toggle("active", active);
   renderOpponents();
   renderOpen(hand.parentElement!, 0);
   renderHand(choices);

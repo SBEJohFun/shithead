@@ -3,13 +3,13 @@ import { legalIndices, type Game } from "./game.js";
 
 // Nur öffentlich sichtbare Karten und die eigene Hand verlassen den Server.
 // Der eigene Platz ist für die Darstellung immer Platz 0.
-export function board(game: Game, seat: number, names: string[]) {
+export function board(game: Game, seat: number, names: string[], avatars: string[] = []) {
   const count = game.players.length;
   const players = game.players.map((_, offset) => {
     const index = (seat + offset) % count;
     const player = game.players[index];
     return {
-      name: names[index], hand: player.hand.length, open: player.open,
+      name: names[index], avatar: avatars[index], hand: player.hand.length, open: player.open,
       blind: player.blind.length, place: game.finished.indexOf(index) + 1,
     };
   });
@@ -29,6 +29,7 @@ export type RoomView = {
   phase: "lobby" | "select" | "play" | "end";
   seat: number;
   names: string[];
+  avatars: string[];
   ready: boolean[];
   message: string;
   played?: PlayedCard[];

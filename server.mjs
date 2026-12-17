@@ -34,10 +34,17 @@ const server = createServer(async (req, res) => {
       return;
     }
     const asset = path === "/" ? "/index.html" : path;
-    if (req.method !== "GET" || !/^\/(index\.html|src\/[a-zA-Z0-9_-]+\.(js|css))$/.test(asset)) {
+    const avatar = /^\/avatars\/((96|240)\/[AB](10|[1-9])\.gif|[AB](10|[1-9])\.svg)$/.test(asset);
+    if (req.method !== "GET" || !avatar && !/^\/(index\.html|src\/[a-zA-Z0-9_-]+\.(js|css))$/.test(asset)) {
       throw new RoomError("Nicht gefunden.", 404);
     }
-    const bytes = await readFile(new URL("./dist" + asset, import.meta.url));
+    const bytes = await readFile(new URL((avatar ? "." : "./dist") + asset, import.meta.url));
+    if (avatar) {
+      res.setHeader("Content-Type", asset.endsWith(".gif") ? "image/gif" : "image/svg+xml");
+      res.setHeader("Cache-Control", "public, max-age=3600");
+      res.end(bytes);
+      return;
+    }
     const type = asset.endsWith(".js") ? "text/javascript" : asset.endsWith(".css") ? "text/css" : "text/html";
     res.setHeader("Content-Type", type + "; charset=utf-8");
     res.end(bytes);

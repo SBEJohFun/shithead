@@ -24,7 +24,9 @@
 
 **[Mit Freunden spielen](#mit-freunden-spielen)** geht zu zweit, zu dritt oder zu viert auf einem gemeinsamen Node-Server. GitHub Pages bietet dafür einen [Hinweis zum Spielserver](https://sbejohfun.github.io/shithead/frontend-test/#raum).
 
-**[Kosmetika](https://sbejohfun.github.io/shithead/frontend-test/#kosmetika)** bietet die Kartendecks **Klassik** und **Nordlicht**. Die Auswahl wird in diesem Browser gespeichert und verändert nur deine Ansicht.
+Unter **[Kosmetika](https://sbejohfun.github.io/shithead/frontend-test/#kosmetika)** wählst du dein Kartendeck und einen von **[20 Avataren](https://sbejohfun.github.io/shithead/frontend-test/#avatare)** aus Waldclub und Pixel-Arkade. Der Browser merkt sich deine Auswahl. Bots bekommen verschiedene Figuren. Im Spielraum sehen alle den Avatar, mit dem du beitrittst.
+
+Der grüne Ring zeigt, wer am Zug ist. Du kannst die Animationen unter **Avatare** ausschalten. Bei reduzierter Bewegung im System sind sie zunächst aus. Kartendeck und Animationseinstellung gelten nur für deine Ansicht.
 
 ## Spielregeln
 

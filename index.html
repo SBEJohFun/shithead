@@ -35,8 +35,11 @@
 
     <section id="cosmetics" class="menu" aria-labelledby="cosmetics-title" hidden>
       <h1 id="cosmetics-title">Kosmetika</h1>
-      <fieldset class="decks">
-        <legend>Kartendecks</legend>
+      <div class="categories" role="group" aria-label="Kategorie">
+        <button id="deck-tab" aria-controls="decks" aria-pressed="true">Kartendecks</button>
+        <button id="avatar-tab" aria-controls="avatars" aria-pressed="false">Avatare</button>
+      </div>
+      <fieldset class="decks" id="decks" aria-labelledby="deck-tab">
         <div class="deck-options">
           <label data-deck="classic">
             <input type="radio" name="deck" value="classic" checked>
@@ -64,6 +67,13 @@
           </label>
         </div>
       </fieldset>
+      <div id="avatars" hidden>
+        <div id="avatar-grid" role="group" aria-label="Dein Avatar"></div>
+        <label class="motion-option">
+          <input type="checkbox" id="animate-avatars">
+          Avatare animieren
+        </label>
+      </div>
       <p class="note" id="deck-note">Deine Auswahl gilt für alle Partien in diesem Browser.</p>
       <a class="back-link" href="#menue">← Hauptmenü</a>
     </section>
@@ -153,10 +163,6 @@
         <template id="bot-seat">
           <div class="opponent">
             <div class="name">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="4" y="7" width="16" height="13" rx="4"/>
-                <path d="M12 7V3h-2M9 12v3m6-3v3M2 12v3m20-3v3"/>
-              </svg>
               <b></b>
             </div>
             <div class="fan"></div>
@@ -183,7 +189,7 @@
           <div class="open-row"></div>
           <div class="turn-info">
             <p id="status" role="status">Du bist am Zug</p>
-            <small class="card-count" id="hand-count"></small>
+            <div class="name" id="my-seat"><b>Du</b><small class="card-count" id="hand-count"></small></div>
           </div>
           <div id="hand" role="group"></div>
         </div>
