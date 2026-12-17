@@ -121,10 +121,7 @@ test("Vollständige Partie mit verdeckten Karten, Platzierung und Revanche", () 
   }
 });
 
-test("Online sehen beide nach einer Bombe die leere Ablage und den Extrazug", () => {
-  const { send, state } = create(2);
-  // Beim Mischen drei Sechsen in die Starthand und eine auf die Ablage setzen.
-  const swaps = new Map([[51, 43], [50, 30], [49, 17], [33, 4]]);
+function startWithSwaps(send, swaps) {
   const random = Math.random;
   let i = 51;
   try {
@@ -136,6 +133,13 @@ test("Online sehen beide nach einer Bombe die leere Ablage und den Extrazug", ()
   } finally {
     Math.random = random;
   }
+}
+
+test("Online sehen beide nach einer Bombe die leere Ablage und den Extrazug", () => {
+  const { send, state } = create(2);
+  // Beim Mischen drei Sechsen in die Starthand und eine auf die Ablage setzen.
+  const swaps = new Map([[51, 43], [50, 30], [49, 17], [33, 4]]);
+  startWithSwaps(send, swaps);
   for (const seat of [0, 1]) send(seat, "select", { indices: [0, 1, 2] });
   const result = send(0, "move", { move: [0, 1, 2] });
   assert.match(result.message, /Bombe/);
@@ -149,4 +153,19 @@ test("Online sehen beide nach einer Bombe die leere Ablage und den Extrazug", ()
   assert.equal(result.board.turn, 0);
   assert.equal(state(1).board.turn, 1);
   send(0, "move", { move: [0] });
+});
+
+test("Online darf nach zwei Achten nur der vierte Platz spielen", () => {
+  const { send, state } = create(4);
+  // Zwei Achten in der Hand, eine Vier auf der Ablage.
+  startWithSwaps(send, new Map([[51, 45], [50, 32], [15, 2]]));
+  for (const seat of [0, 1, 2, 3]) send(seat, "select", { indices: [0, 1, 2] });
+  const result = send(0, "move", { move: [1, 2] });
+  assert.match(result.message, /2 Plätze setzen aus/);
+  assert.equal(result.board.turn, 3);
+  assert.equal(result.board.hand.length, 3);
+  for (const seat of [0, 1, 2]) {
+    assert.throws(() => send(seat, "move", { move: "take" }));
+  }
+  send(3, "move", { move: "take" });
 });

@@ -3,6 +3,7 @@ import { deck, type Card } from "./cards.js";
 import { canPlay, completesBomb, effectiveRank, playError } from "./rules.js";
 
 export type Player = { hand: Card[]; open: Card[]; blind: Card[] };
+type TurnEffect = { rank: Card["rank"]; skips: number };
 export type Game = {
   choosing: boolean;
   memory: Memory;
@@ -11,7 +12,7 @@ export type Game = {
   pile: Card[];
   turn: number;
   finished: number[];
-  pendingDraw?: Card["rank"]; // Effekt der gespielten Karte erst nach dem Nachziehen ausführen.
+  pendingDraw?: TurnEffect; // Effekt der gespielten Karte erst nach dem Nachziehen ausführen.
   loser?: number;
 };
 export type Move = number | readonly number[] | "take" | "draw";
@@ -72,6 +73,13 @@ export function nextSeat(game: Game, seat = game.turn) {
   return seat;
 }
 
+// Jeder aktive Gegner setzt höchstens einmal aus. Fertige Plätze zählen nicht.
+export function afterSkips(game: Game, skips: number) {
+  let seat = nextSeat(game);
+  for (let i = 0; i < skips && seat !== game.turn; i++) seat = nextSeat(game, seat);
+  return seat;
+}
+
 export function legalIndices(game: Game): number[] {
   if (game.choosing || game.loser !== undefined || game.pendingDraw) return [];
   const player = game.players[game.turn];
@@ -81,18 +89,15 @@ export function legalIndices(game: Game): number[] {
     area === "blind" || canPlay(card.rank, on) ? [index] : []);
 }
 
-function finishTurn(game: Game, rank?: Card["rank"]) {
+function finishTurn(game: Game, effect?: TurnEffect) {
   const { turn, players, finished } = game;
   const player = players[turn];
   const out = !player.hand.length && !player.open.length && !player.blind.length;
   if (out) finished.push(turn);
-  const next = nextSeat(game);
   if (finished.length === players.length - 1) {
-    game.loser = next;
-  } else if (rank === "8") {
-    game.turn = nextSeat(game, next);
-  } else if (rank !== "10" || out) {
-    game.turn = next;
+    game.loser = nextSeat(game);
+  } else if (effect?.rank !== "10" || out) {
+    game.turn = afterSkips(game, effect?.skips ?? 0);
   }
 }
 
@@ -151,12 +156,15 @@ export function play(game: Game, move: Move) {
   if (!valid) return take();
 
   // Eine Bombe übernimmt den Effekt der 10, auch bei vier Achten.
-  const effect = bomb ? "10" : card.rank;
-  if (effect === "10") {
+  const rank = bomb ? "10" : card.rank;
+  const skips = rank === "8" ? Math.min(cards.length, players.length - game.finished.length - 1) : 0;
+  const effect = { rank, skips };
+  if (rank === "10") {
     recordClear(game.memory, pile);
     pile.length = 0;
   }
   if (player.hand.length < 3 && draw.length) game.pendingDraw = effect;
   else finishTurn(game, effect);
   if (bomb) return "bomb" as const;
+  if (skips && game.loser === undefined) return { skips };
 }

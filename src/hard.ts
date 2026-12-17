@@ -1,5 +1,5 @@
 import { deck, type Card } from "./cards.js";
-import { nextSeat, zone, type Game, type Move } from "./game.js";
+import { afterSkips, nextSeat, zone, type Game, type Move } from "./game.js";
 import { unseenCards } from "./memory.js";
 import { canPlay, effectiveRank } from "./rules.js";
 
@@ -62,8 +62,7 @@ export function chooseHardMove(game: Game, options: number[]): Move {
   const { players, turn, pile, memory } = game;
   const bot = players[turn];
   const nextPlayer = nextSeat(game);
-  const afterSkip = nextSeat(game, nextPlayer);
-  const duel = afterSkip === turn;
+  const duel = nextSeat(game, nextPlayer) === turn;
   const opponent = players[nextPlayer];
   const area = zone(bot);
   if (area === "blind") return options[Math.floor(Math.random() * options.length)];
@@ -126,10 +125,10 @@ export function chooseHardMove(game: Game, options: number[]): Move {
       const size = rank === "10" ? 0 : pileSize + n;
       const cost = (reserve[rank] ?? 0) * (late ? 0.5 : 2.5);
       let score = (n - 1) * (late ? 9 : 5) - cost;
-      if (rank === "8" && !duel) {
-        // Ab drei aktiven Plätzen antwortet der Platz nach dem übersprungenen Gegner.
+      const afterSkip = rank === "8" ? afterSkips(game, n) : nextPlayer;
+      if (rank === "8" && afterSkip !== turn) {
         score += pressure("8", remaining, size, draw, target(afterSkip));
-        if (opponentLeft === 1) score += 100;
+        if (afterSkip !== nextPlayer && opponentLeft === 1) score += 100;
       } else if (rank === "8" || rank === "10") {
         const follow = remaining.some(c => canPlay(c.rank, next));
         if (follow && depth < 3) {

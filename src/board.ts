@@ -31,3 +31,7 @@ export type RoomView = {
   message: string;
   board?: Board;
 };
+
+export function skipMessage(count: number) {
+  return count === 1 ? " Nächster Platz setzt aus." : " Die nächsten " + count + " Plätze setzen aus.";
+}
