@@ -120,7 +120,7 @@ for (const strategy of ["einfach", "normal"]) {
     const move = chooseMove(g, strategy);
     assert.equal(move, "take");
     play(g, move);
-    assert.deepEqual(g.players[0].hand, cards("2D","4S","6C","AS"));
+    assert.deepEqual(g.players[0].hand, cards("4S","6C","AS","2D"));
     assert.equal(g.turn, 1);
   });
 }

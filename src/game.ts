@@ -1,6 +1,6 @@
 import { observe, createMemory, recordClear, recordPlay, recordTake, type Memory } from "./memory.js";
 import { deck, type Card } from "./cards.js";
-import { canPlay, completesBomb, effectiveRank, playError } from "./rules.js";
+import { canPlay, completesBomb, effectiveRank, playError, sortHand } from "./rules.js";
 
 export type Player = { hand: Card[]; open: Card[]; blind: Card[] };
 type TurnEffect = { rank: Card["rank"]; skips: number };
@@ -142,6 +142,7 @@ function applyMove(game: Game, move: Move, remember: boolean) {
     if (blockedOpen(player, pile)) pile.push(...player.open.splice(0));
     if (remember) recordTake(game.memory, turn, pile);
     player.hand.push(...pile.splice(0));
+    sortHand(player.hand);
     finishTurn(game);
   }
 

@@ -11,6 +11,13 @@ export function effectiveRank(pile: readonly Card[]): Rank | undefined {
   }
 }
 
+// Handanzeige von schwach nach stark: Sonderkarten 2, 3 und 10 stehen ganz rechts.
+const handOrder: readonly Rank[] = ["4", "5", "6", "7", "8", "9", "J", "Q", "K", "A", "2", "3", "10"];
+
+export function sortHand(hand: Card[]) {
+  hand.sort((a, b) => handOrder.indexOf(a.rank) - handOrder.indexOf(b.rank));
+}
+
 export function canPlay(rank: Rank, on: Rank | undefined): boolean {
   if (rank === "2" || rank === "3" || rank === "10") return true;
   if (!on || on === "2") return true;

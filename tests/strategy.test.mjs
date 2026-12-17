@@ -115,15 +115,17 @@ test("Unbekannte Positionen sind austauschbar, auch nach einer Aufnahme", () => 
   openPile(g);
   if (!g.pile.length) g.pile.push(g.draw.pop());
   play(g, "take");
+  const known = g.memory.knownHands.get(0);
+  const hidden = g.players[0].hand.findIndex(c => !known.has(c.id));
   const copy = structuredClone(g);
-  [copy.players[0].hand[0], copy.players[1].blind[0], copy.draw[0]] =
-    [copy.draw[0], copy.players[0].hand[0], copy.players[1].blind[0]];
+  [copy.players[0].hand[hidden], copy.players[1].blind[0], copy.draw[0]] =
+    [copy.draw[0], copy.players[0].hand[hidden], copy.players[1].blind[0]];
   assert.deepEqual(hard(g), hard(copy));
   const world = information(g).sample(randomFor("Test"));
   const all = [...world.draw, ...world.pile, ...world.players.flatMap(p => [...p.hand, ...p.open, ...p.blind])];
   assert.equal(new Set(all.map(c => c.id)).size, 52 - g.memory.removed.size);
   assert.equal(all.length, new Set(all.map(c => c.id)).size);
-  assert.ok(world.players[0].hand.some(c => c.id === g.players[0].hand.at(-1).id));
+  assert.ok([...known].every(id => world.players[0].hand.some(c => c.id === id)));
 });
 
 test("Eine beobachtete Aufnahme ist ein Signal und kein Beweis für fehlende Antworten", () => {
@@ -183,7 +185,7 @@ test("Bots und Vorausschau nehmen bei blockierten Damen auch die offene Reihe au
     assert.equal(chooseMove(g, level), "take");
     play(g, "take");
     assert.deepEqual(next.players, g.players);
-    assert.deepEqual(g.players[0].hand, cards("KC QD QC"));
+    assert.deepEqual(g.players[0].hand, cards("QD QC KC"));
     assert.deepEqual(g.players[0].open, []);
     assert.deepEqual(g.players[0].blind, cards("4D 9S JC"));
   }

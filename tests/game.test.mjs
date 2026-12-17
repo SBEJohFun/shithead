@@ -91,15 +91,15 @@ test("Aufnehmen, offene und blinde Karten, Sieg mit letzter 10", () => {
   g.players[0].open = cards("5S");
   g.players[0].blind = cards("4S");
   play(g, "take");
-  assert.deepEqual(g.players[0].hand, cards("AS","5S"));
+  assert.deepEqual(g.players[0].hand, cards("5S","AS"));
   assert.deepEqual(g.players[0].open, []);
   play(g, 0); // Bot 4
-  play(g, 0); // Ass
+  play(g, 1); // Ass
   play(g, "take");
   play(g, 0); // aufgenommene 5
-  play(g, 0); // Bot 5
+  play(g, 1); // Bot 5 (Hand jetzt 4H, 5H, AS)
   play(g, 0); // verdeckte 4 passt nicht
-  assert.deepEqual(g.players[0].hand, cards("5S","5H","4S"));
+  assert.deepEqual(g.players[0].hand, cards("4S","5S","5H"));
   const last = setup("10S");
   play(last, 0);
   assert.equal(last.loser, 1);
@@ -178,12 +178,20 @@ test("Gemischte, doppelte, leere und verdeckte Mehrfachauswahl bleibt ohne Folge
   assert.equal(g.players[0].blind.length, 2);
 });
 
+test("Nach dem Aufnehmen ist die Hand von schwach nach stark sortiert (#46)", () => {
+  const g = setup("KS", "4C", "10D", "7H");
+  g.pile = cards("2C", "AH", "3S", "9D", "QH", "5S", "7D");
+  play(g, "take");
+  assert.deepEqual(g.players[0].hand.map(c => c.rank),
+    ["4", "5", "7", "7", "9", "Q", "K", "A", "2", "3", "10"]);
+});
+
 test("Freiwillig aufnehmen trotz passender Karte wechselt den Zug", () => {
   const g = setup("6S");
   g.pile = cards("4S","5S");
   assert.deepEqual(legalIndices(g), [0]);
   play(g, "take");
-  assert.deepEqual(g.players[0].hand, cards("6S","4S","5S"));
+  assert.deepEqual(g.players[0].hand, cards("4S","5S","6S"));
   assert.deepEqual(g.pile, []);
   assert.equal(g.turn, 1);
 });
@@ -384,7 +392,7 @@ test("König blockiert beide Damen – die offene Reihe kommt mit auf die Hand",
   g.pile = cards("4S", "KH", "KS", "KC");
   assert.deepEqual(legalIndices(g), []);
   play(g, "take");
-  assert.deepEqual(p.hand, cards("4S", "KH", "KS", "KC", "QD", "QC"));
+  assert.deepEqual(p.hand, cards("4S", "QD", "QC", "KH", "KS", "KC"));
   assert.deepEqual(p.open, []);
   assert.deepEqual(p.blind, cards("2S", "6C", "7D"));
   assert.deepEqual(g.pile, []);
@@ -398,7 +406,7 @@ test("Auch verschiedene blockierte Werte kommen mit, die 3 lässt die 7 gelten",
   g.pile = cards("7S", "3D");
   g.players[0].open = cards("8D", "9C", "QD");
   play(g, "take");
-  assert.deepEqual(g.players[0].hand, cards("7S", "3D", "8D", "9C", "QD"));
+  assert.deepEqual(g.players[0].hand, cards("7S", "8D", "9C", "QD", "3D"));
   assert.equal(g.turn, 1);
   assert.equal(g.loser, undefined);
 });
