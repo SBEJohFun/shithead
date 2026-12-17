@@ -89,6 +89,7 @@
         <a id="local-room" href="http://localhost:8000/#raum">Server auf diesem Gerät öffnen</a>
         <a href="https://github.com/SBEJohFun/shithead#mit-freunden-spielen">Anleitung für den Spielserver</a>
       </div>
+      <button id="choose-avatar" aria-haspopup="dialog" hidden>Avatar wählen</button>
       <form id="join">
         <label for="nickname">Dein Name</label>
         <input id="nickname" required maxlength="20" placeholder="Spielername" autocomplete="nickname">
@@ -196,7 +197,11 @@
             <p id="status" role="status">Du bist am Zug</p>
             <div class="name" id="my-seat"><b>Du</b><small class="card-count" id="hand-count"></small></div>
           </div>
-          <div id="hand" role="group"></div>
+          <div class="hand-bar">
+            <button id="prev-cards" aria-label="Vorherige Handkarten" hidden>‹</button>
+            <div id="hand" role="group"></div>
+            <button id="next-cards" aria-label="Weitere Handkarten" hidden>›</button>
+          </div>
         </div>
       </section>
 
@@ -207,7 +212,7 @@
         </button>
         <button id="take">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
-          Stapel aufnehmen
+          <span>Stapel aufnehmen</span>
         </button>
       </div>
       <p class="note" id="key-hint">← → Wechseln · Leertaste Markieren · Enter Spielen · ↓ Stapel · ? Regeln</p>
@@ -215,13 +220,21 @@
     </section>
   </main>
 
+  <dialog id="avatar-picker" aria-labelledby="picker-title">
+    <header>
+      <h2 id="picker-title">Avatar wählen</h2>
+      <button aria-label="Schließen">×</button>
+    </header>
+    <div id="picker-options"></div>
+  </dialog>
+
   <section popover id="rules" aria-labelledby="rules-title">
     <h2 id="rules-title" tabindex="-1" autofocus>Spielregeln</h2>
     <p>Werde alle deine Karten los. Wer als Letztes noch Karten hat, verliert.</p>
     <p><strong>Tastatur</strong> – Wähle die drei Startkarten mit Enter und wechsle mit ↓ zu „Bestätigen“. Mit ← und → wechselst du zwischen spielbaren Karten. Mit der Leertaste markierst du gleiche Werte. Enter spielt die Auswahl oder die fokussierte Karte. ↓ wechselt zu „Stapel aufnehmen“, ↑ zurück zur Hand. Mit ? öffnest du die Regeln, mit Esc schließt du sie.</p>
     <ol>
       <li><strong>Vorbereitung</strong> – Jede Person erhält drei verdeckte Tischkarten und sechs Handkarten. Wähle drei beliebige Karten für die offene Reihe. Die übrigen drei bleiben auf der Hand. Alle decken ihre Auswahl gleichzeitig auf. Die übrigen Karten bilden den Nachziehstapel. Die erste Karte kommt offen auf die Ablage. Eine 10 räumt sofort ab, eine 8 gibt nur den Wert vor. Du beginnst.</li>
-      <li><strong>Karten ablegen</strong> – Ziehe eine Karte auf die Ablage oder wähle sie aus und drücke „Karte spielen“. Für mehrere Karten wähle gleiche Werte aus und ziehe eine markierte Karte auf die Ablage oder drücke die Spieltaste. Jede gespielte 8 überspringt einen weiteren aktiven Gegner. Eine Bombe hat Vorrang. Verdeckte Karten spielst du einzeln. Auf eine leere Ablage passt jeder Wert. Sonst muss der Kartenwert gleich hoch oder höher sein. Auf eine 9 passt zum Beispiel eine 9 oder ein Bube, aber keine 8. Sonderkarten können diese Regel ändern.</li>
+      <li><strong>Karten ablegen</strong> – Ziehe eine Karte auf die Ablage oder spiele sie mit Doppelklick oder Doppeltipp. Du kannst auch Karten markieren und dann die Ablage oder „Karte spielen“ antippen. Markierte Karten gleichen Werts werden gemeinsam gespielt, auch beim Ziehen und Doppeltippen. Jede gespielte 8 überspringt einen weiteren aktiven Gegner. Eine Bombe hat Vorrang. Verdeckte Karten spielst du einzeln. Auf eine leere Ablage passt jeder Wert. Sonst muss der Kartenwert gleich hoch oder höher sein. Auf eine 9 passt zum Beispiel eine 9 oder ein Bube, aber keine 8. Sonderkarten können diese Regel ändern.</li>
       <li><strong>Zug beenden</strong> – Nach dem Ablegen ziehst du automatisch nach, bis du wieder mindestens drei Handkarten hast oder der Stapel leer ist. Statt zu spielen darfst du in deinem Zug jederzeit die gesamte nicht leere Ablage aufnehmen. Ohne passende Karte musst du aufnehmen. Danach ist die nächste Person am Zug.</li>
       <li><strong>Tischkarten spielen</strong> – Sobald der Nachziehstapel leer ist, spielst du deine restlichen Handkarten, danach die offenen und zuletzt die verdeckten Tischkarten. Passt keine offene Karte, nimmst du alle übrigen offenen Karten zusammen mit der Ablage auf die Hand. Bei freiwilliger Aufnahme bleiben spielbare und unspielbare offene Karten liegen. Decke eine verdeckte Karte erst beim Spielen auf. Passt sie nicht, nimmst du diese Karte und den Ablagestapel auf die Hand.</li>
     </ol>

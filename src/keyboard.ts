@@ -1,3 +1,5 @@
+import { focusHandCard } from "./hand.js";
+
 const game = document.querySelector<HTMLElement>("#game")!;
 const rules = document.querySelector<HTMLElement>("#rules")!;
 const hand = document.querySelector<HTMLElement>("#hand")!;
@@ -42,7 +44,7 @@ document.addEventListener("keydown", event => {
   }
   if (event.key === "ArrowUp" && (target === take || target === play)) {
     event.preventDefault();
-    hand.querySelector<HTMLInputElement>("input:enabled")?.focus();
+    focusHandCard(hand.querySelector<HTMLInputElement>("input:enabled"));
     return;
   }
   if (event.key === "ArrowDown" && target?.closest("#six")) {
@@ -55,7 +57,9 @@ document.addEventListener("keydown", event => {
   event.preventDefault();
   const cards = Array.from(group.querySelectorAll<HTMLElement>("button:enabled, input:enabled"));
   const step = event.key === "ArrowRight" ? 1 : -1;
-  cards[(cards.indexOf(target) + step + cards.length) % cards.length]?.focus();
+  const next = cards[(cards.indexOf(target) + step + cards.length) % cards.length];
+  if (next instanceof HTMLInputElement) focusHandCard(next);
+  else next?.focus();
 });
 
 // Während eines Bot-Zugs oder beim Lesen der Regeln den Fokus nicht verschieben.
@@ -68,7 +72,8 @@ export function focusCards() {
   }
   if (document.activeElement?.closest("header")) return;
   const card = hand.querySelector<HTMLInputElement>("input:enabled");
-  (card ?? (take.disabled ? play : take)).focus();
+  if (card) focusHandCard(card);
+  else (take.disabled ? play : take).focus();
 }
 
 rules.addEventListener("toggle", () => {

@@ -36,11 +36,32 @@ test("Der Raum prüft die Avatar-ID und ordnet sie aus jeder Sitzperspektive dem
   const host = handle({ action: "create", name: "Fuchs", avatar: "B2" });
   const id = host.room.id;
   const guest = handle({ id, action: "join", name: "Gast", avatar: "A3" });
-  const third = handle({ id, action: "join", name: "Gast 2", avatar: "../test" });
+  assert.throws(() => handle({ id, action: "join", name: "Gast 2", avatar: "../test" }), /Ungültiger Avatar/);
+  const third = handle({ id, action: "join", name: "Gast 2" });
   assert.deepEqual(third.room.avatars, ["B2", "A3", "A1"]);
   handle({ id, action: "start", revision: third.room.revision }, host.token);
   const { board } = handle({ id, action: "state" }, guest.token).room;
   assert.deepEqual(board.players.map(p => [p.name, p.avatar]), [
     ["Gast", "A3"], ["Gast 2", "A1"], ["Fuchs", "B2"],
   ]);
+});
+
+test("Lobby ändert nur den eigenen Avatar und sperrt ihn bereits bei der Startauswahl", () => {
+  const host = handle({ action: "create", name: "Gastgeber" });
+  const { id } = host.room;
+  const guest = handle({ action: "join", id, name: "Gast" });
+  const change = { action: "avatar", id, avatar: "B10" };
+  assert.throws(() => handle(change, "fremd"), /erneut/);
+  for (const avatar of ["", "A0", "B11", "C1", "../A1", null, 2, ["A1"]]) {
+    assert.throws(() => handle({ ...change, avatar }, guest.token), /Ungültiger Avatar/);
+    assert.throws(() => handle({ action: "create", name: "Test", avatar }), /Ungültiger Avatar/);
+  }
+  const guestUpdate = handle(change, guest.token).room;
+  assert.equal(guestUpdate.revision, guest.room.revision + 1);
+  handle({ ...change, avatar: "A10" }, host.token);
+  const state = handle({ id, action: "state" }, guest.token).room;
+  assert.deepEqual(state.avatars, ["A10", "B10"]);
+  handle({ id, action: "start", revision: state.revision }, host.token);
+  assert.throws(() => handle(change, host.token), /Spielbeginn/);
+  assert.deepEqual(handle({ id, action: "state" }, guest.token).room.avatars, state.avatars);
 });

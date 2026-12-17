@@ -14,7 +14,7 @@
 | `Spielserver.cmd`, `package.json`, `build.mjs` | Windows-Auswahl und plattformübergreifender Build. Wenn `scripts.cloudflare` vorhanden ist, erscheint der zusätzliche Startmodus automatisch. |
 | `network.mjs`, `.env.example` | Host, Port und private IPv4-Adressen für Einladungen. `--lan` und `--local` sind von der externen Konfiguration getrennt. Ist `RENDER_EXTERNAL_URL` gesetzt, lauscht der Server auf 0.0.0.0 und lädt mit dieser HTTPS-Adresse ein. |
 | `render.yaml` | Render.com-Blueprint (Gratis-Tarif, Frankfurt) für https://shithead-sbe.onrender.com. Baut mit `npm run build` und deployt bei jedem Push auf `main` neu. |
-| `server.mjs`, `rooms.mjs` | HTTP-Server und Räume für 2–4 Personen. POST `/api/room` verarbeitet create, join, state, leave, start, select und move. Der Server verwaltet das Deck und ruft die kompilierte Spielregel-Logik auf. |
+| `server.mjs`, `rooms.mjs` | HTTP-Server und Räume für 2–4 Personen. POST `/api/room` verarbeitet create, join, avatar, state, leave, start, select und move. Nur vor dem Start darf ein Spieler seinen eigenen Avatar wechseln. Der Server verwaltet das Deck und ruft die kompilierte Spielregel-Logik auf. |
 | `src/board.ts` | Gemeinsame Tischansicht, relativ zum eigenen Platz. Nur die eigene Hand und öffentliche Kartenwerte dürfen zum Client. |
 | `src/online.ts` | Auf GitHub Pages erscheint unter `#raum` ein Hinweis mit Link zum Online-Server auf Render und zum eigenen LAN-Server. Auf dem Node-Server erfolgt die Einladung per `#raum/<id>`, Sitzplatz per Bearer-Token im sessionStorage. Neue Stände alle 850 ms abrufen. Bei direkt aufeinanderfolgenden Spielständen animiert der Tisch die vom Server bestätigten Karten aus `RoomView.played`. |
 | `src/menu.ts` | Navigation und Bot-Auswahl. Alte Links wie `#normal` starten mit einem Bot. |
@@ -29,13 +29,14 @@
 | `src/search.ts` | Legale Teilgruppen, Stichproben ohne geheime Werte, sichere Extrazüge und begrenzte Minimax-Suche mit Zufallszweigen |
 | `src/tempo.ts` | Analytische Schätzung der Antwortmöglichkeiten und des Aufnahmerisikos im Duell |
 | `tests/benchmark.mjs` | `node tests/benchmark.mjs 500 317 2 normal` spielt jede Austeilung mit rotierenden Plätzen. Parameter, Training und Grenzen stehen in [BOT.md](./BOT.md). |
+| `src/hand.ts` | Große Hände seitenweise anzeigen. Alle Karten bleiben für Mehrfachauswahl und Pfeiltasten im DOM. `layoutHand` reagiert auf die Breite der Hand und den Fokus. |
 | `src/keyboard.ts` | Karten per Pfeiltasten wechseln, mit Leertaste markieren und mit Enter spielen. `focusCards` setzt den Fokus nach der Startauswahl und dem Zugwechsel. |
 | `src/opening.ts` | `showOpening(cards, ready)` zeigt die Vorschau und übergibt drei ausgewählte Indizes. `chooseOpen` in `bot.ts` wählt für die Bots. |
-| `src/table.ts` | `startGame(strategy, count)` steuert die Partie, das automatische Nachziehen mit Animation und die Bot-Timer. Beim Neustart bleiben Strategie und Anzahl erhalten. |
-| `src/motion.ts` | Kartenanimationen, Ziehen mit Maus und Touch sowie Abbruch beim Seitenwechsel |
+| `src/table.ts` | `startGame(strategy, count)` steuert die Partie, das automatische Nachziehen mit Animation und die Bot-Timer. Doppeltipp, Gruppenzug, Klick auf die Ablage und Spieltaste übergeben dieselbe Auswahl an `submit`. Beim Neustart bleiben Strategie und Anzahl erhalten. |
+| `src/motion.ts` | Kartenanimationen, gemeinsames Ziehen markierter Karten mit Maus und Touch sowie Abbruch beim Seitenwechsel |
 | `tests/*.test.mjs` | Regeltests mit Node.js 22.16 oder neuer nach dem TypeScript-Build |
 | `src/cards.ts` | 52 Karten mit eindeutigen IDs wie `AS` (Pik Ass) und Darstellung der Vorderseiten |
-| `src/style.css` | Layout und Decks `classic` und `aurora` über `data-deck` am HTML-Element und an den Vorschauen |
+| `src/style.css` | Der Tisch verwendet die verfügbare Höhe für Karten und Abstände. Layout und Decks `classic` und `aurora` über `data-deck` am HTML-Element und an den Vorschauen |
 | `.github/workflows/pages.yml` | GitHub Pages für Frontend und Vertical Slice |
 
 ## Lokal prüfen

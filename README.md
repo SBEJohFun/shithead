@@ -31,8 +31,8 @@ Der grüne Ring zeigt, wer am Zug ist. Du kannst die Animationen unter **Avatare
 ## Spielregeln
 
 1. **Vorbereiten.** Du bekommst drei verdeckte Tischkarten und sechs Handkarten. Wähle drei davon für die offene Reihe. Bis zur Bestätigung kannst du die Auswahl ändern. Die übrigen drei bleiben auf deiner Hand. Die erste Karte vom Nachziehstapel eröffnet die Ablage. Eine 10 räumt sofort ab, eine 8 gibt nur den Wert vor.
-2. **Ablegen.** Lege den gleichen oder einen höheren Wert. Auf eine 9 passen zum Beispiel eine 9 oder ein Bube. Ziehe die Karte auf die Ablage oder wähle sie aus und drücke **Karte spielen**. Mehrere Karten desselben Werts kannst du gemeinsam ablegen.
-3. **Nachziehen oder aufnehmen.** Nach dem Ablegen füllt sich deine Hand automatisch auf drei Karten auf, solange der Nachziehstapel reicht. Statt auszuspielen darfst du die gesamte Ablage aufnehmen. Ohne passende Karte musst du sie aufnehmen. Dann ist die nächste Person am Zug.
+2. **Ablegen.** Lege den gleichen oder einen höheren Wert. Auf eine 9 passen zum Beispiel eine 9 oder ein Bube. Ziehe die Karte auf die Ablage oder spiele sie mit Doppelklick oder Doppeltipp. Du kannst auch Karten markieren und dann die Ablage oder **Karte spielen** antippen. Markierte Karten gleichen Werts spielst du so gemeinsam. Bei vielen Handkarten kannst du mit den Pfeilen blättern. Deine Auswahl bleibt erhalten.
+3. **Nachziehen oder aufnehmen.** Nach dem Ablegen füllt sich deine Hand automatisch auf drei Karten auf, solange der Nachziehstapel reicht. Statt auszuspielen darfst du die gesamte Ablage aufnehmen. Ohne passende Karte fordert dich **Jetzt aufnehmen** dazu auf. Dann ist die nächste Person am Zug.
 4. **Tischkarten spielen.** Ist der Nachziehstapel leer, spielst du zuerst deine Hand leer, dann die offenen und zuletzt die verdeckten Karten. Passt keine offene Karte, nimmst du alle übrigen offenen Karten zusammen mit der Ablage auf die Hand. Bei freiwilliger Aufnahme bleiben spielbare und unspielbare offene Karten liegen. Verdeckte Karten deckst du einzeln beim Spielen auf. Passt eine nicht, nimmst du sie zusammen mit der Ablage auf die Hand.
 
 Wer als Letztes noch Karten hat, verliert.
@@ -55,6 +55,8 @@ Auf eine leere Ablage passt jede Karte. **2, 3 und 10 sind immer erlaubt**, auch
 | **Bombe** | Vier gleiche Werte direkt hintereinander wirken wie eine 10, auch bei vier Achten. Drei Sechsen auf einer 6 reichen aus. Ein anderer Wert, auch eine 3, unterbricht die Serie. |
 
 ## Mit Freunden spielen
+
+Auch mit einem Einladungslink kannst du vor dem Beitritt oder im Warteraum **Avatar wählen** öffnen. Deine Wahl sehen alle im Raum. Der Browser merkt sie sich auch für die nächste Partie. Ab der Startkartenauswahl bleibt der Avatar für die Partie fest.
 
 ### Online
 

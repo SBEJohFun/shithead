@@ -42,11 +42,11 @@ export async function fly(from: DOMRect, to: HTMLElement, card?: Card, returning
   }
 }
 
-type Drag = {
-  face: HTMLElement;
+type DragCard = { face: HTMLElement; card?: Card };
+type Drag = DragCard & {
   target: HTMLElement;
-  card?: Card;
-  drop: (from: DOMRect) => void;
+  group?: DragCard[];
+  drop: (from: DOMRect, starts: DOMRect[]) => void;
   reject: () => void;
 };
 let cancelDrag: (() => void) | undefined;
@@ -63,7 +63,8 @@ export function beginDrag(event: PointerEvent, drag: Drag) {
   const { face, target, card } = drag;
   const handle = event.target as HTMLElement;
   const start = face.getBoundingClientRect();
-  let ghost: HTMLElement | undefined;
+  const cards = [{ face, card }, ...(drag.group ?? [])];
+  let ghosts: HTMLElement[] = [];
   handle.setPointerCapture(event.pointerId);
 
   function onTarget(e: PointerEvent) {
@@ -76,10 +77,17 @@ export function beginDrag(event: PointerEvent, drag: Drag) {
     if (e.pointerId !== event.pointerId) return;
     const x = e.clientX - event.clientX;
     const y = e.clientY - event.clientY;
-    if (!ghost && Math.hypot(x, y) < 6) return;
-    ghost ??= floating(start, card);
-    face.classList.add("dragging");
-    ghost.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    if (!ghosts.length) {
+      if (Math.hypot(x, y) < 6) return;
+      ghosts = cards.map(({ face, card }) => {
+        face.classList.add("dragging");
+        return floating(start, card);
+      });
+    }
+    ghosts.forEach((ghost, i) => {
+      const offset = (i - (cards.length - 1) / 2) * start.width * .42;
+      ghost.style.transform = `translate(${x + offset}px, ${y}px)`;
+    });
     target.classList.toggle("over", onTarget(e));
   }
 
@@ -89,24 +97,24 @@ export function beginDrag(event: PointerEvent, drag: Drag) {
     handle.removeEventListener("pointercancel", end);
     handle.removeEventListener("lostpointercapture", end);
     target.classList.remove("over");
-    face.classList.remove("dragging");
-    ghost?.remove();
+    cards.forEach(({ face }) => face.classList.remove("dragging"));
+    ghosts.forEach(ghost => ghost.remove());
     cancelDrag = undefined;
   }
 
   function end(e: PointerEvent) {
     if (e.pointerId !== event.pointerId) return;
-    const from = ghost?.getBoundingClientRect();
+    const starts = ghosts.map(ghost => ghost.getBoundingClientRect());
     cleanup();
-    if (!from) return; // Antippen und Tastatur bleiben möglich.
+    if (!starts.length) return; // Antippen und Tastatur bleiben möglich.
     if (e.type === "pointerup") {
       const suppress = (click: MouseEvent) => { click.preventDefault(); click.stopImmediatePropagation(); };
       handle.addEventListener("click", suppress, { once: true, capture: true });
       window.setTimeout(() => handle.removeEventListener("click", suppress, true), 0);
-      if (onTarget(e)) return drag.drop(from);
+      if (onTarget(e)) return drag.drop(starts[0], starts);
     }
     drag.reject();
-    void fly(from, face, card, true);
+    cards.forEach(({ face, card }, i) => void fly(starts[i], face, card, true));
   }
 
   cancelDrag = cleanup;

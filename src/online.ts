@@ -1,4 +1,5 @@
-import { avatarImage, myAvatar } from "./cosmetics.js";
+import { sets } from "./avatars.js";
+import { avatarImage, myAvatar, setAvatar } from "./cosmetics.js";
 import type { RoomView } from "./board.js";
 import { showOpening } from "./opening.js";
 import { showRemote, showRound } from "./table.js";
@@ -12,9 +13,39 @@ const invite = get("invite") as HTMLInputElement;
 const address = get("address") as HTMLSelectElement;
 const start = get("start-online") as HTMLButtonElement;
 const notice = get("network");
+const choose = get("choose-avatar") as HTMLButtonElement;
+const picker = get("avatar-picker") as HTMLDialogElement;
+
+function pickAvatar(current: string, select: (id: string) => void) {
+  const options = get("picker-options");
+  options.replaceChildren();
+  for (const set of sets) {
+    const title = document.createElement("h3");
+    title.textContent = set.title;
+    const row = document.createElement("div");
+    set.names.forEach((name, i) => {
+      const id = set.prefix + (i + 1);
+      const button = document.createElement("button");
+      button.append(avatarImage(id), name);
+      button.setAttribute("aria-pressed", String(current === id));
+      button.onclick = () => {
+        picker.close();
+        select(id);
+      };
+      row.append(button);
+    });
+    options.append(title, row);
+  }
+  picker.showModal();
+  options.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
+}
+
+picker.querySelector("header button")!.addEventListener("click", () => picker.close());
+picker.onclose = () => get("picker-options").replaceChildren();
 let cancel: (() => void) | undefined;
 
 export function stopOnline() {
+  picker.close();
   cancel?.();
   cancel = undefined;
   lobby.hidden = notice.hidden = true;
@@ -28,7 +59,7 @@ export function enterRoom(id: string) {
   const help = get("server-help");
   function showServerHelp() {
     lobby.hidden = false;
-    game.hidden = join.hidden = get("waiting").hidden = true;
+    choose.hidden = game.hidden = join.hidden = get("waiting").hidden = true;
     help.hidden = false;
     get("lobby-title").textContent = "Mit Freunden spielen";
   }
@@ -63,6 +94,9 @@ export function enterRoom(id: string) {
     lobby.hidden = false;
     game.hidden = true;
     join.hidden = !!token;
+    choose.hidden = !!token && !room;
+    const avatar = room ? room.avatars[room.seat] : myAvatar;
+    choose.replaceChildren(avatarImage(avatar), "Avatar wählen");
     get("waiting").hidden = !room;
     get("lobby-title").textContent = room ? "Dein Spielraum" : id ? "Einladung annehmen" : "Mit Freunden spielen";
     get("join-button").textContent = id ? "Beitreten" : "Raum erstellen";
@@ -92,8 +126,12 @@ export function enterRoom(id: string) {
     updateInvite();
     get("members").replaceChildren(...room.names.map((n, i) => {
       const row = document.createElement("li");
-      row.textContent = n + (i === room!.seat ? " (du)" : "") + (i === 0 ? " · Gastgeber" : "");
-      row.prepend(avatarImage(room!.avatars[i]));
+      const label = document.createElement("span");
+      label.textContent = label.title = n;
+      const role = document.createElement("small");
+      role.textContent = [i === 0 ? "Gastgeber" : "", i === room!.seat ? "Du" : ""].filter(Boolean).join(" · ");
+      label.append(role);
+      row.append(avatarImage(room!.avatars[i]), label);
       return row;
     }));
     start.hidden = room.seat !== 0;
@@ -107,6 +145,7 @@ export function enterRoom(id: string) {
     room = next;
     sessionStorage.setItem("shithead.lastRoom", next.id);
     if (next.phase === "lobby") return showLobby();
+    picker.close();
     lobby.hidden = true;
     game.hidden = false;
     get("bot-level").textContent = next.names[next.seat];
@@ -142,6 +181,7 @@ export function enterRoom(id: string) {
     if (poll) polling = true;
     else {
       sending = true;
+      choose.disabled = true;
       generation++;
       tell("");
     }
@@ -178,6 +218,7 @@ export function enterRoom(id: string) {
         return;
       }
       const next: RoomView = data.room;
+      if (action === "avatar") setAvatar(next.avatars[next.seat]);
       if (data.token) {
         id = next.id;
         token = data.token;
@@ -196,10 +237,21 @@ export function enterRoom(id: string) {
         "Spielserver nicht erreichbar. Öffne das Spiel über den Node-Server.");
     } finally {
       if (poll) polling = false;
-      else sending = false;
+      else if (!life.signal.aborted) {
+        sending = false;
+        choose.disabled = false;
+      }
     }
   }
 
+  choose.disabled = false;
+  choose.onclick = () => pickAvatar(room ? room.avatars[room.seat] : myAvatar, avatar => {
+    if (room) void send("avatar", { avatar });
+    else {
+      setAvatar(avatar);
+      showLobby();
+    }
+  });
   join.onsubmit = event => {
     event.preventDefault();
     void send(id ? "join" : "create", { name: name.value, avatar: myAvatar });

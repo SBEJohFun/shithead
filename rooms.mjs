@@ -14,6 +14,11 @@ export class RoomError extends Error {
   }
 }
 
+function checkedAvatar(value) {
+  if (value !== avatarId(value)) throw new RoomError("Ungültiger Avatar.");
+  return value;
+}
+
 function nameFor(name, players) {
   const value = typeof name === "string" ? name.trim() : "";
   if (!value || value.length > 20 || /[\x00-\x1f]/.test(value)) {
@@ -44,6 +49,11 @@ function view(room, seat) {
 function submit(room, seat, request) {
   const { game, players } = room;
   const person = players[seat];
+  if (request.action === "avatar") {
+    if (game) throw new RoomError("Ab Spielbeginn bleibt dein Avatar fest.", 409);
+    person.avatar = checkedAvatar(request.avatar);
+    return;
+  }
   if (request.action === "select") {
     const pick = request.indices;
     if (!game?.choosing || person.selection || !Array.isArray(pick) || pick.length !== 3 ||
@@ -112,7 +122,7 @@ export function handle(request, token) {
   const { action, id, name } = request;
   if (action === "create") {
     if (rooms.size >= 500) throw new RoomError("Der Server ist ausgelastet.", 503);
-    const host = { name: nameFor(name, []), avatar: avatarId(request.avatar), token: key() };
+    const host = { name: nameFor(name, []), avatar: checkedAvatar(request.avatar === undefined ? "A1" : request.avatar), token: key() };
     const room = { id: key(), players: [host], revision: 1, updated: Date.now(), message: "" };
     rooms.set(room.id, room);
     return { token: host.token, room: view(room, 0) };
@@ -121,7 +131,7 @@ export function handle(request, token) {
   if (!room) throw new RoomError("Raum nicht gefunden oder abgelaufen.", 404);
   if (action === "join") {
     if (room.game || room.players.length >= 4) throw new RoomError("Der Raum ist voll oder die Partie läuft bereits.");
-    const player = { name: nameFor(name, room.players), avatar: avatarId(request.avatar), token: key() };
+    const player = { name: nameFor(name, room.players), avatar: checkedAvatar(request.avatar === undefined ? "A1" : request.avatar), token: key() };
     room.players.push(player);
     room.updated = Date.now();
     room.revision++;

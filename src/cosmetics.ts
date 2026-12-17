@@ -65,6 +65,13 @@ reduced.addEventListener("change", () => {
   refreshMotion();
 });
 
+export function setAvatar(id: string) {
+  myAvatar = avatarId(id);
+  save("avatar", myAvatar);
+  const tile = gallery.querySelector<HTMLInputElement>(`input[value="${myAvatar}"]`);
+  if (tile) tile.checked = true;
+}
+
 function buildGallery() {
   for (const set of sets) {
     const title = document.createElement("h2");
@@ -79,10 +86,7 @@ function buildGallery() {
       radio.name = "avatar";
       radio.value = id;
       radio.checked = myAvatar === id;
-      radio.onchange = () => {
-        myAvatar = id;
-        save("avatar", id);
-      };
+      radio.onchange = () => setAvatar(id);
       const tile = document.createElement("span");
       tile.append(avatarImage(id, true), name);
       label.append(radio, tile);

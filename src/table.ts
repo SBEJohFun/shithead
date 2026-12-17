@@ -4,6 +4,7 @@ import { board, skipMessage, type Board, type PlayedCard } from "./board.js";
 import { showOpening } from "./opening.js";
 import { renderCardFace } from "./cards.js";
 import { chooseOpen, chooseMove, type Strategy } from "./bot.js";
+import { layoutHand } from "./hand.js";
 import { focusCards } from "./keyboard.js";
 import { blockedOpen, legalIndices, newGame, openPile, placeOpen, play, zone, type Game, type Move } from "./game.js";
 import { effectiveRank, playError } from "./rules.js";
@@ -34,10 +35,12 @@ let strategy: Strategy;
 let timer: number | undefined;
 let busy = false;
 let session = 0;
+let remoteDrop: DOMRect[] | undefined;
 
 export function stopGame() {
   session++;
   remote = undefined;
+  remoteDrop = undefined;
   window.clearTimeout(timer);
   clearMotion();
 }
@@ -88,9 +91,10 @@ export async function showRemote(
   if (played?.length) {
     const current = session;
     busy = true;
-    await animatePlay(view.turn, played);
+    await animatePlay(view.turn, played, view.turn === 0 ? remoteDrop : undefined);
     if (session !== current) return;
   }
+  remoteDrop = undefined;
   const firstView = !remote;
   remote = send;
   host = isHost;
@@ -108,18 +112,22 @@ async function beginRound(current: number) {
   if (current !== session) return;
   busy = false;
   render(!legalIndices(game).length ? "Ziehe die Ablage auf deine Hand." :
-    card.rank === "10" ? "Die erste 10 räumt ab." : "Ziehe eine passende Karte auf die Ablage.");
+    card.rank === "10" ? "Die erste 10 räumt ab." : "Doppeltippen oder auswählen und auf die Ablage tippen.");
 }
 
 function cardsAt(index: number) {
   return index === 0 ? hand : opponents.children[index - 1].querySelector<HTMLElement>(".fan")!;
 }
 
-async function animatePlay(turn: number, played: PlayedCard[], from?: DOMRect) {
+async function animatePlay(turn: number, played: PlayedCard[], from?: DOMRect[]) {
   const faces = cardsAt(turn).querySelectorAll<HTMLElement>(".card");
   // Alle Positionen vor den DOM-Änderungen messen.
-  const starts = played.map(({ index }, k) =>
-    k === 0 && from ? from : faces[index].getBoundingClientRect());
+  const starts = played.map(({ index }, k) => {
+    const face = faces[index];
+    const pageButton = face.parentElement?.hidden ? document.querySelector<HTMLElement>(
+      index < Number(hand.dataset.first) ? "#prev-cards" : "#next-cards") : null;
+    return from?.[k] ?? (pageButton ?? face).getBoundingClientRect();
+  });
   await Promise.all(played.map(({ card, index }, k) => {
     const face = faces[index];
     face.style.visibility = "hidden";
@@ -127,12 +135,13 @@ async function animatePlay(turn: number, played: PlayedCard[], from?: DOMRect) {
   }));
 }
 
-async function submit(move: Move, from?: DOMRect) {
+async function submit(move: Move, from?: DOMRect[]) {
   if (busy || view.loser !== undefined) return;
   if (remote) {
     if (view.turn !== 0) return;
     busy = true;
     playButton.disabled = takeButton.disabled = true;
+    remoteDrop = from;
     remote(typeof move === "number" ? [move] : move);
     return;
   }
@@ -161,7 +170,8 @@ async function submit(move: Move, from?: DOMRect) {
     } else if (card.rank === "10") result += " Ablage entfernt.";
     else if (effect) result += skipMessage(effect.skips);
   } else if (move === "take") {
-    await fly(from ?? pile.getBoundingClientRect(), cards.querySelector(".card")!);
+    const target = cards.querySelector<HTMLElement>("label:not([hidden]) .card") ?? cards.querySelector<HTMLElement>(".card")!;
+    await fly(from?.[0] ?? pile.getBoundingClientRect(), target);
     if (session !== current) return;
     const withOpen = blockedOpen(player, game.pile);
     play(game, move);
@@ -249,9 +259,9 @@ function renderHand(choices: number[]) {
   handCount.textContent = cardCount(area, cards.length);
   hand.setAttribute("aria-label", areas[area] + " (" + cards.length + ")");
   hand.replaceChildren();
-  hand.style.setProperty("--size", String(cards.length));
   hand.classList.toggle("many", cards.length > 7);
-  hand.classList.toggle("large", cards.length > 15);
+  // Nur aufeinanderfolgende Zeigerklicks derselben Hand zählen. Tastaturklicks haben detail 0.
+  let last: { index: number; time: number } | undefined;
   cards.forEach((card, i) => {
     const label = document.createElement("label");
     const input = document.createElement("input");
@@ -286,24 +296,46 @@ function renderHand(choices: number[]) {
       status.textContent = error + (choices.length ? "" : " " + turnStatus(choices));
     };
     if (input.disabled) label.onclick = explain;
+    input.onclick = event => {
+      if (!event.detail || busy) {
+        last = undefined;
+        return;
+      }
+      if (last?.index === i && event.timeStamp - last.time <= 400) {
+        last = undefined;
+        // Der zweite Klick schaltet das Kontrollkästchen erneut um.
+        const group = selected().filter(c => c !== input && card && cards[Number(c.value)]?.rank === card.rank);
+        void submit([i, ...group.map(c => Number(c.value))]);
+      } else {
+        last = { index: i, time: event.timeStamp };
+      }
+    };
     label.onpointerdown = e => {
       if (busy || view.turn !== 0 || view.loser !== undefined) return;
+      if (last?.index !== i) last = undefined;
+      const others = input.checked ? selected().filter(c => c !== input) : [];
+      const indices = [i, ...others.map(c => Number(c.value))];
       beginDrag(e, {
         face, target: pile, card: card ?? undefined,
-        drop: from => {
-          if (choices.includes(i)) {
-            const others = selected().filter(c => c !== input).map(c => Number(c.value));
-            return submit(input.checked ? [i, ...others] : i, from);
-          }
+        group: others.map(c => ({
+          face: c.nextElementSibling as HTMLElement, card: cards[Number(c.value)] ?? undefined,
+        })),
+        drop: (from, starts) => {
+          last = undefined;
+          if (choices.includes(i)) return submit(indices, starts);
           explain();
           void fly(from, face, card ?? undefined, true);
         },
-        reject: () => { message.textContent = "Lass die Karte über der Ablage los."; },
+        reject: () => {
+          last = undefined;
+          message.textContent = "Lass die Karte über der Ablage los.";
+        },
       });
     };
     label.append(input, face);
     hand.append(label);
   });
+  layoutHand(choices[0] ?? 0);
 }
 
 function render(result: string) {
@@ -337,7 +369,7 @@ function paint(state: Board, result: string) {
   deck.classList.toggle("empty", !view.draw);
   document.querySelector("#my-seat")!.classList.toggle("active", active);
   renderOpponents();
-  renderOpen(hand.parentElement!, 0);
+  renderOpen(hand.closest(".player")!, 0);
   renderHand(choices);
 
   status.classList.remove("invalid");
@@ -345,6 +377,9 @@ function paint(state: Board, result: string) {
   message.textContent = result;
   updatePlayButton();
   takeButton.disabled = !active || !view.pile.length;
+  const required = !takeButton.disabled && !choices.length;
+  takeButton.classList.toggle("required", required);
+  takeButton.querySelector("span")!.textContent = required ? "Jetzt aufnehmen" : "Stapel aufnehmen";
   pile.classList.toggle("takeable", !takeButton.disabled);
   if (active || canRestart()) focusCards();
 }
@@ -361,6 +396,8 @@ function updatePlayButton() {
   const count = selected().length;
   const restart = canRestart();
   playButton.disabled = busy || (!restart && !count);
+  pile.classList.toggle("ready", count > 0 && !busy);
+  pile.title = count ? "Auswahl hier ablegen" : "Ablagestapel";
   playButton.querySelector("span")!.textContent = restart ? "Neue Partie" :
     count > 1 ? count + " Karten spielen" : "Karte spielen";
 }
@@ -385,16 +422,21 @@ playButton.onclick = () => {
     if (remote) return remote("restart");
     return startGame(strategy, view.players.length - 1);
   }
-  const indices = selected().map(c => Number(c.value));
-  if (indices.length) submit(indices);
+  playSelection();
 };
+function playSelection() {
+  if (busy || view.turn !== 0) return;
+  const indices = selected().map(c => Number(c.value));
+  if (indices.length) void submit(indices);
+}
+pile.onclick = playSelection;
 takeButton.onclick = () => submit("take");
 
 pile.onpointerdown = e => {
   if (busy || takeButton.disabled) return;
   beginDrag(e, {
     face: pile, target: hand, card: view.pile.at(-1),
-    drop: from => submit("take", from),
+    drop: from => submit("take", [from]),
     reject: () => { message.textContent = "Lass die Ablage über deiner Hand los."; },
   });
 };
