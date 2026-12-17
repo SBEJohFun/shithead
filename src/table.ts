@@ -1,4 +1,4 @@
-import { board, type Board, type PlayedCard } from "./board.js";
+import { board, skipMessage, type Board, type PlayedCard } from "./board.js";
 import { showOpening } from "./opening.js";
 import { renderCardFace } from "./cards.js";
 import { chooseOpen, chooseMove, type Strategy } from "./bot.js";
@@ -77,11 +77,12 @@ export async function showRemote(
     await animatePlay(view.turn, played);
     if (session !== current) return;
   }
+  const firstView = !remote;
   remote = send;
   host = isHost;
   busy = false;
   showRound(true);
-  seats(state.players.map(p => p.name), true);
+  if (firstView) seats(state.players.map(p => p.name), true);
   paint(state, result);
 }
 
@@ -102,11 +103,13 @@ function cardsAt(index: number) {
 
 async function animatePlay(turn: number, played: PlayedCard[], from?: DOMRect) {
   const faces = cardsAt(turn).querySelectorAll<HTMLElement>(".card");
+  // Alle Positionen vor den DOM-Änderungen messen.
+  const starts = played.map(({ index }, k) =>
+    k === 0 && from ? from : faces[index].getBoundingClientRect());
   await Promise.all(played.map(({ card, index }, k) => {
     const face = faces[index];
-    const start = k === 0 && from ? from : face.getBoundingClientRect();
     face.style.visibility = "hidden";
-    return fly(start, pile, card, false, k * 65);
+    return fly(starts[k], pile, card, false, k * 65);
   }));
 }
 
@@ -142,7 +145,7 @@ async function submit(move: Move, from?: DOMRect) {
       result = card.label + " passt nicht. " + who + (turn ? " nimmt auf." : " nimmst auf.");
       await fly(pile.getBoundingClientRect(), source);
     } else if (card.rank === "10") result += " Ablage entfernt.";
-    else if (card.rank === "8") result += " Nächster Platz setzt aus.";
+    else if (effect) result += skipMessage(effect.skips);
   } else if (move === "take") {
     await fly(from ?? pile.getBoundingClientRect(), cards.querySelector(".card")!);
     if (session !== current) return;

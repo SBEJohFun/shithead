@@ -34,3 +34,7 @@ export type RoomView = {
   played?: PlayedCard[];
   board?: Board;
 };
+
+export function skipMessage(count: number) {
+  return count === 1 ? " Nächster Platz setzt aus." : " Die nächsten " + count + " Plätze setzen aus.";
+}

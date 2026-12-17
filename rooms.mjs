@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { board } from "./dist/src/board.js";
+import { board, skipMessage } from "./dist/src/board.js";
 import { newGame, openPile, placeOpen, play, zone } from "./dist/src/game.js";
 
 const key = () => randomBytes(24).toString("base64url");
@@ -95,7 +95,7 @@ function submit(room, seat, request) {
   if (effect === "bomb") room.message += " Bombe! Ablage entfernt.";
   else if (played[0]?.rank === "10") room.message += " Ablage entfernt.";
   else if (played.length && !game.pile.length) room.message += " Karte passt nicht. Stapel aufgenommen.";
-  else if (played[0]?.rank === "8") room.message += " Nächster Platz setzt aus.";
+  else if (effect) room.message += skipMessage(effect.skips);
 }
 
 export function expireRooms(now = Date.now()) {
