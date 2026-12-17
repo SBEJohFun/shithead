@@ -24,6 +24,7 @@
 | `src/search.ts` | Legale Teilgruppen, Stichproben ohne geheime Werte, sichere Extrazüge und begrenzte Minimax-Suche mit Zufallszweigen |
 | `src/tempo.ts` | Analytische Schätzung der Antwortmöglichkeiten und des Aufnahmerisikos im Duell |
 | `tests/benchmark.mjs` | `node tests/benchmark.mjs 500 317 2 normal` spielt jede Austeilung mit rotierenden Plätzen. Parameter, Training und Grenzen stehen in [BOT.md](./BOT.md). |
+| `src/keyboard.ts` | Karten per Pfeiltasten wechseln, mit Leertaste markieren und mit Enter spielen. `focusCards` setzt den Fokus nach der Startauswahl und dem Zugwechsel. |
 | `src/opening.ts` | `showOpening(cards, ready)` zeigt die Vorschau und übergibt drei ausgewählte Indizes. `chooseOpen` in `bot.ts` wählt für die Bots. |
 | `src/table.ts` | `startGame(strategy, count)` steuert die Partie, das automatische Nachziehen mit Animation und die Bot-Timer. Beim Neustart bleiben Strategie und Anzahl erhalten. |
 | `src/motion.ts` | Kartenanimationen, Ziehen mit Maus und Touch sowie Abbruch beim Seitenwechsel |

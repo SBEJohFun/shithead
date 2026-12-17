@@ -33,6 +33,10 @@
 
 Wer als Letztes noch Karten hat, verliert.
 
+### Mit der Tastatur spielen
+
+Mit **←** und **→** wechselst du zwischen Karten. Wähle zu Beginn drei Karten mit **Enter** und bestätige mit **↓** und **Enter**. Im Spiel legst du mit **Enter** die fokussierte Karte ab. Für mehrere Karten gleichen Werts markiere sie vorher mit der **Leertaste**. Mit **↓** und **Enter** nimmst du den Stapel auf. **?** öffnet die Regeln, **Esc** schließt sie.
+
 ### Sonderkarten
 
 Auf eine leere Ablage passt jede Karte. **2, 3 und 10 sind immer erlaubt**, auch nach einer 7.

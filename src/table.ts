@@ -2,6 +2,7 @@ import { board, skipMessage, type Board } from "./board.js";
 import { showOpening } from "./opening.js";
 import { renderCardFace } from "./cards.js";
 import { chooseOpen, chooseMove, type Strategy } from "./bot.js";
+import { focusCards } from "./keyboard.js";
 import { legalIndices, newGame, openPile, placeOpen, play, zone, type Game, type Move } from "./game.js";
 import { effectiveRank } from "./rules.js";
 import { beginDrag, clearMotion, fly } from "./motion.js";
@@ -279,6 +280,7 @@ function paint(state: Board, result: string) {
   updatePlayButton();
   takeButton.disabled = !active || !view.pile.length;
   pile.classList.toggle("takeable", !takeButton.disabled);
+  if (active || canRestart()) focusCards();
 }
 
 function selected() {

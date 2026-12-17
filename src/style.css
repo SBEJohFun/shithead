@@ -220,6 +220,16 @@ input:checked + .card {
 }
 input:focus-visible + .card { outline: 3px solid var(--accent); outline-offset: 5px; }
 
+#key-hint { display: none; }
+#game:has(#hand input:focus-visible, .actions button:focus-visible) #key-hint {
+  display: block;
+  margin-bottom: 6px;
+  color: #d3e6dc;
+  text-wrap: balance;
+}
+#hand input:checked:focus-visible + .card { box-shadow: inset 0 0 0 3px #54802d; }
+#rules-title:focus { outline: none; }
+
 .actions { gap: 12px; margin: 24px 0 12px; }
 .actions button { width: 216px; min-height: 50px; }
 .note { font-size: .85rem; text-align: center; color: var(--muted); }
