@@ -32,6 +32,10 @@ export function settings(env, mode) {
   if (!/^\d+$/.test(env.PORT ?? 8000) || port < 0 || port > 65535) throw new Error("PORT muss zwischen 0 und 65535 liegen.");
   // Die beiden lokalen Startoptionen bleiben unabhängig von einer externen Konfiguration.
   if (lan || local) return { host, port, tls: false };
+  // Render.com terminiert HTTPS selbst und setzt RENDER_EXTERNAL_URL automatisch.
+  if (env.RENDER_EXTERNAL_URL) {
+    return { host: env.HOST || "0.0.0.0", port, tls: false, publicOrigin: new URL(env.RENDER_EXTERNAL_URL).origin };
+  }
   const tls = Boolean(env.TLS_CERT || env.TLS_KEY);
   if (tls && (!env.TLS_CERT || !env.TLS_KEY || !env.PUBLIC_URL)) {
     throw new Error("Für HTTPS bitte TLS_CERT, TLS_KEY und PUBLIC_URL zusammen setzen.");

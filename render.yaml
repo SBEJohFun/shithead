@@ -1,0 +1,15 @@
+# Render.com Blueprint für den Online-Spielserver (#49).
+# Render setzt PORT und RENDER_EXTERNAL_URL selbst, network.mjs liest beides.
+services:
+  - type: web
+    name: shithead
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --no-audit --no-fund && npm run build
+    startCommand: node server.mjs
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0

@@ -44,3 +44,9 @@ test("Externe Links verwenden die konfigurierte HTTPS-Adresse, unabhängig vom i
     assert.throws(() => settings({ PUBLIC_URL: url }), /PUBLIC_URL/);
   }
 });
+
+test("Auf Render.com öffentlich lauschen und die Render-Adresse für Einladungen verwenden (#49)", () => {
+  const env = { PORT: "10000", RENDER_EXTERNAL_URL: "https://shithead.onrender.com" };
+  assert.deepEqual(settings(env), { host: "0.0.0.0", port: 10000, tls: false, publicOrigin: "https://shithead.onrender.com" });
+  assert.equal(settings(env, "--local").host, "127.0.0.1");
+});
