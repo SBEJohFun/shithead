@@ -24,6 +24,8 @@
 
 **[Mit Freunden spielen](#mit-freunden-spielen)** geht zu zweit, zu dritt oder zu viert auf einem gemeinsamen Node-Server. GitHub Pages bietet dafür einen [Hinweis zum Spielserver](https://sbejohfun.github.io/shithead/frontend-test/#raum).
 
+**[Kosmetika](https://sbejohfun.github.io/shithead/frontend-test/#kosmetika)** bietet die Kartendecks **Klassik** und **Nordlicht**. Die Auswahl wird in diesem Browser gespeichert und verändert nur deine Ansicht.
+
 ## Spielregeln
 
 1. **Vorbereiten.** Du bekommst drei verdeckte Tischkarten und sechs Handkarten. Wähle drei davon für die offene Reihe. Bis zur Bestätigung kannst du die Auswahl ändern. Die übrigen drei bleiben auf deiner Hand. Die erste Karte vom Nachziehstapel eröffnet die Ablage. Eine 10 räumt sofort ab, eine 8 gibt nur den Wert vor.

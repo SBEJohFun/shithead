@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-deck="classic">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,12 +16,56 @@
         <span class="card" data-card="7H"></span>
       </div>
       <h1>SHIT<span>HEAD</span></h1>
-      <a class="primary play" href="#bot">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4l13 8-13 8z"/></svg>
-        Gegen Bots
-      </a>
-      <a class="play friends" href="#raum">Mit Freunden spielen</a>
+      <nav class="home-actions" aria-label="Spielauswahl">
+        <a class="primary play" href="#bot">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4l13 8-13 8z"/></svg>
+          Gegen Bots
+        </a>
+        <a class="play" href="#raum">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 4 5v1"/></svg>
+          Mit Freunden spielen
+        </a>
+        <a class="play" href="#kosmetika">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 2 6 6 2-6 2-2 6-2-6-5-2 5-2ZM18 2v6m-3-3h6m-2 10v6m-3-3h6"/></svg>
+          Kosmetika
+        </a>
+      </nav>
       <a id="resume" class="back-link" hidden>Zurück zum Spielraum</a>
+    </section>
+
+    <section id="cosmetics" class="menu" aria-labelledby="cosmetics-title" hidden>
+      <h1 id="cosmetics-title">Kosmetika</h1>
+      <fieldset class="decks">
+        <legend>Kartendecks</legend>
+        <div class="deck-options">
+          <label data-deck="classic">
+            <input type="radio" name="deck" value="classic" checked>
+            <span class="deck-tile">
+              <span class="deck-preview" aria-hidden="true">
+                <span class="card back"></span>
+                <span class="card" data-card="AS"></span>
+                <span class="card" data-card="7H"></span>
+              </span>
+              <strong>Klassik</strong>
+              <span class="deck-state" aria-hidden="true"></span>
+            </span>
+          </label>
+          <label data-deck="aurora">
+            <input type="radio" name="deck" value="aurora">
+            <span class="deck-tile">
+              <span class="deck-preview" aria-hidden="true">
+                <span class="card back"></span>
+                <span class="card" data-card="AS"></span>
+                <span class="card" data-card="7H"></span>
+              </span>
+              <strong>Nordlicht</strong>
+              <span class="deck-state" aria-hidden="true"></span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+      <p class="note" id="deck-note">Deine Auswahl gilt für alle Partien in diesem Browser.</p>
+      <a class="back-link" href="#menue">← Hauptmenü</a>
     </section>
 
     <p id="network" role="status" hidden></p>

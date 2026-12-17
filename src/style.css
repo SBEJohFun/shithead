@@ -66,7 +66,47 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
   line-height: 1;
   letter-spacing: -.06em;
 }
-.play { width: min(100%, 270px); min-height: 58px; font-size: 1.2rem; font-weight: 750; }
+.home-actions { display: grid; width: min(100%, 300px); gap: 12px; }
+.play { min-height: 56px; font-size: 1.08rem; font-weight: 750; }
+.home-actions a:not(.primary) svg { color: var(--accent); }
+
+.decks { width: min(100%, 590px); min-width: 0; border: 0; margin: 0; padding: 0; }
+.decks legend { margin: 0 auto 16px; font-weight: 650; color: var(--muted); }
+.deck-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 3vw, 22px); }
+.deck-tile {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: clamp(20px, 5vw, 38px) 0 18px;
+  border: 2px solid #3b594b;
+  border-radius: 20px;
+  background: #152b24;
+}
+.deck-tile strong { color: inherit; font-size: 1.12rem; }
+.deck-preview {
+  display: grid;
+  --width: clamp(44px, 15vw, 90px);
+  margin: 6px 0 calc(var(--width) * .32);
+}
+.deck-preview .card { grid-area: 1 / 1; }
+.deck-preview .back { transform: translate(-56%, 7%) rotate(-16deg); }
+.deck-preview .card:last-child { transform: translate(56%, 7%) rotate(16deg); }
+.deck-state { border-radius: 20px; padding: 5px 14px; font-size: .85rem; font-weight: 700; background: #30483e; }
+.deck-state::before { content: "Auswählen"; }
+.decks label:hover .deck-tile { border-color: #749d87; }
+.decks input:checked + .deck-tile { border-color: var(--primary); background: #203d2c; }
+.decks input:checked + .deck-tile .deck-state { background: var(--primary); color: #11201a; }
+.decks input:checked + .deck-tile .deck-state::before { content: "✓ Aktiv"; }
+.decks input:focus-visible + .deck-tile { outline: 3px solid var(--accent); outline-offset: 3px; }
+@media (orientation: landscape) and (max-height: 530px) {
+  #home:not([hidden]) { grid-template-columns: 1fr 1fr; gap: 18px; }
+  #home h1 { font-size: 7vw; }
+  .home-actions { grid-area: 1 / 2 / 3; align-self: center; }
+  #resume { grid-column: 2; }
+  .deck-preview { --width: 12svh; }
+  .deck-tile { padding: 8px 0; gap: 6px; }
+  #cosmetics:not([hidden]) { gap: 8px; }
+}
 .back-link { background: transparent; border-color: transparent; color: var(--muted); }
 .back-link:hover { color: var(--primary); }
 #setup { display: grid; gap: 26px; width: min(100%, 440px); }
@@ -148,6 +188,31 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
   .fan .back { border-width: 1px; }
 }
 
+/* Vorschauen überschreiben das am Dokument gewählte Deck nur für ihre eigenen Karten. */
+[data-deck="aurora"] {
+  --paper: linear-gradient(145deg, #193648, #0d1b32);
+  --ink: #92fbe2;
+  --heart: #ff998d;
+  --edge: #489d98;
+  --rim: #a4ffea;
+  --reverse:
+    repeating-linear-gradient(45deg, transparent 0 8px, #71eed93b 8px 9px),
+    repeating-linear-gradient(-45deg, transparent 0 8px, #71eed93b 8px 9px),
+    linear-gradient(155deg, #19635e, #112948 65%, #23466c);
+  --seal: #10233d;
+  --mark: "✦";
+}
+[data-deck="classic"] {
+  --edge: initial;
+  --paper: #fffdf7;
+  --ink: #17251e;
+  --heart: #cc3645;
+  --rim: #e8ddff;
+  --reverse: repeating-conic-gradient(#62449a 0 25%, #7554af 0 50%) center / 14px 14px;
+  --seal: #493478;
+  --mark: "♠︎";
+}
+
 /* Der Kartenwert steht in beiden Ecken. */
 .card {
   width: var(--width);
@@ -155,15 +220,17 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
   position: relative;
   display: grid;
   place-items: center;
-  background: #fffdf7;
-  color: #17251e;
+  background: var(--paper);
+  outline: 1px solid var(--edge, transparent);
+  outline-offset: -1px;
+  color: var(--ink);
   border-radius: 10%;
   box-shadow: 0 4px 10px #00150e55;
   font: calc(var(--width) * .64) / 1 Georgia, serif;
   user-select: none;
 }
 
-.red { color: #cc3645; }
+.red { color: var(--heart); }
 .card:not(.back)::before, .card:not(.back)::after {
   content: attr(data-rank);
   position: absolute;
@@ -173,18 +240,18 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 .card:not(.back)::after { bottom: 6%; right: 9%; transform: rotate(180deg); }
 
 .back {
-  background: repeating-conic-gradient(#62449a 0 25%, #7554af 0 50%) center / 14px 14px;
-  border: 3px solid #e8ddff;
+  background: var(--reverse);
+  border: 3px solid var(--rim);
 }
 .back::before {
-  content: "♠︎";
+  content: var(--mark);
   display: grid;
   place-items: center;
   width: 65%;
   aspect-ratio: 1;
-  background: #493478;
-  border: 1px solid #cbadff;
-  color: #eee5ff;
+  background: var(--seal);
+  border: 1px solid var(--rim);
+  color: var(--rim);
   border-radius: 50%;
   font-size: .64em;
 }
@@ -193,7 +260,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 figure { width: max(106px, calc(var(--width) + 10px)); display: grid; justify-items: center; }
 figcaption { margin-top: 14px; font-size: .83rem; font-weight: 600; color: #e3f0e7; }
 #pile { transform: rotate(-6deg); box-shadow: 3px 4px #dce1d7, 0 7px 12px #0005; }
-.deck { box-shadow: 0 2px #655384, 0 4px #ded6f1, 0 6px #655384, 0 8px #ded6f1, 0 10px 14px #0005; }
+.deck { box-shadow: 0 2px var(--edge, #655384), 0 4px var(--rim), 0 6px var(--edge, #655384), 0 8px var(--rim), 0 10px 14px #0005; }
 .deck span {
   position: absolute;
   top: -9px;
@@ -349,7 +416,7 @@ button:disabled, input:disabled { cursor: default; }
 .open-row { --width: clamp(29px, 5vh, 44px); gap: 5px; }
 .opponent .open-row { --width: min(27cqw, 4.5vh, 40px); }
 .open-row:not(:empty) { margin: 8px 0 12px; }
-.open-row .card { box-shadow: -2px 3px #714fa7, -3px 4px #dacbf2; }
+.open-row .card { box-shadow: -2px 3px var(--edge, #714fa7), -3px 4px var(--rim); }
 .open-row .card::before, .open-row .card::after { font-size: max(10px, .42em); }
 @media (max-width: 520px) {
   #opening { border-radius: 32px; }
@@ -383,7 +450,7 @@ button:disabled, input:disabled { cursor: default; }
 
 /* Private Räume */
 #home [hidden] { display: none; }
-.friends { margin-top: -16px; }
+
 #lobby [hidden] { display: none; }
 #lobby h1 { text-align: center; }
 #join, #waiting, #server-help { display: grid; width: min(94%, 410px); gap: 12px; }

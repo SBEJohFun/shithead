@@ -14,7 +14,7 @@
 | `server.mjs`, `rooms.mjs` | HTTP-Server und Räume für 2–4 Personen. POST `/api/room` verarbeitet create, join, state, leave, start, select und move. Der Server verwaltet das Deck und ruft die kompilierte Spielregel-Logik auf. |
 | `src/board.ts` | Gemeinsame Tischansicht, relativ zum eigenen Platz. Nur die eigene Hand und öffentliche Kartenwerte dürfen zum Client. |
 | `src/online.ts` | Auf GitHub Pages erscheint unter `#raum` ein Serverhinweis. Auf dem Node-Server erfolgt die Einladung per `#raum/<id>`, Sitzplatz per Bearer-Token im sessionStorage. Neue Stände alle 850 ms abrufen. |
-| `src/menu.ts` | Navigation, Anzahl der Bots und gemeinsame Stufe. Alte Links wie `#normal` starten mit einem Bot. |
+| `src/menu.ts` | Navigation, Bot-Auswahl und Kosmetika. `#kosmetika` speichert das Deck unter `shithead.deck` im Browser. Alte Links wie `#normal` starten mit einem Bot. |
 | `src/rules.ts` | `effectiveRank` überspringt Dreien. `canPlay` prüft den Wert gegen den wirksamen Rang. `completesBomb` prüft die tatsächliche Kartenfolge. |
 | `src/game.ts` | `newGame(1–3)` verteilt sechs Handkarten und drei verdeckte Karten pro Platz. `placeOpen(game, selections)` bestätigt drei Indizes pro Platz, `openPile` deckt die Startkarte auf. Platz 0 ist der Mensch. `play` akzeptiert einen Index oder mehrere verschiedene Indizes gleichen Rangs aus `legalIndices`, `"take"` oder bei `pendingDraw` nur `"draw"`. Bei Achten meldet `play` die Anzahl übersprungener Gegner als `{ skips }`. `pendingDraw` speichert Rang und Anzahl bis zum letzten Nachziehen. `simulate` spielt einen Zug inklusive Nachziehen auf einer Simulationskopie ohne Eintrag ins Gedächtnis. Bei vier gleichen Karten in Folge meldet `play` den Wert `"bomb"` und führt den Effekt der 10 aus. `finished` enthält die Reihenfolge, `loser` den letzten Platz. |
 | `src/bot.ts` | `chooseMove(game, strategy)` wählt den Bot-Zug für `einfach`, `normal` oder `schwer`. |
@@ -29,7 +29,7 @@
 | `src/motion.ts` | Kartenanimationen, Ziehen mit Maus und Touch sowie Abbruch beim Seitenwechsel |
 | `tests/*.test.mjs` | Regeltests mit Node.js 22.16 oder neuer nach dem TypeScript-Build |
 | `src/cards.ts` | 52 Karten mit eindeutigen IDs wie `AS` (Pik Ass) und Darstellung der Vorderseiten |
-| `src/style.css` | Layout, Kartenfronten und violette Kartenrückseiten |
+| `src/style.css` | Layout und Decks `classic` und `aurora` über `data-deck` am HTML-Element und an den Vorschauen |
 | `.github/workflows/pages.yml` | GitHub Pages für Frontend und Vertical Slice |
 
 ## Lokal prüfen
