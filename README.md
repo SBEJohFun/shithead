@@ -22,7 +22,7 @@
 | Normal | Spielt niedrige Karten zuerst und schränkt im Endspiel die Antworten des nächsten Gegners ein. |
 | Schwer | Vergleicht alle 20 Startaufteilungen, merkt sich sichtbare Karten und simuliert mögliche Antworten. |
 
-**[Mit Freunden spielen](#mit-freunden-spielen)** geht zu zweit, zu dritt oder zu viert auf einem gemeinsamen Node-Server. GitHub Pages bietet dafür einen [Hinweis zum Spielserver](https://sbejohfun.github.io/shithead/frontend-test/#raum).
+**[Mit Freunden spielen](#mit-freunden-spielen)** geht zu zweit, zu dritt oder zu viert, [online ohne Installation](https://shithead-sbe.onrender.com/#raum) oder über einen eigenen Spielserver im WLAN.
 
 Unter **[Kosmetika](https://sbejohfun.github.io/shithead/frontend-test/#kosmetika)** wählst du dein Kartendeck und einen von **[20 Avataren](https://sbejohfun.github.io/shithead/frontend-test/#avatare)** aus Waldclub und Pixel-Arkade. Der Browser merkt sich deine Auswahl. Bots bekommen verschiedene Figuren. Im Spielraum sehen alle den Avatar, mit dem du beitrittst.
 
@@ -55,6 +55,12 @@ Auf eine leere Ablage passt jede Karte. **2, 3 und 10 sind immer erlaubt**, auch
 | **Bombe** | Vier gleiche Werte direkt hintereinander wirken wie eine 10, auch bei vier Achten. Drei Sechsen auf einer 6 reichen aus. Ein anderer Wert, auch eine 3, unterbricht die Serie. |
 
 ## Mit Freunden spielen
+
+### Online
+
+[Online-Spielraum öffnen](https://shithead-sbe.onrender.com/#raum), Namen eingeben, Raum erstellen und den Einladungslink an die Mitspieler schicken. Niemand muss etwas installieren. Der Server läuft im Gratis-Tarif von Render.com und schläft nach etwa 15 Minuten ohne Besucher ein. Der erste Aufruf dauert dann bis zu einer Minute. Bei jedem Neustart oder neuen Deploy verschwinden offene Räume.
+
+### Im eigenen WLAN
 
 **Ein Laptop hostet, alle anderen brauchen nur einen Browser.** Im eigenen WLAN oder LAN ist keine Portfreigabe am Router nötig. GitHub Pages selbst führt keinen Spielserver aus.
 

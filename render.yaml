@@ -2,7 +2,7 @@
 # Render setzt PORT und RENDER_EXTERNAL_URL selbst, network.mjs liest beides.
 services:
   - type: web
-    name: shithead
+    name: shithead-sbe
     runtime: node
     plan: free
     region: frankfurt
