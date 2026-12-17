@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { avatarId } from "./dist/src/avatars.js";
 import { board, skipMessage } from "./dist/src/board.js";
-import { newGame, openPile, placeOpen, play, zone } from "./dist/src/game.js";
+import { blockedOpen, newGame, openPile, placeOpen, play, zone } from "./dist/src/game.js";
 
 const key = () => randomBytes(24).toString("base64url");
 const rooms = new Map();
@@ -81,6 +81,7 @@ function submit(room, seat, request) {
     throw new RoomError("Ungültige Kartenauswahl.");
   }
   const openPlay = zone(player) === "open";
+  const withOpen = move === "take" && blockedOpen(player, game.pile);
   const played = move === "take" ? [] : move.map(i => cards[i]);
   let effect;
   try {
@@ -94,7 +95,8 @@ function submit(room, seat, request) {
   while (game.pendingDraw) play(game, "draw");
   room.message = person.name + (played.length
     ? " spielt " + played.map(c => c.label).join(", ") + "." : " nimmt den Stapel auf.");
-  if (effect === "bomb") room.message += " Bombe! Ablage entfernt.";
+  if (withOpen) room.message = person.name + " nimmt die Ablage und alle offenen Karten auf.";
+  else if (effect === "bomb") room.message += " Bombe! Ablage entfernt.";
   else if (played[0]?.rank === "10") room.message += " Ablage entfernt.";
   else if (played.length && !game.pile.length) room.message += " Karte passt nicht. Stapel aufgenommen.";
   else if (effect) room.message += skipMessage(effect.skips);

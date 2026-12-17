@@ -80,6 +80,13 @@ export function afterSkips(game: Game, skips: number) {
   return seat;
 }
 
+// Nur eine erzwungene Aufnahme räumt die blockierte offene Reihe ab.
+export function blockedOpen(player: Player, pile: readonly Card[]) {
+  if (zone(player) !== "open") return false;
+  const on = effectiveRank(pile);
+  return !player.open.some(card => canPlay(card.rank, on));
+}
+
 export function legalIndices(game: Game): number[] {
   if (game.choosing || game.loser !== undefined || game.pendingDraw) return [];
   const player = game.players[game.turn];
@@ -132,6 +139,7 @@ function applyMove(game: Game, move: Move, remember: boolean) {
     if (remember && zone(player) === "open") {
       for (const card of player.open) game.memory.seenOpen.add(card.id);
     }
+    if (blockedOpen(player, pile)) pile.push(...player.open.splice(0));
     if (remember) recordTake(game.memory, turn, pile);
     player.hand.push(...pile.splice(0));
     finishTurn(game);

@@ -153,7 +153,7 @@ test("Aufnahme verdeckt bereits bekannte offene Karten nicht für das Gedächtni
   play(g, "take");
   assert.ok(!unseen(g).includes("5C"));
   assert.ok(!unseen(g).includes("7C"));
-  assert.deepEqual(g.memory.knownHands.get(0), new Set(["AH"]));
+  assert.deepEqual(g.memory.knownHands.get(0), new Set(["AH","5C","7C"]));
 });
 
 test("Vorausschau lässt Karten und Gedächtnis unverändert", () => {

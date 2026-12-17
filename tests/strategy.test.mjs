@@ -175,3 +175,16 @@ test("Gleiche Ausgangslage für die Vorausschau und das echte Spiel nach zwei Ac
   assert.equal(expected.turn, 3);
   assert.equal(g.turn, expected.turn);
 });
+
+test("Bots und Vorausschau nehmen bei blockierten Damen auch die offene Reihe auf", () => {
+  for (const level of ["einfach", "normal", "schwer"]) {
+    const g = table("KC", "QD QC", "7D");
+    const next = branch(g, "take");
+    assert.equal(chooseMove(g, level), "take");
+    play(g, "take");
+    assert.deepEqual(next.players, g.players);
+    assert.deepEqual(g.players[0].hand, cards("KC QD QC"));
+    assert.deepEqual(g.players[0].open, []);
+    assert.deepEqual(g.players[0].blind, cards("4D 9S JC"));
+  }
+});

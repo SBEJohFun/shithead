@@ -33,7 +33,7 @@ Der grüne Ring zeigt, wer am Zug ist. Du kannst die Animationen unter **Avatare
 1. **Vorbereiten.** Du bekommst drei verdeckte Tischkarten und sechs Handkarten. Wähle drei davon für die offene Reihe. Bis zur Bestätigung kannst du die Auswahl ändern. Die übrigen drei bleiben auf deiner Hand. Die erste Karte vom Nachziehstapel eröffnet die Ablage. Eine 10 räumt sofort ab, eine 8 gibt nur den Wert vor.
 2. **Ablegen.** Lege den gleichen oder einen höheren Wert. Auf eine 9 passen zum Beispiel eine 9 oder ein Bube. Ziehe die Karte auf die Ablage oder wähle sie aus und drücke **Karte spielen**. Mehrere Karten desselben Werts kannst du gemeinsam ablegen.
 3. **Nachziehen oder aufnehmen.** Nach dem Ablegen füllt sich deine Hand automatisch auf drei Karten auf, solange der Nachziehstapel reicht. Statt auszuspielen darfst du die gesamte Ablage aufnehmen. Ohne passende Karte musst du sie aufnehmen. Dann ist die nächste Person am Zug.
-4. **Tischkarten spielen.** Ist der Nachziehstapel leer, spielst du zuerst deine Hand leer, dann die offenen und zuletzt die verdeckten Karten. Verdeckte Karten deckst du einzeln beim Spielen auf. Passt eine nicht, nimmst du sie zusammen mit der Ablage auf die Hand.
+4. **Tischkarten spielen.** Ist der Nachziehstapel leer, spielst du zuerst deine Hand leer, dann die offenen und zuletzt die verdeckten Karten. Passt keine offene Karte, nimmst du alle übrigen offenen Karten zusammen mit der Ablage auf die Hand. Bei freiwilliger Aufnahme bleiben spielbare und unspielbare offene Karten liegen. Verdeckte Karten deckst du einzeln beim Spielen auf. Passt eine nicht, nimmst du sie zusammen mit der Ablage auf die Hand.
 
 Wer als Letztes noch Karten hat, verliert.
 

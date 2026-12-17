@@ -91,11 +91,12 @@ test("Aufnehmen, offene und blinde Karten, Sieg mit letzter 10", () => {
   g.players[0].open = cards("5S");
   g.players[0].blind = cards("4S");
   play(g, "take");
-  assert.equal(g.players[0].hand.length, 1);
+  assert.deepEqual(g.players[0].hand, cards("AS","5S"));
+  assert.deepEqual(g.players[0].open, []);
   play(g, 0); // Bot 4
   play(g, 0); // Ass
   play(g, "take");
-  play(g, 0); // offene 5
+  play(g, 0); // aufgenommene 5
   play(g, 0); // Bot 5
   play(g, 0); // verdeckte 4 passt nicht
   assert.deepEqual(g.players[0].hand, cards("5S","5H","4S"));
@@ -373,4 +374,40 @@ test("Unpassende Hand- und Tischkarten erklären die Untergrenze ohne Zustandsä
     play(g, 1);
     assert.equal(g.pile.at(-1).rank, "2");
   }
+});
+
+test("König blockiert beide Damen – die offene Reihe kommt mit auf die Hand", () => {
+  const g = setup();
+  const p = g.players[0];
+  p.open = cards("QD", "QC");
+  p.blind = cards("2S", "6C", "7D");
+  g.pile = cards("4S", "KH", "KS", "KC");
+  assert.deepEqual(legalIndices(g), []);
+  play(g, "take");
+  assert.deepEqual(p.hand, cards("4S", "KH", "KS", "KC", "QD", "QC"));
+  assert.deepEqual(p.open, []);
+  assert.deepEqual(p.blind, cards("2S", "6C", "7D"));
+  assert.deepEqual(g.pile, []);
+  assert.equal(g.turn, 1);
+  assert.deepEqual(g.memory.knownHands.get(0), new Set(p.hand.map(c => c.id)));
+  assert.equal(g.memory.plays.size, 0);
+});
+
+test("Auch verschiedene blockierte Werte kommen mit, die 3 lässt die 7 gelten", () => {
+  const g = setup();
+  g.pile = cards("7S", "3D");
+  g.players[0].open = cards("8D", "9C", "QD");
+  play(g, "take");
+  assert.deepEqual(g.players[0].hand, cards("7S", "3D", "8D", "9C", "QD"));
+  assert.equal(g.turn, 1);
+  assert.equal(g.loser, undefined);
+});
+
+test("Freiwillige Aufnahme bei spielbarer offener Karte lässt die Reihe liegen", () => {
+  const g = setup();
+  g.pile = cards("KS");
+  g.players[0].open = cards("QD", "2C");
+  play(g, "take");
+  assert.deepEqual(g.players[0].hand, cards("KS"));
+  assert.deepEqual(g.players[0].open, cards("QD", "2C"));
 });

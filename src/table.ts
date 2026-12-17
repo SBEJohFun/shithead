@@ -5,7 +5,7 @@ import { showOpening } from "./opening.js";
 import { renderCardFace } from "./cards.js";
 import { chooseOpen, chooseMove, type Strategy } from "./bot.js";
 import { focusCards } from "./keyboard.js";
-import { legalIndices, newGame, openPile, placeOpen, play, zone, type Game, type Move } from "./game.js";
+import { blockedOpen, legalIndices, newGame, openPile, placeOpen, play, zone, type Game, type Move } from "./game.js";
 import { effectiveRank, playError } from "./rules.js";
 import { beginDrag, clearMotion, fly } from "./motion.js";
 
@@ -163,8 +163,10 @@ async function submit(move: Move, from?: DOMRect) {
   } else if (move === "take") {
     await fly(from ?? pile.getBoundingClientRect(), cards.querySelector(".card")!);
     if (session !== current) return;
+    const withOpen = blockedOpen(player, game.pile);
     play(game, move);
-    result = who + (turn ? " nimmt auf." : " nimmst auf.");
+    result = who + (turn ? " nimmt " : " nimmst ") +
+      (withOpen ? "die Ablage und alle offenen Karten auf." : "die Ablage auf.");
   }
   if (session !== current) return;
 
@@ -281,7 +283,7 @@ function renderHand(choices: number[]) {
       const error = playError(card, view.pile);
       if (!error) return;
       status.classList.add("invalid");
-      status.textContent = error + (choices.length ? "" : " Nimm die Ablage auf.");
+      status.textContent = error + (choices.length ? "" : " " + turnStatus(choices));
     };
     if (input.disabled) label.onclick = explain;
     label.onpointerdown = e => {
@@ -371,6 +373,7 @@ function turnStatus(choices: number[]) {
   if (loser !== undefined) return standing + " " + players[loser].name + " verliert.";
   if (turn) return (place ? standing + " " : "") + players[turn].name + " ist am Zug";
   if (busy) return "Karten werden verteilt";
+  if (!choices.length && currentArea(players[0]) === "open") return "Nimm die Ablage und alle offenen Karten auf.";
   if (!choices.length) return "Nimm die Ablage auf";
   const rank = effectiveRank(view.pile);
   const rule = !rank || rank === "2" ? "Freie Wahl" : rank === "7" ? "Bis einschließlich 7" : "Ab " + rank;
