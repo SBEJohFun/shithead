@@ -1,3 +1,4 @@
+import { board, revealOrder } from "../dist/src/board.js";
 import { createMemory } from "../dist/src/memory.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -463,4 +464,22 @@ test("Hand und offene Karten zählen gemeinsam für die Bombe (#54)", () => {
   assert.equal(play(g, [0, 1, 2]), "bomb");
   assert.deepEqual(g.pile, []);
   assert.equal(g.turn, 0); // Extrazug wie nach einer 10.
+});
+
+test("Siegerehrung zeigt aus jeder Sitzposition dieselben Plätze und Avatare", () => {
+  const names = ["Anna", "Ben", "Chi", "Dara"];
+  const avatars = ["B1", "B2", "B3", "B4"];
+  for (const count of [2, 3, 4]) {
+    const game = newGame(count - 1);
+    const seats = [2, 0, 3, 1].filter(seat => seat < count);
+    game.finished = seats.slice(0, -1);
+    assert.deepEqual(revealOrder(board(game, 0, names, avatars)), []);
+    game.loser = seats.at(-1);
+    const expected = [3, 2, 1, 4].filter(place => place <= count).map(place => ({
+      place, name: names[seats[place - 1]], avatar: avatars[seats[place - 1]],
+    }));
+    for (const seat of seats) {
+      assert.deepEqual(revealOrder(board(game, seat, names, avatars)), expected);
+    }
+  }
 });

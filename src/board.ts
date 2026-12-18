@@ -23,6 +23,16 @@ export function board(game: Game, seat: number, names: string[], avatars: string
 }
 
 export type Board = ReturnType<typeof board>;
+// Nur die letzte Person hat keinen Eintrag in finished. Ihr Sitz ist relativ zum Betrachter.
+export function revealOrder({ players, loser }: Board) {
+  if (loser === undefined) return [];
+  const ranked = players.map(({ name, avatar, place }, seat) => ({
+    name, avatar, place: seat === loser ? players.length : place,
+  }));
+  const order = [3, 2, 1, 4];
+  return ranked.sort((a, b) => order.indexOf(a.place) - order.indexOf(b.place));
+}
+
 export type PlayedCard = { card: Card; index: number };
 export type RoomView = {
   id: string;
