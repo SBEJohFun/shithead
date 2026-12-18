@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { avatarId } from "./dist/src/avatars.js";
 import { board, skipMessage } from "./dist/src/board.js";
-import { blockedOpen, newGame, openPile, placeOpen, play, zone } from "./dist/src/game.js";
+import { blockedOpen, moveCards, newGame, openPile, placeOpen, play, zone } from "./dist/src/game.js";
 
 const key = () => randomBytes(24).toString("base64url");
 const rooms = new Map();
@@ -30,6 +30,14 @@ function nameFor(name, players) {
   return value;
 }
 
+// Mitgespielte offene Karten (Index ab handSize) sind öffentlich, Handpositionen nicht.
+function hidePositions(room, seat) {
+  let hidden = 0;
+  return room.played?.map(({ card, index }) => ({
+    card, index: seat === room.actor || room.openPlay || index >= room.handSize ? index : hidden++,
+  }));
+}
+
 function view(room, seat) {
   const { id, revision, players, game, message } = room;
   const names = players.map(p => p.name);
@@ -37,9 +45,7 @@ function view(room, seat) {
   return {
     id, revision, seat, names, avatars, message,
     // Verdeckte Hände verraten auch nach dem Zug keine Kartenpositionen.
-    played: room.played?.map(({ card, index }, i) => ({
-      card, index: seat === room.actor || room.openPlay ? index : i,
-    })),
+    played: hidePositions(room, seat),
     ready: players.map(p => !!p.selection),
     phase: !game ? "lobby" : game.choosing ? "select" : game.loser === undefined ? "play" : "end",
     board: game ? board(game, seat, names, avatars) : undefined,
@@ -85,14 +91,16 @@ function submit(room, seat, request) {
   }
   const move = request.move;
   const player = game.players[seat];
-  const cards = player[zone(player)];
+  const area = zone(player);
+  const size = player[area].length + (area === "hand" ? player.open.length : 0);
   if (move !== "take" && (!Array.isArray(move) || !move.length || move.length > 4 ||
-      !move.every(i => Number.isInteger(i) && i >= 0 && i < cards.length))) {
+      !move.every(i => Number.isInteger(i) && i >= 0 && i < size))) {
     throw new RoomError("Ungültige Kartenauswahl.");
   }
   const openPlay = zone(player) === "open";
+  const handSize = player.hand.length;
   const withOpen = move === "take" && blockedOpen(player, game.pile);
-  const played = move === "take" ? [] : move.map(i => cards[i]);
+  const played = move === "take" ? [] : moveCards(player, move);
   let effect;
   try {
     effect = play(game, move);
@@ -101,6 +109,7 @@ function submit(room, seat, request) {
   }
   room.actor = seat;
   room.openPlay = openPlay;
+  room.handSize = handSize;
   room.played = played.map((card, i) => ({ card, index: move[i] }));
   while (game.pendingDraw) play(game, "draw");
   room.message = person.name + (played.length

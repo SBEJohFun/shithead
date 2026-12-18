@@ -578,7 +578,7 @@ button:disabled, input:disabled { cursor: default; }
   background: var(--reverse); border: clamp(1px, var(--width) * .04, 3px) solid var(--rim);
   pointer-events: none;
 }
-.table-pair > .card, #slots button .back + .card {
+.table-pair > .card, .table-pair > .extra > .card, #slots button .back + .card {
   rotate: 5deg;
   translate: 4% -6%;
   box-shadow: 0 2px 4px #00150e66;
@@ -590,6 +590,11 @@ button:disabled, input:disabled { cursor: default; }
 .fan[data-area="open"] .card + .card { margin-left: 0; }
 .open-row .back { border-width: 1px; }
 .open-row .card::before, .open-row .card::after { font-size: max(10px, .42em); }
+/* Offene Karten, die mit den letzten Handkarten zusammen gespielt werden dürfen (#54). */
+.table-pair > .extra { display: block; }
+.open-row .extra .card { outline: 2px dashed var(--primary); outline-offset: 3px; }
+.open-row .extra:hover .card { transform: translateY(-3px); }
+.open-row .extra input:checked + .card { transform: translateY(-7px); outline: 3px solid var(--primary); outline-offset: 0; }
 @media (max-width: 520px) {
   #opening { border-radius: 32px; }
   #six { display: grid; grid-template-columns: repeat(3, auto); --width: min(19vw, 10vh); gap: 16px; }

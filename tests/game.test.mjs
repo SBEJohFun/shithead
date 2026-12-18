@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { deck, ranks } from "../dist/src/cards.js";
 import { effectiveRank, canPlay } from "../dist/src/rules.js";
-import { newGame, openPile, placeOpen, play, legalIndices } from "../dist/src/game.js";
+import { newGame, openPile, placeOpen, play, legalIndices, openExtras } from "../dist/src/game.js";
 
 const cards = (...ids) => ids.map(id => {
   const card = deck.find(c => c.id === id);
@@ -418,4 +418,49 @@ test("Freiwillige Aufnahme bei spielbarer offener Karte lässt die Reihe liegen"
   play(g, "take");
   assert.deepEqual(g.players[0].hand, cards("KS"));
   assert.deepEqual(g.players[0].open, cards("QD", "2C"));
+});
+
+test("Bube zuerst, danach König aus der Hand mit beiden offenen Königen zusammen (#54)", () => {
+  const g = setup("JS", "KH");
+  const p = g.players[0];
+  p.open = cards("KS", "4D", "KC");
+  p.blind = cards("5C", "6C", "7C");
+  g.pile = cards("9D");
+  assert.deepEqual(openExtras(g), []); // Bube noch auf der Hand.
+  assert.throws(() => play(g, [1, 2]), /letzten Handkarten/);
+  play(g, 0); // Bube
+  play(g, "take"); // Bot nimmt den Buben auf
+  assert.deepEqual(openExtras(g), [1, 3]);
+  assert.throws(() => play(g, [0, 2]), /denselben Wert/);
+  play(g, [0, 1, 3]);
+  assert.deepEqual(p.hand, []);
+  assert.deepEqual(p.open, cards("4D"));
+  assert.deepEqual(g.pile.slice(-3), cards("KH", "KS", "KC"));
+  assert.equal(g.turn, 1);
+});
+
+test("Offene Karten nur mit leerem Nachziehstapel, passendem Wert und der ganzen Hand (#54)", () => {
+  const g = setup("KH", "KD");
+  g.players[0].open = cards("KS");
+  g.pile = cards("9D");
+  assert.throws(() => play(g, [0, 2]), /letzten Handkarten/);
+  assert.deepEqual(openExtras(g), [2]);
+  g.draw = cards("5S");
+  assert.deepEqual(openExtras(g), []);
+  assert.throws(() => play(g, [0, 1, 2]), /Nachziehstapel/);
+  g.draw = [];
+  g.pile = cards("AS");
+  assert.deepEqual(openExtras(g), []);
+  assert.throws(() => play(g, [0, 1, 2]));
+  assert.throws(() => play(g, [0, 1, 3]), /Ungültige/);
+});
+
+test("Hand und offene Karten zählen gemeinsam für die Bombe (#54)", () => {
+  const g = setup("KH");
+  g.players[0].open = cards("KS", "KC");
+  g.players[0].blind = cards("4C");
+  g.pile = cards("KD");
+  assert.equal(play(g, [0, 1, 2]), "bomb");
+  assert.deepEqual(g.pile, []);
+  assert.equal(g.turn, 0); // Extrazug wie nach einer 10.
 });

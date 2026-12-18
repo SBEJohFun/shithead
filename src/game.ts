@@ -97,6 +97,23 @@ export function legalIndices(game: Game): number[] {
     canPlay(card.rank, on) ? [index] : []);
 }
 
+// Ohne Nachziehstapel dürfen die letzten Handkarten offene Karten desselben Werts
+// mitnehmen. Diese stehen im Zug hinter der Hand: Index hand.length + offene Position.
+export function openExtras(game: Game): number[] {
+  if (game.choosing || game.loser !== undefined || game.pendingDraw || game.draw.length) return [];
+  const { hand, open } = game.players[game.turn];
+  const rank = hand[0]?.rank;
+  if (!rank || hand.some(c => c.rank !== rank) || !canPlay(rank, effectiveRank(game.pile))) return [];
+  return open.flatMap((card, i) => card.rank === rank ? [hand.length + i] : []);
+}
+
+// Karten eines Zugs in Zugreihenfolge, auch mit mitgespielten offenen Karten.
+export function moveCards(player: Player, indices: readonly number[]) {
+  const area = zone(player);
+  return indices.map(i => area === "hand" && i >= player.hand.length
+    ? player.open[i - player.hand.length] : player[area][i]);
+}
+
 function finishTurn(game: Game, effect?: TurnEffect) {
   const { turn, players, finished } = game;
   const player = players[turn];
@@ -155,12 +172,17 @@ function applyMove(game: Game, move: Move, remember: boolean) {
   if (move === "draw") throw new Error("Kein Nachziehen ausstehend.");
   const area = zone(player);
   const indices = typeof move === "number" ? [move] : [...move];
+  const extra = area === "hand" ? player.open.length : 0;
   if (!indices.length || new Set(indices).size !== indices.length ||
       (area === "blind" && indices.length !== 1) ||
-      !indices.every(i => Number.isInteger(i) && i >= 0 && i < player[area].length)) {
+      !indices.every(i => Number.isInteger(i) && i >= 0 && i < player[area].length + extra)) {
     throw new Error("Ungültige Kartenauswahl.");
   }
-  const cards = indices.map(i => player[area][i]);
+  const fromOpen = indices.filter(i => area === "hand" && i >= player.hand.length);
+  if (fromOpen.length && (draw.length || player.hand.some((_, i) => !indices.includes(i)))) {
+    throw new Error("Offene Karten erst mit den letzten Handkarten und leerem Nachziehstapel.");
+  }
+  const cards = moveCards(player, indices);
   const [card] = cards;
   if (!cards.every(c => c.rank === card.rank)) {
     throw new Error("Alle Karten müssen denselben Wert haben.");
@@ -172,7 +194,8 @@ function applyMove(game: Game, move: Move, remember: boolean) {
   // Erst vollständig prüfen, dann von hinten entfernen, damit die Indizes stimmen.
   const valid = !error;
   if (remember) observe(game, effectiveRank(pile), cards);
-  for (const i of indices.sort((a, b) => b - a)) player[area].splice(i, 1);
+  for (const i of fromOpen.sort((a, b) => b - a)) player.open.splice(i - player.hand.length, 1);
+  for (const i of indices.filter(i => !fromOpen.includes(i)).sort((a, b) => b - a)) player[area].splice(i, 1);
   if (remember) recordPlay(game.memory, turn, cards);
   const bomb = valid && completesBomb(pile, card.rank, cards.length);
   pile.push(...cards);

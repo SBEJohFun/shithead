@@ -1,5 +1,5 @@
 import type { Card } from "./cards.js";
-import { legalIndices, type Game } from "./game.js";
+import { legalIndices, openExtras, type Game } from "./game.js";
 
 // Nur öffentlich sichtbare Karten und die eigene Hand verlassen den Server.
 // Der eigene Platz ist für die Darstellung immer Platz 0.
@@ -17,6 +17,7 @@ export function board(game: Game, seat: number, names: string[], avatars: string
     players, hand: game.players[seat].hand, pile: game.pile, draw: game.draw.length,
     turn: (game.turn - seat + count) % count,
     choices: game.turn === seat ? legalIndices(game) : [],
+    extras: game.turn === seat ? openExtras(game) : [],
     loser: game.loser === undefined ? undefined : (game.loser - seat + count) % count,
   };
 }

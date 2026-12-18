@@ -1,5 +1,5 @@
 import { deck, type Card } from "./cards.js";
-import { afterSkips, simulate, zone, type Game, type Player } from "./game.js";
+import { afterSkips, openExtras, simulate, zone, type Game, type Player } from "./game.js";
 import { canPlay, completesBomb, effectiveRank } from "./rules.js";
 import { unseenCards } from "./memory.js";
 import { groups } from "./strategy.js";
@@ -24,6 +24,8 @@ export function actions(g: Game): Action[] {
     for (const indices of byRank.values()) {
       for (let n = indices.length; n > 0; n--) moves.push(indices.slice(0, n));
     }
+    const extras = openExtras(g);
+    if (extras.length) moves.unshift([...p.hand.keys(), ...extras]);
   }
   if (g.pile.length) moves.push("take");
   return moves;

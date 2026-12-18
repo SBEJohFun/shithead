@@ -6,7 +6,7 @@ import { renderCardFace } from "./cards.js";
 import { chooseOpen, chooseMove, type Strategy } from "./bot.js";
 import { layoutHand } from "./hand.js";
 import { focusCards } from "./keyboard.js";
-import { blockedOpen, legalIndices, newGame, openPile, placeOpen, play, zone, type Game, type Move } from "./game.js";
+import { blockedOpen, legalIndices, moveCards, newGame, openPile, placeOpen, play, zone, type Game, type Move } from "./game.js";
 import { effectiveRank, playError } from "./rules.js";
 import { beginDrag, clearMotion, fly } from "./motion.js";
 
@@ -120,16 +120,21 @@ function cardsAt(index: number) {
 }
 
 async function animatePlay(turn: number, played: PlayedCard[], from?: DOMRect[]) {
-  const faces = cardsAt(turn).querySelectorAll<HTMLElement>(".card");
+  const hidden = cardsAt(turn).querySelectorAll<HTMLElement>(".card");
+  const handSize = turn ? view.players[turn].hand : view.hand.length;
+  const box = turn ? opponents.children[turn - 1] : hand.closest(".player")!;
+  const openFaces = box.querySelectorAll<HTMLElement>(".open-row .card");
+  const faces = played.map(({ index }) => currentArea(view.players[turn]) === "hand" && index >= handSize
+    ? openFaces[index - handSize] : hidden[index]);
   // Alle Positionen vor den DOM-Änderungen messen.
   const starts = played.map(({ index }, k) => {
-    const face = faces[index];
+    const face = faces[k];
     const pageButton = face.parentElement?.hidden ? document.querySelector<HTMLElement>(
       index < Number(hand.dataset.first) ? "#prev-cards" : "#next-cards") : null;
     return from?.[k] ?? (pageButton ?? face).getBoundingClientRect();
   });
-  await Promise.all(played.map(({ card, index }, k) => {
-    const face = faces[index];
+  await Promise.all(played.map(({ card }, k) => {
+    const face = faces[k];
     face.style.visibility = "hidden";
     return fly(starts[k], pile, card, false, k * 65);
   }));
@@ -155,7 +160,7 @@ async function submit(move: Move, from?: DOMRect[]) {
   let result = "";
   if (typeof move !== "string") {
     const indices = typeof move === "number" ? [move] : move;
-    const played = indices.map(index => ({ card: player[zone(player)][index], index }));
+    const played = moveCards(player, indices).map((card, k) => ({ card, index: indices[k] }));
     const card = played[0].card;
     const source = cards.querySelectorAll<HTMLElement>(".card")[indices[0]];
     const effect = play(game, move);
@@ -211,18 +216,45 @@ function completeRow(row: HTMLElement, player: Seat) {
   }
 }
 
-function showTableCards(row: HTMLElement, player: Seat) {
+// extras: offene Karten, die mit den letzten Handkarten zusammen spielbar sind (#54).
+function showTableCards(row: HTMLElement, player: Seat, extras: readonly number[] = []) {
   row.replaceChildren();
-  for (const card of player.open) {
+  player.open.forEach((card, k) => {
     const pair = document.createElement("span");
     pair.className = "table-pair";
     const front = document.createElement("span");
     front.className = "card";
-    front.setAttribute("role", "img");
     renderCardFace(front, card);
-    pair.append(front);
+    const value = view.hand.length + k;
+    if (!extras.includes(value)) {
+      front.setAttribute("role", "img");
+      pair.append(front);
+      row.append(pair);
+      return;
+    }
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.name = "card";
+    input.value = String(value);
+    input.setAttribute("aria-label", card.label + " aus der offenen Reihe dazulegen");
+    front.setAttribute("aria-hidden", "true");
+    label.className = "extra";
+    label.title = "Zusammen mit deinen letzten Handkarten ablegen";
+    input.onchange = () => {
+      // Offene Karten gehen nur zusammen mit der ganzen restlichen Hand.
+      if (input.checked) for (const c of hand.querySelectorAll<HTMLInputElement>("input")) c.checked = true;
+      updatePlayButton();
+    };
+    label.ondblclick = () => {
+      if (busy) return;
+      input.checked = true;
+      void submit(selected().map(c => Number(c.value)));
+    };
+    label.append(input, front);
+    pair.append(label);
     row.append(pair);
-  }
+  });
   completeRow(row, player);
 }
 
@@ -230,7 +262,7 @@ function showTableCards(row: HTMLElement, player: Seat) {
 function renderOpen(box: Element, index: number) {
   const row = box.querySelector<HTMLElement>(".open-row")!;
   const player = view.players[index];
-  if (player.hand) showTableCards(row, player);
+  if (player.hand) showTableCards(row, player, index ? [] : view.extras ?? []);
   else row.replaceChildren();
 }
 
@@ -296,11 +328,11 @@ function renderHand(choices: number[]) {
       }
       if (input.checked) {
         for (const other of selected()) {
-          if (other !== input && (!card || cards[Number(other.value)]?.rank !== card.rank)) {
+          if (other !== input && (!card || (cards[Number(other.value)] ?? view.players[0].open[Number(other.value) - cards.length])?.rank !== card.rank)) {
             other.checked = false;
           }
         }
-      }
+      } else for (const extra of mySeat().querySelectorAll<HTMLInputElement>(".extra input")) extra.checked = false;
       updatePlayButton();
     };
     const face = document.createElement("span");
@@ -406,8 +438,12 @@ function paint(state: Board, result: string) {
   if (active || canRestart()) focusCards();
 }
 
+function mySeat() {
+  return hand.closest(".player")!;
+}
+
 function selected() {
-  return Array.from(hand.querySelectorAll<HTMLInputElement>("input:checked"));
+  return Array.from(mySeat().querySelectorAll<HTMLInputElement>("input[name=card]:checked"));
 }
 
 function canRestart() {

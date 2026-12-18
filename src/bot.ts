@@ -1,7 +1,7 @@
 import { hardOpening } from "./strategy.js";
 import { chooseHardMove } from "./hard.js";
 import { ranks, type Card } from "./cards.js";
-import { afterSkips, legalIndices, nextSeat, zone, type Game, type Move } from "./game.js";
+import { afterSkips, legalIndices, nextSeat, openExtras, zone, type Game, type Move } from "./game.js";
 import { canPlay, completesBomb, effectiveRank } from "./rules.js";
 
 export type Strategy = "einfach" | "normal" | "schwer";
@@ -68,13 +68,27 @@ function bestBlock(game: Game, cards: Card[], options: number[]): number {
   return sorted[0].index;
 }
 
+// Spielt ein Zug die ganze Hand aus, gleiche offene Karten mitnehmen.
+function withOpen(game: Game, move: Move): Move {
+  const extras = openExtras(game);
+  const indices = typeof move === "number" ? [move] : move;
+  const { hand } = game.players[game.turn];
+  if (!extras.length || typeof indices === "string" || indices.length !== hand.length) return move;
+  if (hand[0].rank === "2" || hand[0].rank === "10") return move;
+  return [...indices, ...extras];
+}
+
 export function chooseMove(game: Game, strategy: Strategy = "einfach"): Move {
   if (game.pendingDraw) return "draw";
+  if (strategy === "schwer") return chooseHardMove(game);
+  return withOpen(game, chooseSimpleMove(game, strategy));
+}
+
+function chooseSimpleMove(game: Game, strategy: Strategy): Move {
   const options = legalIndices(game);
   if (!options.length) return "take";
   const area = zone(game.players[game.turn]);
   const randomIndex = () => options[Math.floor(Math.random() * options.length)];
-  if (strategy === "schwer") return chooseHardMove(game);
   if (area === "blind") return randomIndex();
 
   const cards = game.players[game.turn][area];

@@ -161,3 +161,16 @@ test("Normal und Schwer nutzen eine mögliche Bombe vor einer einzelnen hohen Ka
     assert.equal(g.turn, 0);
   }
 });
+
+test("Bots legen den letzten König mit den offenen Königen zusammen ab (#54)", () => {
+  for (const strategy of ["einfach", "normal", "schwer"]) {
+    const g = setup("KH");
+    g.players[0].open = cards("KS", "KC");
+    g.players[0].blind = cards("4C", "5C", "6C");
+    g.pile = cards("9D");
+    const move = chooseMove(g, strategy);
+    play(g, move);
+    assert.deepEqual(g.players[0].hand, [], strategy);
+    assert.deepEqual(g.players[0].open, [], strategy);
+  }
+});
