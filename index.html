@@ -89,7 +89,13 @@
         <a id="local-room" href="http://localhost:8000/#raum">Server auf diesem Gerät öffnen</a>
         <a href="https://github.com/SBEJohFun/shithead#mit-freunden-spielen">Anleitung für den Spielserver</a>
       </div>
-      <button id="choose-avatar" aria-haspopup="dialog" hidden>Avatar wählen</button>
+      <div id="lobby-look" hidden>
+        <button id="choose-avatar" aria-haspopup="dialog">Avatar wählen</button>
+        <div id="lobby-decks" role="group" aria-label="Kartendeck für deine Ansicht">
+          <button data-deck="classic" aria-pressed="false"><span class="card back" aria-hidden="true"></span>Klassik</button>
+          <button data-deck="aurora" aria-pressed="false"><span class="card back" aria-hidden="true"></span>Nordlicht</button>
+        </div>
+      </div>
       <form id="join">
         <label for="nickname">Dein Name</label>
         <input id="nickname" required maxlength="20" placeholder="Spielername" autocomplete="nickname">

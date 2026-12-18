@@ -506,7 +506,8 @@ button:disabled, input:disabled { cursor: default; }
 #slots button, #six button {
   position: relative; border: 0; padding: 0; background: none; min-height: 0; border-radius: 10%;
 }
-#slots button:enabled .back { transform: translate(-5%, 6%); }
+
+#slots button:enabled .back, .table-pair::before { translate: -2% 5%; }
 #slots button .card + .card { position: absolute; inset: 0; }
 #chosen-count { color: var(--primary); font-weight: 650; margin-bottom: 24px; }
 #six button { touch-action: none; transition: transform .15s; }
@@ -517,7 +518,24 @@ button:disabled, input:disabled { cursor: default; }
 .open-row { --width: min(6.6cqh, 44px); gap: 5px; }
 .opponent .open-row { --width: min(27cqw, 6cqh, 40px); }
 .open-row:not(:empty) { margin: 1cqh 0 1.6cqh; }
-.open-row .card { box-shadow: -2px 3px var(--edge, #714fa7), -3px 4px var(--rim); }
+/* Die Rückseite bleibt liegen, wenn die offene Karte angehoben wird. */
+.table-pair { position: relative; flex: none; }
+.table-pair::before {
+  content: ""; position: absolute; inset: 0; border-radius: 10%;
+  background: var(--reverse); border: clamp(1px, var(--width) * .04, 3px) solid var(--rim);
+  pointer-events: none;
+}
+.table-pair > .card, #slots button .back + .card {
+  rotate: 5deg;
+  translate: 4% -6%;
+  box-shadow: 0 2px 4px #00150e66;
+}
+.table-pair input:disabled + .card { opacity: 1; filter: brightness(.75); }
+#round .fan[data-area="open"] {
+  --width: min(27cqw, 9cqh, 72px); gap: 5px;
+}
+.fan[data-area="open"] .card + .card { margin-left: 0; }
+.open-row .back { border-width: 1px; }
 .open-row .card::before, .open-row .card::after { font-size: max(10px, .42em); }
 @media (max-width: 520px) {
   #opening { border-radius: 32px; }
@@ -551,7 +569,18 @@ button:disabled, input:disabled { cursor: default; }
 .name b, #bot-level { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #status, #message, #network { overflow-wrap: anywhere; }
 
-/* Avatare vor dem Beitritt und im Warteraum */
+/* Persönliche Auswahl vor dem Beitritt und im Warteraum */
+#lobby-look, #lobby-decks { display: flex; align-items: center; gap: 6px; }
+#lobby-look button { padding: 5px 9px; gap: 6px; font-size: .85rem; }
+#lobby-decks .card { --width: 21px; border-width: 1px; rotate: -6deg; }
+#lobby-decks [aria-pressed="true"] { border-color: var(--primary); background: #25452f; color: var(--primary); box-shadow: inset 0 0 0 1px; }
+@media (max-width: 420px), (orientation: landscape) and (max-height: 580px) {
+  #lobby-look { flex-direction: column; }
+  #lobby-decks button { padding-inline: 5px; font-size: .78rem; }
+}
+@media (orientation: landscape) and (max-height: 580px) and (max-width: 610px) {
+  #lobby-decks { flex-direction: column; align-items: stretch; }
+}
 #choose-avatar { border-radius: 30px; padding: 5px 16px 5px 8px; }
 #avatar-picker {
   color: inherit; background: #10251e; border: 1px solid #456857; border-radius: 22px;

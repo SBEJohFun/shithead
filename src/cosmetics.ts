@@ -111,12 +111,22 @@ for (const tab of tabs) tab.onclick = () => {
   showCosmetics(avatars);
 };
 
-const deck = read("deck") === "aurora" ? "aurora" : "classic";
-document.documentElement.dataset.deck = deck;
-for (const option of document.querySelectorAll<HTMLInputElement>('input[name="deck"]')) {
-  option.checked = option.value === deck;
-  option.onchange = () => {
-    document.documentElement.dataset.deck = option.value;
-    save("deck", option.value);
-  };
+export let myDeck = read("deck") === "aurora" ? "aurora" : "classic";
+const radios = document.querySelectorAll<HTMLInputElement>('input[name="deck"]');
+const previews = document.querySelectorAll<HTMLButtonElement>("#lobby-decks button");
+
+function refreshDeck() {
+  document.documentElement.dataset.deck = myDeck;
+  for (const option of radios) option.checked = option.value === myDeck;
+  for (const button of previews) button.setAttribute("aria-pressed", String(button.dataset.deck === myDeck));
 }
+
+function chooseDeck(value: string) {
+  myDeck = value;
+  save("deck", value);
+  refreshDeck();
+}
+
+for (const option of radios) option.onchange = () => chooseDeck(option.value);
+for (const button of previews) button.onclick = () => chooseDeck(button.dataset.deck!);
+refreshDeck();

@@ -1,5 +1,5 @@
 import { sets } from "./avatars.js";
-import { avatarImage, myAvatar, setAvatar } from "./cosmetics.js";
+import { avatarImage, myAvatar, myDeck, setAvatar } from "./cosmetics.js";
 import type { RoomView } from "./board.js";
 import { showOpening } from "./opening.js";
 import { showRemote, showRound } from "./table.js";
@@ -13,6 +13,7 @@ const invite = get("invite") as HTMLInputElement;
 const address = get("address") as HTMLSelectElement;
 const start = get("start-online") as HTMLButtonElement;
 const notice = get("network");
+const look = get("lobby-look");
 const choose = get("choose-avatar") as HTMLButtonElement;
 const picker = get("avatar-picker") as HTMLDialogElement;
 
@@ -46,6 +47,7 @@ let cancel: (() => void) | undefined;
 
 export function stopOnline() {
   picker.close();
+  document.documentElement.dataset.deck = myDeck;
   cancel?.();
   cancel = undefined;
   lobby.hidden = notice.hidden = true;
@@ -59,7 +61,7 @@ export function enterRoom(id: string) {
   const help = get("server-help");
   function showServerHelp() {
     lobby.hidden = false;
-    choose.hidden = game.hidden = join.hidden = get("waiting").hidden = true;
+    look.hidden = game.hidden = join.hidden = get("waiting").hidden = true;
     help.hidden = false;
     get("lobby-title").textContent = "Mit Freunden spielen";
   }
@@ -94,7 +96,7 @@ export function enterRoom(id: string) {
     lobby.hidden = false;
     game.hidden = true;
     join.hidden = !!token;
-    choose.hidden = !!token && !room;
+    look.hidden = !!token && !room;
     const avatar = room ? room.avatars[room.seat] : myAvatar;
     choose.replaceChildren(avatarImage(avatar), "Avatar wählen");
     get("waiting").hidden = !room;
@@ -145,6 +147,11 @@ export function enterRoom(id: string) {
     room = next;
     sessionStorage.setItem("shithead.lastRoom", next.id);
     if (next.phase === "lobby") return showLobby();
+    // Beim Wiederverbinden das lokale Deck dieser Partie beibehalten.
+    const key = storage() + ".deck";
+    const deck = sessionStorage.getItem(key) ?? myDeck;
+    sessionStorage.setItem(key, deck);
+    document.documentElement.dataset.deck = deck;
     picker.close();
     lobby.hidden = true;
     game.hidden = false;

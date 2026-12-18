@@ -56,7 +56,7 @@ Auf eine leere Ablage passt jede Karte. **2, 3 und 10 sind immer erlaubt**, auch
 
 ## Mit Freunden spielen
 
-Auch mit einem Einladungslink kannst du vor dem Beitritt oder im Warteraum **Avatar wählen** öffnen. Deine Wahl sehen alle im Raum. Der Browser merkt sie sich auch für die nächste Partie. Ab der Startkartenauswahl bleibt der Avatar für die Partie fest.
+Auch mit einem Einladungslink kannst du beim Beitreten und im Warteraum deinen Avatar und dein Kartendeck wählen. Alle sehen deinen Avatar. **Klassik** oder **Nordlicht** ändert nur deine eigene Ansicht. Der Browser merkt sich beides für die nächste Partie. Ab der Startkartenauswahl bleibt die Auswahl für die laufende Partie fest.
 
 ### Online
 
