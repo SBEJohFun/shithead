@@ -36,10 +36,9 @@ jobs:
           curl -fsS -X POST "$HOOK" -o /dev/null
       - name: Warten, bis die neue Version live ist
         run: |
-          expected=$(tr -d '\r' < index.html | md5sum)
           for i in $(seq 1 60); do
-            live=$(curl -fsS --max-time 60 "https://shithead-sbe.onrender.com/index.html?v=$GITHUB_SHA" | tr -d '\r' | md5sum || true)
-            if [ "$live" = "$expected" ]; then echo "Live nach etwa $((i * 10)) Sekunden."; exit 0; fi
+            live=$(curl -fsS --max-time 60 https://shithead-sbe.onrender.com/api/version || true)
+            if echo "$live" | grep -q "$GITHUB_SHA"; then echo "Commit $GITHUB_SHA ist nach etwa $((i * 10)) Sekunden live."; exit 0; fi
             sleep 10
           done
           echo "Die neue Version ist nach 10 Minuten nicht live. Render-Dashboard prüfen."

@@ -35,6 +35,12 @@ async function serve(req, res) {
     if (!tls && !isLocal(client) && !isPrivateIPv4(client)) {
       throw new RoomError("Für externe Verbindungen ist HTTPS erforderlich.", 403);
     }
+    // Render setzt RENDER_GIT_COMMIT. Die Deploy-Action wartet auf genau diesen Stand.
+    if (path === "/api/version" && req.method === "GET") {
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify({ commit: process.env.RENDER_GIT_COMMIT ?? null }));
+      return;
+    }
     if (path === "/api/room" && req.method === "POST") {
       const body = await requestBody(req);
       const token = req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1];
