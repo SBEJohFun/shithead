@@ -121,6 +121,16 @@ function submit(room, seat, request) {
   else if (effect) room.message += skipMessage(effect.skips);
 }
 
+// Laufende Partien mit Aktivität in den letzten zehn Minuten. Die Deploy-Action wartet,
+// bis keine mehr läuft, damit ein Neustart niemandem die Runde abbricht.
+export function activeGames(now = Date.now()) {
+  let count = 0;
+  for (const room of rooms.values()) {
+    if (room.game && room.game.loser === undefined && now - room.updated < 10 * 60 * 1000) count++;
+  }
+  return count;
+}
+
 export function expireRooms(now = Date.now()) {
   for (const [id, room] of rooms) if (now - room.updated >= ttl) rooms.delete(id);
 }

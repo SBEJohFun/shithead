@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { handle, expireRooms } from "../rooms.mjs";
+import { handle, expireRooms, activeGames } from "../rooms.mjs";
 
 function create(count) {
   const host = handle({ action: "create", name: "Rene" });
@@ -173,4 +173,13 @@ test("Online darf nach zwei Achten nur der vierte Platz spielen", () => {
     assert.throws(() => send(seat, "move", { move: "take" }));
   }
   send(3, "move", { move: "take" });
+});
+
+test("Deploys warten auf laufende Partien, nicht auf Lobbys oder verlassene Räume (#58)", () => {
+  const before = activeGames();
+  const { send } = create(2);
+  assert.equal(activeGames(), before);
+  send(0, "start");
+  assert.equal(activeGames(), before + 1);
+  assert.equal(activeGames(Date.now() + 11 * 60 * 1000), 0);
 });
