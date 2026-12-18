@@ -1,5 +1,5 @@
 import type { Card } from "./cards.js";
-import { afterSkips, nextSeat, simulate, zone, type Game, type Move } from "./game.js";
+import { afterSkips, moveCards, nextSeat, simulate, zone, type Game, type Move } from "./game.js";
 import { position } from "./memory.js";
 import { canPlay, completesBomb, effectiveRank } from "./rules.js";
 import { actions, branch, information, left, solve, winningChain, type Action } from "./search.js";
@@ -140,7 +140,7 @@ export function chooseHardMove(g: Game): Move {
     tempoMove(g, info.pool) : undefined;
   const tempo = typeof preferred === "number" ? [preferred] : preferred;
 
-  function pressure(seat: number, limit: Rank | undefined, rest: Card[], size: number) {
+  function pressure(seat: number, limit: Rank | undefined, rest: Card[], size: number, openLeft = p.open) {
     const target = players[seat];
     const known = target.hand.length ? info.hands[seat] : target.open;
     const count = zone(target) === "blind" ? 1 : target.hand.length - info.hands[seat].length;
@@ -152,7 +152,7 @@ export function chooseHardMove(g: Game): Move {
       (4 + reaction.plays + reaction.takes) : 0;
     const danger = left(target);
     if (danger === 1) return -1200 * (1 - blocked);
-    const replies = rest.length || draw.length || area !== "hand" ? rest : p.open;
+    const replies = rest.length || draw.length || area !== "hand" ? rest : openLeft;
     const vulnerable = (c: Card) => {
       if (!canPlay(c.rank, limit)) return false;
       if (c.rank === "10" || c.rank === "8") return true;
@@ -170,8 +170,10 @@ export function chooseHardMove(g: Game): Move {
     const projected = forecast?.[i] ?? 0;
     if (Math.abs(projected) >= 10000) return projected;
     let score = info.known ? projected * 0.6 : projected * 0.25;
-    const match = tempo === move || (Array.isArray(tempo) && move !== "take" &&
-      tempo.length === move.length && move[0] === tempo[0]);
+    // Tempo kennt nur Handkarten. Mitgespielte offene Karten (#54) ändern den Anschluss nicht.
+    const own = move === "take" || area !== "hand" ? move : move.filter(j => j < p.hand.length);
+    const match = tempo === move || (Array.isArray(tempo) && own !== "take" &&
+      tempo.length === own.length && own[0] === tempo[0]);
     // Mit unvollständigen Informationen wiegt ein verlässlicher Anschluss
     // schwerer als kleine Vorteile in den wenigen Stichproben.
     if (match) score += late ? 65 : 28;
@@ -198,6 +200,7 @@ export function chooseHardMove(g: Game): Move {
       const limit = clear ? undefined : rank === "3" ? on : rank;
       const responder = clear ? turn : rank === "8" ? afterSkips(g, n) : next;
       const rest = cards.filter((_, j) => !move.includes(j));
+      const openLeft = area === "hand" ? p.open.filter((_, k) => !move.includes(p.hand.length + k)) : [];
       const cost = value[rank];
       const saved = groups(cards) - groups(rest);
       score += saved * 7 + (n - 1) * (mode === "combine" ? 8 : 5);
@@ -209,14 +212,14 @@ export function chooseHardMove(g: Game): Move {
       if (rank === "10" && n > 1 && !bomb) score -= 70 * (n - 1);
       if (rank === "10" && area === "open" && rest.length) score -= 35 * weights.transition;
       if (responder !== turn) {
-        score += pressure(responder, limit, rest, pile.length + n);
+        score += pressure(responder, limit, rest, pile.length + n, openLeft);
         if (responder !== next && left(players[next]) <= 2) score += 60;
         const known = players[responder].hand.length ? info.hands[responder] : players[responder].open;
         if (known.some(c => c.rank === "10") && !known.some(c => c.rank !== "10" && canPlay(c.rank, limit))
             && left(players[responder]) > 2) score += 12 - cost;
       } else {
         if (rank === "8" && !bomb && next !== turn && active > 2 && threat <= 2) score += 120;
-        const follow = rest.length ? rest : area === "hand" ? p.open : [];
+        const follow = rest.length ? rest : openLeft;
         if (!draw.length && !follow.length && p.blind.length && clear) score += 70 * weights.transition;
         else if (!draw.length && follow.length && !follow.some(c => canPlay(c.rank, limit))) score -= 35;
         else if (follow.length && !draw.length) {
@@ -248,7 +251,7 @@ export function chooseHardMove(g: Game): Move {
     const visits = repeats?.get(action) ?? 0;
     if (visits && Math.abs(avg) < 800) score -= Math.min(500, visits * 55);
     if (!draw.length && move !== "take" && area !== "blind" && threat > 1) {
-      const times = Math.max(...move.map(j => memory.plays.get(cards[j].id) ?? 0));
+      const times = Math.max(...moveCards(p, move).map(c => memory.plays.get(c.id) ?? 0));
       score -= Math.min(36, Math.max(0, times - 1) * 5);
     }
     // Nur fast gleichwertige Züge variieren, keine erkannten Gewinne aufgeben.

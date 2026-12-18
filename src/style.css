@@ -519,6 +519,10 @@ button:disabled, input:disabled { cursor: default; }
 .open-row:not(:empty) { margin: 1cqh 0 1.6cqh; }
 .open-row .card { box-shadow: -2px 3px var(--edge, #714fa7), -3px 4px var(--rim); }
 .open-row .card::before, .open-row .card::after { font-size: max(10px, .42em); }
+/* Offene Karten, die mit den letzten Handkarten zusammen gespielt werden dürfen (#54). */
+.open-row .extra .card { outline: 2px dashed var(--primary); outline-offset: 3px; }
+.open-row .extra:hover .card { transform: translateY(-3px); }
+.open-row .extra input:checked + .card { transform: translateY(-7px); outline: 3px solid var(--primary); outline-offset: 0; }
 @media (max-width: 520px) {
   #opening { border-radius: 32px; }
   #six { display: grid; grid-template-columns: repeat(3, auto); --width: min(19vw, 10vh); gap: 16px; }
