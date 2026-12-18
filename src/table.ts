@@ -1,6 +1,6 @@
 import { tableAvatars } from "./avatars.js";
 import { avatarImage, myAvatar } from "./cosmetics.js";
-import { board, skipMessage, type Board, type PlayedCard } from "./board.js";
+import { board, revealOrder, skipMessage, type Board, type PlayedCard } from "./board.js";
 import { showOpening } from "./opening.js";
 import { renderCardFace } from "./cards.js";
 import { chooseOpen, chooseMove, type Strategy } from "./bot.js";
@@ -27,6 +27,12 @@ function cardCount(area: keyof typeof areas, count: number) {
   return shortAreas[area] + " · " + count;
 }
 
+const results = document.querySelector<HTMLElement>("#results")!;
+const podium = document.querySelector<HTMLOListElement>("#podium")!;
+const rematch = document.querySelector<HTMLButtonElement>("#rematch")!;
+const waitHost = document.querySelector<HTMLElement>("#wait-host")!;
+let revealTimer: number | undefined;
+let localAvatars: string[];
 let game: Game;
 let view: Board;
 let remote: ((move: Move | "restart") => void) | undefined;
@@ -38,6 +44,7 @@ let session = 0;
 let remoteDrop: DOMRect[] | undefined;
 
 export function stopGame() {
+  hideResults();
   session++;
   remote = undefined;
   remoteDrop = undefined;
@@ -46,6 +53,7 @@ export function stopGame() {
 }
 
 export function showRound(visible: boolean) {
+  hideResults();
   for (const element of document.querySelectorAll<HTMLElement>("#round, #game .actions, #message")) {
     element.hidden = !visible;
   }
@@ -99,13 +107,14 @@ export async function showRemote(
   remote = send;
   host = isHost;
   busy = false;
-  showRound(true);
+  if (state.loser === undefined) showRound(true);
   if (firstView) seats(state.players.map(p => p.name), state.players.map(p => p.avatar));
   paint(state, result);
 }
 
 async function beginRound(current: number) {
-  seats(localNames(), tableAvatars(myAvatar, game.players.length - 1));
+  localAvatars = tableAvatars(myAvatar, game.players.length - 1);
+  seats(localNames(), localAvatars);
   render("Die erste Karte wird aufgedeckt.");
   const card = openPile(game);
   await fly(deck.getBoundingClientRect(), pile, card);
@@ -121,7 +130,8 @@ function cardsAt(index: number) {
 
 async function animatePlay(turn: number, played: PlayedCard[], from?: DOMRect[]) {
   const hidden = cardsAt(turn).querySelectorAll<HTMLElement>(".card");
-  const handSize = turn ? view.players[turn].hand : view.hand.length;
+  // play() hat die lokale Hand bereits verkürzt. Der gespeicherte Zähler entspricht noch der Anzeige.
+  const handSize = view.players[turn].hand;
   const box = turn ? opponents.children[turn - 1] : hand.closest(".player")!;
   const openFaces = box.querySelectorAll<HTMLElement>(".open-row .card");
   const faces = played.map(({ index }) => currentArea(view.players[turn]) === "hand" && index >= handSize
@@ -393,7 +403,7 @@ function renderHand(choices: number[]) {
 }
 
 function render(result: string) {
-  paint(board(game, 0, localNames()), result);
+  paint(board(game, 0, localNames(), localAvatars), result);
 }
 
 function pileHint(cards: Board["pile"]) {
@@ -406,13 +416,52 @@ function pileHint(cards: Board["pile"]) {
   return top === "3" ? rank + " gilt weiter\n" + limit : limit;
 }
 
+function hideResults() {
+  window.clearTimeout(revealTimer);
+  results.hidden = true;
+  podium.replaceChildren();
+}
+
+function showResults() {
+  if (!results.hidden) return; // Wiederverbinden darf die laufende Ehrung nicht neu starten.
+  showRound(false);
+  results.hidden = false;
+  results.querySelector("h2")!.focus({ preventScroll: true });
+  const spectator = !!remote && !host;
+  rematch.hidden = spectator;
+  rematch.disabled = true;
+  waitHost.hidden = !spectator;
+  const entries = revealOrder(view).map(({ name, avatar, place }) => {
+    const entry = document.createElement("li");
+    entry.dataset.place = String(place);
+    const rank = document.createElement("strong");
+    rank.textContent = String(place);
+    rank.setAttribute("aria-label", "Platz " + place);
+    const label = document.createElement("bdi");
+    label.textContent = name;
+    entry.append(rank, avatarImage(avatar, true), label);
+    podium.append(entry);
+    return entry;
+  });
+
+  function reveal(index: number) {
+    entries[index].classList.add("revealed");
+    if (index + 1 < entries.length) {
+      revealTimer = window.setTimeout(() => reveal(index + 1), 1050);
+    } else {
+      rematch.disabled = false;
+    }
+  }
+  revealTimer = window.setTimeout(() => reveal(0), 300);
+}
+
 function paint(state: Board, result: string) {
   view = state;
-  const { loser, turn } = view;
-  const active = !busy && loser === undefined && turn === 0;
+  if (view.loser !== undefined) return showResults();
+  const active = !busy && view.turn === 0;
   const choices = active ? view.choices : [];
   document.querySelector("#pile-count")!.textContent = String(view.pile.length);
-  document.querySelector("#pile-rule")!.textContent = loser === undefined ? pileHint(view.pile) : "";
+  document.querySelector("#pile-rule")!.textContent = pileHint(view.pile);
   const top = view.pile.at(-1);
   pile.className = top ? "card" : "card empty";
   pile.textContent = "";
@@ -447,7 +496,7 @@ function selected() {
 }
 
 function canRestart() {
-  return remote ? host && view.loser !== undefined : view.loser !== undefined || view.players[0].place > 0;
+  return !remote && view.players[0].place > 0;
 }
 
 function updatePlayButton() {
@@ -461,11 +510,9 @@ function updatePlayButton() {
 }
 
 function turnStatus(choices: number[]) {
-  const { turn, loser, players } = view;
+  const { turn, players } = view;
   const place = players[0].place;
   const standing = place === 1 ? "Du hast gewonnen!" : "Du bist auf Platz " + place + ".";
-  if (loser === 0) return "Du hast verloren. " + players.find(p => p.place === 1)!.name + " gewinnt!";
-  if (loser !== undefined) return standing + " " + players[loser].name + " verliert.";
   if (turn) return (place ? standing + " " : "") + players[turn].name + " ist am Zug";
   if (busy) return "Karten werden verteilt";
   if (!choices.length && currentArea(players[0]) === "open") return "Nimm die Ablage und alle offenen Karten auf.";
@@ -475,13 +522,13 @@ function turnStatus(choices: number[]) {
   return "Dein Zug · " + rule;
 }
 
-playButton.onclick = () => {
-  if (canRestart()) {
-    if (remote) return remote("restart");
-    return startGame(strategy, view.players.length - 1);
-  }
-  playSelection();
-};
+function restart() {
+  if (remote) return remote("restart");
+  startGame(strategy, view.players.length - 1);
+}
+
+rematch.onclick = restart;
+playButton.onclick = () => canRestart() ? restart() : playSelection();
 function playSelection() {
   if (busy || view.turn !== 0) return;
   const indices = selected().map(c => Number(c.value));
