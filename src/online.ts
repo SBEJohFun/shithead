@@ -1,4 +1,4 @@
-import { avatarGroups, avatarImage, myAvatar, myDeck, setAvatar } from "./cosmetics.js";
+import { deckPicker, avatarGroups, avatarImage, myAvatar, myDeck, setAvatar } from "./cosmetics.js";
 import type { RoomView } from "./board.js";
 import { showOpening } from "./opening.js";
 import { showRemote, showRound } from "./table.js";
@@ -37,6 +37,7 @@ picker.onclose = () => get("picker-options").replaceChildren();
 let cancel: (() => void) | undefined;
 
 export function stopOnline() {
+  deckPicker.close();
   picker.close();
   document.documentElement.dataset.deck = myDeck;
   cancel?.();
@@ -144,6 +145,7 @@ export function enterRoom(id: string) {
     sessionStorage.setItem(key, deck);
     document.documentElement.dataset.deck = deck;
     picker.close();
+    deckPicker.close();
     lobby.hidden = true;
     game.hidden = false;
     get("bot-level").textContent = next.names[next.seat];

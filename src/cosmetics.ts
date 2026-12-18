@@ -134,22 +134,59 @@ for (const tab of tabs) tab.onclick = () => {
   showCosmetics(avatars);
 };
 
-export let myDeck = read("deck") === "aurora" ? "aurora" : "classic";
-const radios = document.querySelectorAll<HTMLInputElement>('input[name="deck"]');
-const previews = document.querySelectorAll<HTMLButtonElement>("#lobby-decks button");
+const decks = new Map([
+  ["classic", "Klassik"], ["aurora", "Nordlicht"], ["obsidian", "Obsidian"],
+  ["emerald", "Emerald"], ["ancient", "Ancient"], ["sakura", "Sakura"],
+]);
+
+const saved = read("deck") ?? "";
+export let myDeck = decks.has(saved) ? saved : "classic";
+export const deckPicker = document.querySelector<HTMLDialogElement>("#deck-picker")!;
+const choose = document.querySelector<HTMLButtonElement>("#choose-deck")!;
+const template = document.querySelector<HTMLTemplateElement>("#deck-option")!;
+const radios: HTMLInputElement[] = [];
 
 function refreshDeck() {
   document.documentElement.dataset.deck = myDeck;
+  const name = decks.get(myDeck)!;
+  choose.querySelector("span:nth-child(2)")!.textContent = name;
+  choose.setAttribute("aria-label", "Kartendeck wählen, aktuell " + name);
   for (const option of radios) option.checked = option.value === myDeck;
-  for (const button of previews) button.setAttribute("aria-pressed", String(button.dataset.deck === myDeck));
 }
 
-function chooseDeck(value: string) {
-  myDeck = value;
-  save("deck", value);
-  refreshDeck();
+// Beide Auswahlen nutzen dieselbe Vorlage, aber getrennte Radiogruppen.
+for (const options of document.querySelectorAll(".deck-options")) {
+  const lobby = deckPicker.contains(options);
+  for (const [id, name] of decks) {
+    const label = template.content.firstElementChild!.cloneNode(true) as HTMLLabelElement;
+    label.dataset.deck = id;
+    label.querySelector("strong")!.textContent = name;
+    const radio = label.querySelector("input")!;
+    radio.name = lobby ? "room-deck" : "deck";
+    radio.value = id;
+    radio.onchange = () => {
+      myDeck = id;
+      save("deck", id);
+      refreshDeck();
+    };
+    if (lobby) {
+      // Pfeiltasten wechseln das Deck, ohne den Dialog zu schließen.
+      radio.onclick = event => { if (event.detail) deckPicker.close(); };
+      radio.onkeydown = event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          radio.click();
+          deckPicker.close();
+        }
+      };
+    }
+    radios.push(radio);
+    options.append(label);
+  }
 }
-
-for (const option of radios) option.onchange = () => chooseDeck(option.value);
-for (const button of previews) button.onclick = () => chooseDeck(button.dataset.deck!);
+choose.onclick = () => {
+  deckPicker.showModal();
+  deckPicker.querySelector<HTMLInputElement>("input:checked")?.focus();
+};
+deckPicker.querySelector("header button")!.addEventListener("click", () => deckPicker.close());
 refreshDeck();

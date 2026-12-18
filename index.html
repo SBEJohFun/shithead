@@ -40,33 +40,22 @@
         <button id="avatar-tab" aria-controls="avatars" aria-pressed="false">Avatare</button>
       </div>
       <fieldset class="decks" id="decks" aria-labelledby="deck-tab">
-        <div class="deck-options">
-          <label data-deck="classic">
-            <input type="radio" name="deck" value="classic" checked>
-            <span class="deck-tile">
-              <span class="deck-preview" aria-hidden="true">
-                <span class="card back"></span>
-                <span class="card" data-card="AS"></span>
-                <span class="card" data-card="7H"></span>
-              </span>
-              <strong>Klassik</strong>
-              <span class="deck-state" aria-hidden="true"></span>
-            </span>
-          </label>
-          <label data-deck="aurora">
-            <input type="radio" name="deck" value="aurora">
-            <span class="deck-tile">
-              <span class="deck-preview" aria-hidden="true">
-                <span class="card back"></span>
-                <span class="card" data-card="AS"></span>
-                <span class="card" data-card="7H"></span>
-              </span>
-              <strong>Nordlicht</strong>
-              <span class="deck-state" aria-hidden="true"></span>
-            </span>
-          </label>
-        </div>
+        <div class="deck-options"></div>
       </fieldset>
+      <template id="deck-option">
+        <label>
+          <input type="radio">
+          <span class="deck-tile">
+            <span class="deck-preview" aria-hidden="true">
+              <span class="card back"></span>
+              <span class="card" data-card="AS"></span>
+              <span class="card" data-card="7H"></span>
+            </span>
+            <strong></strong>
+            <span class="deck-state" aria-hidden="true"></span>
+          </span>
+        </label>
+      </template>
       <div id="avatars" hidden>
         <div id="avatar-grid" role="group" aria-label="Dein Avatar"></div>
         <label class="motion-option">
@@ -91,10 +80,11 @@
       </div>
       <div id="lobby-look" hidden>
         <button id="choose-avatar" aria-haspopup="dialog">Avatar wählen</button>
-        <div id="lobby-decks" role="group" aria-label="Kartendeck für deine Ansicht">
-          <button data-deck="classic" aria-pressed="false"><span class="card back" aria-hidden="true"></span>Klassik</button>
-          <button data-deck="aurora" aria-pressed="false"><span class="card back" aria-hidden="true"></span>Nordlicht</button>
-        </div>
+        <button id="choose-deck" aria-haspopup="dialog">
+          <span class="card back" aria-hidden="true"></span>
+          <span></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
       </div>
       <form id="join">
         <label for="nickname">Dein Name</label>
@@ -226,6 +216,16 @@
     </section>
   </main>
 
+  <dialog id="deck-picker" aria-labelledby="deck-title">
+    <header>
+      <h2 id="deck-title">Kartendeck wählen</h2>
+      <button aria-label="Schließen">×</button>
+    </header>
+    <div class="decks">
+      <div class="deck-options" role="group" aria-labelledby="deck-title"></div>
+    </div>
+    <p class="note">Nur für deine Ansicht</p>
+  </dialog>
   <dialog id="avatar-picker" aria-labelledby="picker-title">
     <header>
       <h2 id="picker-title">Avatar wählen</h2>

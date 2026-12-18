@@ -36,7 +36,7 @@
 | `src/motion.ts` | Kartenanimationen, gemeinsames Ziehen markierter Karten mit Maus und Touch sowie Abbruch beim Seitenwechsel |
 | `tests/*.test.mjs` | Regeltests mit Node.js 22.16 oder neuer nach dem TypeScript-Build |
 | `src/cards.ts` | 52 Karten mit eindeutigen IDs wie `AS` (Pik Ass) und Darstellung der Vorderseiten |
-| `src/style.css` | Der Tisch verwendet die verfügbare Höhe für Karten und Abstände. Layout und Decks `classic` und `aurora` über `data-deck` am HTML-Element und an den Vorschauen |
+| `src/style.css` | Der Tisch verwendet die verfügbare Höhe für Karten und Abstände. Die sechs Decks aus `src/cosmetics.ts` nutzen die gemeinsame Vorlage `#deck-option` und `data-deck` am HTML-Element und an den Vorschauen |
 | `.github/workflows/pages.yml` | GitHub Pages für Frontend und Vertical Slice |
 
 ## Lokal prüfen

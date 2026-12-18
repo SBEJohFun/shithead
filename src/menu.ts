@@ -56,7 +56,7 @@ function showPage() {
   updateHint();
 }
 
-// Beide Vorschauen verwenden dieselben Karten wie der Spieltisch.
+// Alle Vorschauen verwenden dieselben Karten wie der Spieltisch.
 const cardsById = new Map(deck.map(card => [card.id, card]));
 
 document.querySelectorAll<HTMLElement>("[data-card]").forEach(face => {
