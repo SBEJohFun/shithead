@@ -66,7 +66,7 @@ jobs:
           URL: ${{ steps.deployment.outputs.page_url }}frontend-test/
         run: |
           assets="src-$GITHUB_SHA"
-          for avatar in A1.svg 96/A3.gif 240/B2.gif; do
+          for avatar in A1.svg 96/A3.gif 240/B2.gif B1c.svg 96/B6a.gif 240/B10d.gif; do
             curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}avatars/$avatar" -o /dev/null
           done
           curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 "${URL}?v=$GITHUB_SHA" | grep -F "$assets/menu.js"

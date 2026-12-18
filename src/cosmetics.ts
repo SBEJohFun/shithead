@@ -72,28 +72,51 @@ export function setAvatar(id: string) {
   if (tile) tile.checked = true;
 }
 
-function buildGallery() {
-  for (const set of sets) {
-    const title = document.createElement("h2");
-    title.textContent = set.title;
-    const row = document.createElement("div");
-    row.className = "avatar-options";
-    set.names.forEach((name, i) => {
-      const id = set.prefix + (i + 1);
-      const label = document.createElement("label");
-      const radio = document.createElement("input");
-      radio.type = "radio";
-      radio.name = "avatar";
-      radio.value = id;
-      radio.checked = myAvatar === id;
-      radio.onchange = () => setAvatar(id);
-      const tile = document.createElement("span");
-      tile.append(avatarImage(id, true), name);
-      label.append(radio, tile);
-      row.append(label);
-    });
-    gallery.append(title, row);
+// Gleiche Gruppenauswahl für Kosmetika und Lobby. Nur sichtbare Bilder laden.
+export function avatarGroups(container: HTMLElement, current: string,
+  render: (id: string, name: string) => HTMLElement) {
+  const bar = document.createElement("nav");
+  bar.className = "avatar-groups";
+  bar.setAttribute("aria-label", "Avatargruppen");
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", "Gruppe wählen");
+  for (const set of sets) select.add(new Option(set.title));
+  const row = document.createElement("div");
+  row.className = "avatar-options";
+  function show(index: number) {
+    select.selectedIndex = (index + sets.length) % sets.length;
+    const set = sets[select.selectedIndex];
+    row.classList.toggle("pixel", set.avatars[0].id.startsWith("B"));
+    row.replaceChildren(...set.avatars.map(({ id, name }) => render(id, name)));
   }
+  function arrow(step: number) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = step < 0 ? "‹" : "›";
+    button.setAttribute("aria-label", step < 0 ? "Vorherige Gruppe" : "Nächste Gruppe");
+    button.onclick = () => show(select.selectedIndex + step);
+    return button;
+  }
+  select.onchange = () => show(select.selectedIndex);
+  bar.append(arrow(-1), select, arrow(1));
+  container.replaceChildren(bar, row);
+  show(sets.findIndex(set => set.avatars.some(a => a.id === current)));
+}
+
+function buildGallery() {
+  avatarGroups(gallery, myAvatar, (id, name) => {
+    const label = document.createElement("label");
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "avatar";
+    radio.value = id;
+    radio.checked = myAvatar === id;
+    radio.onchange = () => setAvatar(id);
+    const tile = document.createElement("span");
+    tile.append(avatarImage(id, true), name);
+    label.append(radio, tile);
+    return label;
+  });
 }
 
 export function showCosmetics(avatars: boolean) {
@@ -102,7 +125,7 @@ export function showCosmetics(avatars: boolean) {
     tab.setAttribute("aria-pressed", String(active));
     document.getElementById(tab.getAttribute("aria-controls")!)!.hidden = !active;
   }
-  if (avatars && !gallery.childElementCount) buildGallery();
+  if (avatars) buildGallery();
 }
 
 for (const tab of tabs) tab.onclick = () => {
@@ -111,12 +134,59 @@ for (const tab of tabs) tab.onclick = () => {
   showCosmetics(avatars);
 };
 
-const deck = read("deck") === "aurora" ? "aurora" : "classic";
-document.documentElement.dataset.deck = deck;
-for (const option of document.querySelectorAll<HTMLInputElement>('input[name="deck"]')) {
-  option.checked = option.value === deck;
-  option.onchange = () => {
-    document.documentElement.dataset.deck = option.value;
-    save("deck", option.value);
-  };
+const decks = new Map([
+  ["classic", "Klassik"], ["aurora", "Nordlicht"], ["obsidian", "Obsidian"],
+  ["emerald", "Emerald"], ["ancient", "Ancient"], ["sakura", "Sakura"],
+]);
+
+const saved = read("deck") ?? "";
+export let myDeck = decks.has(saved) ? saved : "classic";
+export const deckPicker = document.querySelector<HTMLDialogElement>("#deck-picker")!;
+const choose = document.querySelector<HTMLButtonElement>("#choose-deck")!;
+const template = document.querySelector<HTMLTemplateElement>("#deck-option")!;
+const radios: HTMLInputElement[] = [];
+
+function refreshDeck() {
+  document.documentElement.dataset.deck = myDeck;
+  const name = decks.get(myDeck)!;
+  choose.querySelector("span:nth-child(2)")!.textContent = name;
+  choose.setAttribute("aria-label", "Kartendeck wählen, aktuell " + name);
+  for (const option of radios) option.checked = option.value === myDeck;
 }
+
+// Beide Auswahlen nutzen dieselbe Vorlage, aber getrennte Radiogruppen.
+for (const options of document.querySelectorAll(".deck-options")) {
+  const lobby = deckPicker.contains(options);
+  for (const [id, name] of decks) {
+    const label = template.content.firstElementChild!.cloneNode(true) as HTMLLabelElement;
+    label.dataset.deck = id;
+    label.querySelector("strong")!.textContent = name;
+    const radio = label.querySelector("input")!;
+    radio.name = lobby ? "room-deck" : "deck";
+    radio.value = id;
+    radio.onchange = () => {
+      myDeck = id;
+      save("deck", id);
+      refreshDeck();
+    };
+    if (lobby) {
+      // Pfeiltasten wechseln das Deck, ohne den Dialog zu schließen.
+      radio.onclick = event => { if (event.detail) deckPicker.close(); };
+      radio.onkeydown = event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          radio.click();
+          deckPicker.close();
+        }
+      };
+    }
+    radios.push(radio);
+    options.append(label);
+  }
+}
+choose.onclick = () => {
+  deckPicker.showModal();
+  deckPicker.querySelector<HTMLInputElement>("input:checked")?.focus();
+};
+deckPicker.querySelector("header button")!.addEventListener("click", () => deckPicker.close());
+refreshDeck();

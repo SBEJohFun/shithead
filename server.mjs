@@ -1,3 +1,4 @@
+import { avatarId } from "./dist/src/avatars.js";
 import { createServer } from "node:http";
 import { createServer as createSecureServer } from "node:https";
 import { settings, lanOrigins, isLocal, isPrivateIPv4 } from "./network.mjs";
@@ -34,6 +35,12 @@ async function serve(req, res) {
     if (!tls && !isLocal(client) && !isPrivateIPv4(client)) {
       throw new RoomError("Für externe Verbindungen ist HTTPS erforderlich.", 403);
     }
+    // Render setzt RENDER_GIT_COMMIT. Die Deploy-Action wartet auf genau diesen Stand.
+    if (path === "/api/version" && req.method === "GET") {
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify({ commit: process.env.RENDER_GIT_COMMIT ?? null }));
+      return;
+    }
     if (path === "/api/room" && req.method === "POST") {
       const body = await requestBody(req);
       const token = req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1];
@@ -47,7 +54,9 @@ async function serve(req, res) {
       return;
     }
     const asset = path === "/" ? "/index.html" : path;
-    const avatar = /^\/avatars\/((96|240)\/[AB](10|[1-9])\.gif|[AB](10|[1-9])\.svg)$/.test(asset);
+    const match = /^\/avatars\/(?:(?:96|240)\/(\w+)\.gif|(\w+)\.svg)$/.exec(asset);
+    const id = match?.[1] ?? match?.[2];
+    const avatar = id && avatarId(id) === id;
     if (req.method !== "GET" || !avatar && !/^\/(index\.html|src\/[a-zA-Z0-9_-]+\.(js|css))$/.test(asset)) {
       throw new RoomError("Nicht gefunden.", 404);
     }

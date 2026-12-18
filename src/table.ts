@@ -203,24 +203,35 @@ async function submit(move: Move, from?: DOMRect[]) {
   }
 }
 
-// Sobald die Hand leer ist, erscheint die offene Reihe im spielbaren Kartenbereich.
-function renderOpen(box: Element, index: number) {
-  const row = box.querySelector<HTMLElement>(".open-row")!;
-  const player = view.players[index];
+type Seat = Board["players"][number];
+
+// Freiliegende Rückseiten folgen den offenen Karten, damit die Spielindizes gleich bleiben.
+function completeRow(row: HTMLElement, player: Seat) {
+  for (let i = player.open.length; i < player.blind; i++) {
+    const back = document.createElement("span");
+    back.className = "card back";
+    back.setAttribute("aria-label", "Verdeckte Tischkarte");
+    back.setAttribute("role", "img");
+    row.append(back);
+  }
+}
+
+// extras: offene Karten, die mit den letzten Handkarten zusammen spielbar sind (#54).
+function showTableCards(row: HTMLElement, player: Seat, extras: readonly number[] = []) {
   row.replaceChildren();
-  if (!player.hand) return;
-  const extras = index ? [] : view.extras;
   player.open.forEach((card, k) => {
+    const pair = document.createElement("span");
+    pair.className = "table-pair";
     const front = document.createElement("span");
     front.className = "card";
     renderCardFace(front, card);
     const value = view.hand.length + k;
     if (!extras.includes(value)) {
       front.setAttribute("role", "img");
-      row.append(front);
+      pair.append(front);
+      row.append(pair);
       return;
     }
-    // Mit den letzten Handkarten zusammen spielbar (#54).
     const label = document.createElement("label");
     const input = document.createElement("input");
     input.type = "checkbox";
@@ -241,8 +252,18 @@ function renderOpen(box: Element, index: number) {
       void submit(selected().map(c => Number(c.value)));
     };
     label.append(input, front);
-    row.append(label);
+    pair.append(label);
+    row.append(pair);
   });
+  completeRow(row, player);
+}
+
+// Ohne Handkarten wird die Reihe im spielbaren Bereich angezeigt.
+function renderOpen(box: Element, index: number) {
+  const row = box.querySelector<HTMLElement>(".open-row")!;
+  const player = view.players[index];
+  if (player.hand) showTableCards(row, player, index ? [] : view.extras ?? []);
+  else row.replaceChildren();
 }
 
 function currentArea(p: Board["players"][number]) {
@@ -267,17 +288,16 @@ function renderOpponents() {
       fan.replaceChildren();
       fan.dataset.area = area;
     }
+    if (area === "open") return showTableCards(fan, bot);
     while (fan.childElementCount > count) fan.lastElementChild!.remove();
     for (let k = 0; k < count; k++) {
       let face = fan.children[k] as HTMLElement | undefined;
       if (!face) {
         face = document.createElement("div");
-        face.className = area === "open" ? "card" : "card back";
-        if (area === "open") face.setAttribute("role", "img");
+        face.className = "card back";
         fan.append(face);
       }
       face.style.visibility = "";
-      if (area === "open") renderCardFace(face, bot.open[k]);
     }
   });
 }
@@ -364,9 +384,11 @@ function renderHand(choices: number[]) {
         },
       });
     };
+    if (area === "open") label.className = "table-pair";
     label.append(input, face);
     hand.append(label);
   });
+  if (area === "open") completeRow(hand, human);
   layoutHand(choices[0] ?? 0);
 }
 
