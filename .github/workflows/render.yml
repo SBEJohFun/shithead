@@ -1,0 +1,46 @@
+name: Online-Server auf Render deployen
+
+# Render ist ohne GitHub-App verbunden und bemerkt Pushes nicht selbst.
+# Nach grünen Tests löst der Deploy Hook (Secret RENDER_DEPLOY_HOOK) das Deploy aus.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+      - name: Bauen und testen
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+      - name: Deploy auslösen
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "Secret RENDER_DEPLOY_HOOK fehlt."; exit 1; fi
+          curl -fsS -X POST "$HOOK" -o /dev/null
+      - name: Warten, bis die neue Version live ist
+        run: |
+          expected=$(tr -d '\r' < index.html | md5sum)
+          for i in $(seq 1 60); do
+            live=$(curl -fsS --max-time 60 "https://shithead-sbe.onrender.com/index.html?v=$GITHUB_SHA" | tr -d '\r' | md5sum || true)
+            if [ "$live" = "$expected" ]; then echo "Live nach etwa $((i * 10)) Sekunden."; exit 0; fi
+            sleep 10
+          done
+          echo "Die neue Version ist nach 10 Minuten nicht live. Render-Dashboard prüfen."
+          exit 1
