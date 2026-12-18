@@ -1,3 +1,4 @@
+import { avatarId } from "./dist/src/avatars.js";
 import { createServer } from "node:http";
 import { createServer as createSecureServer } from "node:https";
 import { settings, lanOrigins, isLocal, isPrivateIPv4 } from "./network.mjs";
@@ -47,7 +48,9 @@ async function serve(req, res) {
       return;
     }
     const asset = path === "/" ? "/index.html" : path;
-    const avatar = /^\/avatars\/((96|240)\/[AB](10|[1-9])\.gif|[AB](10|[1-9])\.svg)$/.test(asset);
+    const match = /^\/avatars\/(?:(?:96|240)\/(\w+)\.gif|(\w+)\.svg)$/.exec(asset);
+    const id = match?.[1] ?? match?.[2];
+    const avatar = id && avatarId(id) === id;
     if (req.method !== "GET" || !avatar && !/^\/(index\.html|src\/[a-zA-Z0-9_-]+\.(js|css))$/.test(asset)) {
       throw new RoomError("Nicht gefunden.", 404);
     }

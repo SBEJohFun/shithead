@@ -1,5 +1,4 @@
-import { sets } from "./avatars.js";
-import { avatarImage, myAvatar, myDeck, setAvatar } from "./cosmetics.js";
+import { avatarGroups, avatarImage, myAvatar, myDeck, setAvatar } from "./cosmetics.js";
 import type { RoomView } from "./board.js";
 import { showOpening } from "./opening.js";
 import { showRemote, showRound } from "./table.js";
@@ -19,24 +18,16 @@ const picker = get("avatar-picker") as HTMLDialogElement;
 
 function pickAvatar(current: string, select: (id: string) => void) {
   const options = get("picker-options");
-  options.replaceChildren();
-  for (const set of sets) {
-    const title = document.createElement("h3");
-    title.textContent = set.title;
-    const row = document.createElement("div");
-    set.names.forEach((name, i) => {
-      const id = set.prefix + (i + 1);
-      const button = document.createElement("button");
-      button.append(avatarImage(id), name);
-      button.setAttribute("aria-pressed", String(current === id));
-      button.onclick = () => {
-        picker.close();
-        select(id);
-      };
-      row.append(button);
-    });
-    options.append(title, row);
-  }
+  avatarGroups(options, current, (id, name) => {
+    const button = document.createElement("button");
+    button.append(avatarImage(id), name);
+    button.setAttribute("aria-pressed", String(current === id));
+    button.onclick = () => {
+      picker.close();
+      select(id);
+    };
+    return button;
+  });
   picker.showModal();
   options.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
 }

@@ -6,8 +6,7 @@ import { handle } from "../rooms.mjs";
 
 test("Jeder Avatar hat ein Standbild und beide GIF-Größen", () => {
   for (const set of sets) {
-    for (const [i] of set.names.entries()) {
-      const id = set.prefix + (i + 1);
+    for (const { id } of set.avatars) {
       assert.equal(avatarId(id), id);
       assert.match(readFileSync(new URL("../avatars/" + id + ".svg", import.meta.url), "utf8"), /<svg /);
       for (const size of [96, 240]) {
@@ -50,9 +49,9 @@ test("Lobby ändert nur den eigenen Avatar und sperrt ihn bereits bei der Starta
   const host = handle({ action: "create", name: "Gastgeber" });
   const { id } = host.room;
   const guest = handle({ action: "join", id, name: "Gast" });
-  const change = { action: "avatar", id, avatar: "B10" };
+  const change = { action: "avatar", id, avatar: "B6a" };
   assert.throws(() => handle(change, "fremd"), /erneut/);
-  for (const avatar of ["", "A0", "B11", "C1", "../A1", null, 2, ["A1"]]) {
+  for (const avatar of ["", "A0", "B11", "B1e", "A1a", "C1", "../A1", null, 2, ["A1"]]) {
     assert.throws(() => handle({ ...change, avatar }, guest.token), /Ungültiger Avatar/);
     assert.throws(() => handle({ action: "create", name: "Test", avatar }), /Ungültiger Avatar/);
   }
@@ -60,8 +59,18 @@ test("Lobby ändert nur den eigenen Avatar und sperrt ihn bereits bei der Starta
   assert.equal(guestUpdate.revision, guest.room.revision + 1);
   handle({ ...change, avatar: "A10" }, host.token);
   const state = handle({ id, action: "state" }, guest.token).room;
-  assert.deepEqual(state.avatars, ["A10", "B10"]);
+  assert.deepEqual(state.avatars, ["A10", "B6a"]);
   handle({ id, action: "start", revision: state.revision }, host.token);
   assert.throws(() => handle(change, host.token), /Spielbeginn/);
   assert.deepEqual(handle({ id, action: "state" }, guest.token).room.avatars, state.avatars);
+});
+
+test("Die Pixel-Arkade behält alle Originale mit ihren gespeicherten IDs", () => {
+  const all = sets.flatMap(set => set.avatars);
+  assert.equal(new Set(all.map(a => a.id)).size, 60);
+  assert.equal(new Set(all.map(a => a.name)).size, 60);
+  assert.equal(sets.length, 11);
+  for (const set of sets.slice(1)) assert.equal(set.avatars.length, 5);
+  const old = ["Spuk", "Glut", "Keimi", "Frostzahn", "Zapp", "Kappe", "Tinti", "Flappi", "Mampf", "Prisma"];
+  old.forEach((name, i) => assert.equal(all.find(a => a.id === "B" + (i + 1))?.name, name));
 });

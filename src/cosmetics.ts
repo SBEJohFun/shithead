@@ -72,28 +72,51 @@ export function setAvatar(id: string) {
   if (tile) tile.checked = true;
 }
 
-function buildGallery() {
-  for (const set of sets) {
-    const title = document.createElement("h2");
-    title.textContent = set.title;
-    const row = document.createElement("div");
-    row.className = "avatar-options";
-    set.names.forEach((name, i) => {
-      const id = set.prefix + (i + 1);
-      const label = document.createElement("label");
-      const radio = document.createElement("input");
-      radio.type = "radio";
-      radio.name = "avatar";
-      radio.value = id;
-      radio.checked = myAvatar === id;
-      radio.onchange = () => setAvatar(id);
-      const tile = document.createElement("span");
-      tile.append(avatarImage(id, true), name);
-      label.append(radio, tile);
-      row.append(label);
-    });
-    gallery.append(title, row);
+// Gleiche Gruppenauswahl für Kosmetika und Lobby. Nur sichtbare Bilder laden.
+export function avatarGroups(container: HTMLElement, current: string,
+  render: (id: string, name: string) => HTMLElement) {
+  const bar = document.createElement("nav");
+  bar.className = "avatar-groups";
+  bar.setAttribute("aria-label", "Avatargruppen");
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", "Gruppe wählen");
+  for (const set of sets) select.add(new Option(set.title));
+  const row = document.createElement("div");
+  row.className = "avatar-options";
+  function show(index: number) {
+    select.selectedIndex = (index + sets.length) % sets.length;
+    const set = sets[select.selectedIndex];
+    row.classList.toggle("pixel", set.avatars[0].id.startsWith("B"));
+    row.replaceChildren(...set.avatars.map(({ id, name }) => render(id, name)));
   }
+  function arrow(step: number) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = step < 0 ? "‹" : "›";
+    button.setAttribute("aria-label", step < 0 ? "Vorherige Gruppe" : "Nächste Gruppe");
+    button.onclick = () => show(select.selectedIndex + step);
+    return button;
+  }
+  select.onchange = () => show(select.selectedIndex);
+  bar.append(arrow(-1), select, arrow(1));
+  container.replaceChildren(bar, row);
+  show(sets.findIndex(set => set.avatars.some(a => a.id === current)));
+}
+
+function buildGallery() {
+  avatarGroups(gallery, myAvatar, (id, name) => {
+    const label = document.createElement("label");
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "avatar";
+    radio.value = id;
+    radio.checked = myAvatar === id;
+    radio.onchange = () => setAvatar(id);
+    const tile = document.createElement("span");
+    tile.append(avatarImage(id, true), name);
+    label.append(radio, tile);
+    return label;
+  });
 }
 
 export function showCosmetics(avatars: boolean) {
@@ -102,7 +125,7 @@ export function showCosmetics(avatars: boolean) {
     tab.setAttribute("aria-pressed", String(active));
     document.getElementById(tab.getAttribute("aria-controls")!)!.hidden = !active;
   }
-  if (avatars && !gallery.childElementCount) buildGallery();
+  if (avatars) buildGallery();
 }
 
 for (const tab of tabs) tab.onclick = () => {
