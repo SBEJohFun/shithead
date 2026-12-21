@@ -42,6 +42,8 @@ const decks: Item[] = [
 // Weitere Böden kommen mit #71, weitere Tischskins mit #56.
 const backgrounds: Item[] = [
   { id: "anthrazit", kind: "background", name: "Anthrazit", rarity: "gewöhnlich", price: 0, free: true },
+  { id: "nebula", kind: "background", name: "Sternennebel", rarity: "legendär", price: premium },
+  { id: "jade", kind: "background", name: "Jade", rarity: "legendär", price: premium },
 ];
 const tables: Item[] = [
   { id: "standard", kind: "table", name: "Standard", rarity: "gewöhnlich", price: 0, free: true },
