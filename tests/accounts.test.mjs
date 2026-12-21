@@ -139,8 +139,9 @@ test("Räume nehmen von eingeloggten Spielern nur freigeschaltete Avatare an", a
   store.change(data => { data.accounts.avi.unlocked.push("B2"); data.accounts.avi.selection.avatar = "B2"; });
   const host = handle({ action: "create", name: "x" }, undefined, user);
   assert.deepEqual(host.room.avatars, ["B2"]);
-  assert.throws(() => handle({ action: "create", avatar: "B3" }, undefined, user), { status: 403 });
+  assert.throws(() => handle({ action: "create", avatar: "B3" }, undefined, user), /freigeschaltet/);
   const guest = handle({ action: "join", id: host.room.id, name: "Gast", avatar: "B3" });
   assert.deepEqual(guest.room.avatars, ["B2", "B3"]);
-  assert.throws(() => handle({ action: "avatar", id: host.room.id, avatar: "A1" }, host.token), { status: 403 });
+  // Kein 403: Das würde den Spieler im Browser aus dem Raum werfen.
+  assert.throws(() => handle({ action: "avatar", id: host.room.id, avatar: "A1" }, host.token), { status: 400 });
 });

@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { createServer as createSecureServer } from "node:https";
 import { settings, lanOrigins, isLocal, isPrivateIPv4 } from "./network.mjs";
 import { readFile } from "node:fs/promises";
-import { activeGames, expireRooms, handle, RoomError } from "./rooms.mjs";
+import { activeGames, expireRooms, handle, RoomError, setRewarder } from "./rooms.mjs";
 import { createStore } from "./store.mjs";
 import { AccountError, createAccounts, sessionDays } from "./accounts.mjs";
 
@@ -82,6 +82,10 @@ async function serve(req, res) {
         accounts.logout(key);
         setSession("");
         data = { account: null };
+      } else if (body?.action === "botStart") {
+        data = accounts.botStart(key, body);
+      } else if (body?.action === "botResult") {
+        data = accounts.botResult(key, body);
       } else if (body?.action === "select") {
         data = { account: accounts.select(key, body) };
       } else if (body?.action === "me") {
@@ -123,6 +127,7 @@ async function serve(req, res) {
 const store = createStore();
 await store.load();
 const accounts = createAccounts(store);
+setRewarder((user, place, players) => accounts.reward(user, "online", place, players));
 
 // Render beendet den Server bei einem Deploy mit SIGTERM. Vorher offene Änderungen speichern.
 for (const signal of ["SIGTERM", "SIGINT"]) {

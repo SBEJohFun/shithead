@@ -9,6 +9,7 @@ import { focusCards } from "./keyboard.js";
 import { blockedOpen, legalIndices, moveCards, newGame, openPile, placeOpen, play, zone, type Game, type Move } from "./game.js";
 import { effectiveRank, playError } from "./rules.js";
 import { beginDrag, clearMotion, fly } from "./motion.js";
+import { rewardFinish, rewardStart } from "./reward.js";
 
 const hand = document.querySelector<HTMLElement>("#hand")!;
 const handCount = document.querySelector<HTMLElement>("#hand-count")!;
@@ -64,6 +65,7 @@ export function startGame(level: Strategy, count: number) {
   const current = session;
   strategy = level;
   game = newGame(count);
+  rewardStart(level, count);
   busy = true;
   showRound(false);
   const botChoices = game.players.slice(1).map(p => chooseOpen(p.hand, level));
@@ -428,6 +430,7 @@ function showResults() {
   results.hidden = false;
   results.querySelector("h2")!.focus({ preventScroll: true });
   const spectator = !!remote && !host;
+  if (!remote) void rewardFinish([...game.finished, game.loser!].indexOf(0) + 1);
   rematch.hidden = spectator;
   rematch.disabled = true;
   waitHost.hidden = !spectator;

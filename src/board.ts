@@ -1,3 +1,4 @@
+import type { Reward } from "./reward.js";
 import type { Card } from "./cards.js";
 import { legalIndices, openExtras, type Game } from "./game.js";
 
@@ -46,6 +47,8 @@ export type RoomView = {
   message: string;
   played?: PlayedCard[];
   board?: Board;
+  accounts?: boolean[]; // eingeloggte Plätze (#59)
+  reward?: Reward; // eigene Erfahrungspunkte nach der Partie (#63)
 };
 
 export function skipMessage(count: number) {

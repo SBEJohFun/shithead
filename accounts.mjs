@@ -4,6 +4,12 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { accountDefaults } from "./store.mjs";
 import { item, owns } from "./dist/src/catalog.js";
+import { addXp, xpForLevel, xpReward } from "./dist/src/progress.js";
+
+// Partien gegen Bots laufen im Browser. Der Server prüft nur Plausibilität (#63):
+// Ticket vom Start, Mindest- und Höchstdauer, Platz im gültigen Bereich, Tageslimit.
+const strategies = ["einfach", "normal", "schwer"];
+export const botLimits = { minMs: 30 * 1000, maxMs: 3 * 60 * 60 * 1000, daily: 30 };
 
 // Darf der Account diesen Avatar zeigen? Bis zur Wahl des Startavatars (#62) steht der Waldclub offen.
 export function allowedAvatar(account, id) {
@@ -82,7 +88,26 @@ function publicAccount(account) {
 export function createAccounts(store, { now = Date.now } = {}) {
   const failures = new Map(); // Benutzername oder Adresse -> { count, until }
   const registrations = new Map(); // Adresse -> Zeitpunkte
-  const dummy = hashPassword("dummy-password"); // gleiche Rechenzeit für unbekannte Namen
+  const dummy = hashPassword("dummy-password");
+  const tickets = new Map(); // Account -> laufende Partie gegen Bots, je Account nur eine
+
+  // Punkte gutschreiben. Jeder Levelaufstieg bringt eine ungeöffnete Lootbox (#64).
+  function reward(account, mode, place, players) {
+    const gained = xpReward(mode, place, players);
+    const next = addXp(account, gained);
+    store.change(() => {
+      account.level = next.level;
+      account.xp = next.xp;
+      account.boxes += next.ups;
+    });
+    return { gained, levelUp: next.ups, level: next.level, xp: next.xp, needed: xpForLevel(next.level) };
+  }
+
+  function signedIn(key) {
+    const id = sessionAccount(key);
+    if (!id) throw new AccountError("Bitte melde dich an.", 401);
+    return id;
+  } // gleiche Rechenzeit für unbekannte Namen
 
   function locked(keys) {
     const t = now();
@@ -141,6 +166,43 @@ export function createAccounts(store, { now = Date.now } = {}) {
 
   return {
     sessionAccount,
+    reward,
+
+    botStart(key, request) {
+      const id = signedIn(key);
+      const { bots, strategy } = request;
+      if (!Number.isInteger(bots) || bots < 1 || bots > 3 || !strategies.includes(strategy)) {
+        throw new AccountError("Ungültige Partie.");
+      }
+      const game = randomBytes(12).toString("base64url");
+      tickets.set(id, { game, bots, strategy, started: now() });
+      return { game };
+    },
+
+    botResult(key, request) {
+      const id = signedIn(key);
+      const ticket = tickets.get(id);
+      if (!ticket || ticket.game !== request.game) throw new AccountError("Diese Partie ist nicht bekannt.", 409);
+      tickets.delete(id);
+      const elapsed = now() - ticket.started;
+      if (elapsed < botLimits.minMs || elapsed > botLimits.maxMs) {
+        throw new AccountError("Diese Partie wird nicht gewertet.", 422);
+      }
+      const players = ticket.bots + 1;
+      if (!Number.isInteger(request.place) || request.place < 1 || request.place > players) {
+        throw new AccountError("Ungültiger Platz.");
+      }
+      const account = store.data.accounts[id];
+      const today = new Date(now()).toISOString().slice(0, 10);
+      const count = account.botGames?.day === today ? account.botGames.count : 0;
+      if (count >= botLimits.daily) {
+        return { account: publicAccount(account), reward: { gained: 0, levelUp: 0, limit: true,
+          level: account.level, xp: account.xp, needed: xpForLevel(account.level) } };
+      }
+      store.change(() => { account.botGames = { day: today, count: count + 1 }; });
+      const result = reward(account, ticket.strategy, request.place, players);
+      return { account: publicAccount(account), reward: result };
+    },
 
     user(key) {
       const id = sessionAccount(key);

@@ -7,6 +7,11 @@ import { blockedOpen, moveCards, newGame, openPile, placeOpen, play, zone } from
 const key = () => randomBytes(24).toString("base64url");
 const rooms = new Map();
 const ttl = 2 * 60 * 60 * 1000;
+let rewarder; // vergibt Punkte an eingeloggte Spieler (#63), vom Server gesetzt
+
+export function setRewarder(fn) {
+  rewarder = fn;
+}
 
 export class RoomError extends Error {
   constructor(message, status = 400) {
@@ -19,7 +24,7 @@ export class RoomError extends Error {
 function checkedAvatar(value, user) {
   if (value === undefined) value = user?.selection.avatar ?? "A1";
   if (value !== avatarId(value)) throw new RoomError("Ungültiger Avatar.");
-  if (user && !allowedAvatar(user, value)) throw new RoomError("Dieser Avatar ist noch nicht freigeschaltet.", 403);
+  if (user && !allowedAvatar(user, value)) throw new RoomError("Dieser Avatar ist noch nicht freigeschaltet.");
   return value;
 }
 
@@ -50,6 +55,7 @@ function view(room, seat) {
   const accounts = players.map(p => Boolean(p.user));
   return {
     id, revision, seat, names, avatars, accounts, message,
+    reward: room.rewards?.[seat],
     // Verdeckte Hände verraten auch nach dem Zug keine Kartenpositionen.
     played: hidePositions(room, seat),
     ready: players.map(p => !!p.selection),
@@ -89,6 +95,7 @@ function submit(room, seat, request) {
     for (const p of players) delete p.selection;
     room.message = "";
     delete room.played;
+    delete room.rewards;
     return;
   }
   if (request.action !== "move" || !game || game.choosing ||
@@ -118,6 +125,10 @@ function submit(room, seat, request) {
   room.handSize = handSize;
   room.played = played.map((card, i) => ({ card, index: move[i] }));
   while (game.pendingDraw) play(game, "draw");
+  if (game.loser !== undefined && rewarder) {
+    const order = [...game.finished, game.loser];
+    room.rewards = players.map((p, i) => p.user ? rewarder(p.user, order.indexOf(i) + 1, players.length) : undefined);
+  }
   room.message = person.name + (played.length
     ? " spielt " + played.map(c => c.label).join(", ") + "." : " nimmt den Stapel auf.");
   if (withOpen) room.message = person.name + " nimmt die Ablage und alle offenen Karten auf.";

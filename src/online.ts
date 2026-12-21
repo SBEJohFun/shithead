@@ -2,6 +2,7 @@ import { deckPicker, avatarGroups, avatarImage, myAvatar, myDeck, setAvatar } fr
 import type { RoomView } from "./board.js";
 import { showOpening } from "./opening.js";
 import { showRemote, showRound } from "./table.js";
+import { announceReward } from "./reward.js";
 
 const get = (id: string) => document.getElementById(id)!;
 const game = get("game");
@@ -218,6 +219,7 @@ export function enterRoom(id: string) {
         return;
       }
       const next: RoomView = data.room;
+      if (next.reward && !room?.reward) announceReward(next.reward);
       if (action === "avatar") setAvatar(next.avatars[next.seat]);
       if (data.token) {
         id = next.id;
