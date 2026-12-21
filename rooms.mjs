@@ -19,8 +19,9 @@ function checkedAvatar(value) {
   return value;
 }
 
-function nameFor(name, players) {
-  const value = typeof name === "string" ? name.trim() : "";
+// Eingeloggte Spieler (#59) treten immer unter ihrem Benutzernamen an.
+function nameFor(name, players, user) {
+  const value = user ? user.name : typeof name === "string" ? name.trim() : "";
   if (!value || value.length > 20 || /[\x00-\x1f]/.test(value)) {
     throw new RoomError("Wähle einen Namen mit 1 bis 20 Zeichen.");
   }
@@ -42,8 +43,9 @@ function view(room, seat) {
   const { id, revision, players, game, message } = room;
   const names = players.map(p => p.name);
   const avatars = players.map(p => p.avatar);
+  const accounts = players.map(p => Boolean(p.account));
   return {
-    id, revision, seat, names, avatars, message,
+    id, revision, seat, names, avatars, accounts, message,
     // Verdeckte Hände verraten auch nach dem Zug keine Kartenpositionen.
     played: hidePositions(room, seat),
     ready: players.map(p => !!p.selection),
@@ -136,12 +138,13 @@ export function expireRooms(now = Date.now()) {
 }
 
 // Pro Aktion synchron validieren und anwenden. Kein Client liefert einen Spielstand.
-export function handle(request, token) {
+// user ist der angemeldete Account (#59) oder undefined.
+export function handle(request, token, user) {
   if (!request || typeof request !== "object") throw new RoomError("Ungültige Anfrage.");
   const { action, id, name } = request;
   if (action === "create") {
     if (rooms.size >= 500) throw new RoomError("Der Server ist ausgelastet.", 503);
-    const host = { name: nameFor(name, []), avatar: checkedAvatar(request.avatar === undefined ? "A1" : request.avatar), token: key() };
+    const host = { name: nameFor(name, [], user), account: Boolean(user), avatar: checkedAvatar(request.avatar === undefined ? "A1" : request.avatar), token: key() };
     const room = { id: key(), players: [host], revision: 1, updated: Date.now(), message: "" };
     rooms.set(room.id, room);
     return { token: host.token, room: view(room, 0) };
@@ -150,7 +153,7 @@ export function handle(request, token) {
   if (!room) throw new RoomError("Raum nicht gefunden oder abgelaufen.", 404);
   if (action === "join") {
     if (room.game || room.players.length >= 4) throw new RoomError("Der Raum ist voll oder die Partie läuft bereits.");
-    const player = { name: nameFor(name, room.players), avatar: checkedAvatar(request.avatar === undefined ? "A1" : request.avatar), token: key() };
+    const player = { name: nameFor(name, room.players, user), account: Boolean(user), avatar: checkedAvatar(request.avatar === undefined ? "A1" : request.avatar), token: key() };
     room.players.push(player);
     room.updated = Date.now();
     room.revision++;
