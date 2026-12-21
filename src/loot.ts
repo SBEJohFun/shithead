@@ -12,10 +12,10 @@ export const lootTable: readonly { chance: number; prize: Prize }[] = [
   { chance: 7, prize: { crystals: 50 } },
   { chance: 4, prize: { crystals: 100 } },
   { chance: 2, prize: { crystals: 500 } },
-  { chance: 25, prize: { kind: "avatar" } },
-  { chance: 20, prize: { kind: "icon" } },
-  { chance: 8.5, prize: { kind: "deck" } },
-  { chance: 8.5, prize: { kind: "table" } },
+  { chance: 31, prize: { kind: "avatar" } },
+  { chance: 25, prize: { kind: "icon" } },
+  { chance: 3, prize: { kind: "deck" } },
+  { chance: 3, prize: { kind: "table" } },
 ];
 
 // Innerhalb eines Avatar-Gewinns entscheidet die Seltenheit.
