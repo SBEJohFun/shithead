@@ -87,3 +87,14 @@ test("Veralteter Stand beim Speichern wird neu gelesen, Fehler behalten die Änd
   assert.equal(store.pending, false);
   assert.equal(JSON.parse(state.text).accounts.max.xp, 5);
 });
+
+test("Alte Accounts bekommen neue Felder mit Standardwert, vorhandene Werte bleiben", async () => {
+  const old = { name: "KleinRene", hash: "x", level: 2, xp: 5, crystals: 0, boxes: 0, unlocked: [], selection: {}, stars: {} };
+  const { fetch } = github({ version: 1, accounts: { kleinrene: old }, sessions: {} });
+  const store = createStore({ env, fetch, log: quiet });
+  await store.load();
+  const account = store.data.accounts.kleinrene;
+  assert.equal(account.starter, null);
+  assert.equal(account.level, 2);
+  assert.equal(account.hash, "x");
+});

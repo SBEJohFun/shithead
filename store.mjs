@@ -102,6 +102,12 @@ export function createStore({ env = process.env, fetch = globalThis.fetch, delay
       if (!data || typeof data !== "object" || !data.accounts || !data.sessions) {
         throw new StoreError("Spielerdaten haben ein unbekanntes Format.");
       }
+      // Ältere Accounts bekommen neu eingeführte Felder mit Standardwert (z. B. starter: null aus #62).
+      for (const account of Object.values(data.accounts)) {
+        for (const [field, value] of Object.entries(accountDefaults())) {
+          if (!(field in account)) account[field] = value;
+        }
+      }
     },
     // Änderungen nur über change, damit sie gespeichert werden.
     change(update) {
