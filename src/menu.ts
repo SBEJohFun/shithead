@@ -1,3 +1,4 @@
+import { account, updateAccount } from "./account.js";
 import { showCosmetics } from "./cosmetics.js";
 import { enterRoom, stopOnline } from "./online.js";
 import { startGame, stopGame } from "./table.js";
@@ -34,15 +35,17 @@ function showPage() {
   const room = /^#raum(?:\/([A-Za-z0-9_-]{32}))?$/.exec(location.hash);
   const [page, title]: [HTMLElement, string] = room ? [lobby, "Mit Freunden"]
     : match ? [game, "Kartentisch"]
+    : location.hash === "#konto" ? [account, "Mein Konto"]
     : location.hash === "#bot" ? [difficulty, "Partie einrichten"]
     : ["#kosmetika", "#avatare"].includes(location.hash) ? [cosmetics, "Kosmetika"]
     : [home, "Hauptmenü"];
-  for (const section of [home, difficulty, cosmetics, game, lobby]) {
+  for (const section of [home, difficulty, cosmetics, game, lobby, account]) {
     section.hidden = section !== page;
   }
+  updateAccount(page);
   if (page === cosmetics) showCosmetics(location.hash === "#avatare");
   document.title = "Shithead – " + title;
-  if (location.hash) page.querySelector<HTMLElement>("a, input:checked:not([hidden] *)")?.focus({ preventScroll: true });
+  if (location.hash) page.querySelector<HTMLElement>(":is(a, input:checked, #sign-out, #login):not([hidden], [hidden] *)")?.focus({ preventScroll: true });
   window.scrollTo(0, 0);
 
   if (room) {

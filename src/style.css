@@ -613,12 +613,12 @@ button:disabled, input:disabled { cursor: default; }
 #lobby .note, #server-help { text-align: center; }
 #server-help { line-height: 1.5; }
 #join, #waiting, #server-help { display: grid; width: min(94%, 410px); gap: 12px; }
-#lobby input, #lobby select {
+#lobby input, #lobby select, #account input {
   position: static; opacity: 1; cursor: text; box-sizing: border-box;
   width: 100%; height: auto; padding: 14px; border-radius: 12px;
   color: inherit; background: #10251c; border: 1px solid #547461; font: inherit;
 }
-#lobby input:focus, #lobby select:focus { outline: 2px solid var(--primary); }
+#lobby input:focus, #lobby select:focus, #account input:focus { outline: 2px solid var(--primary); }
 #lobby button:disabled { opacity: .5; }
 #members { padding: 0; margin: 8px 0; list-style: none; }
 #members li { padding: 10px 0; border-bottom: 1px solid #335347; overflow-wrap: anywhere; }
@@ -937,4 +937,42 @@ body:has(#game:not([hidden])) { padding-bottom: 0; }
   #podium li { font-size: .8rem; gap: 2px; }
   #podium [data-place="4"] { padding: 2px; }
   #rematch { min-height: 36px; padding: 4px; }
+}
+
+#account-bar {
+  display: grid; gap: 8px; border-top: 1px solid #375448; padding-top: 12px;
+}
+#account-bar .note { overflow-wrap: anywhere; font-size: .8rem; }
+#sign-in, #sign-out { background: transparent; }
+#account:not([hidden]) { gap: clamp(10px, 3dvh, 26px); padding: 10px 0; grid-template-columns: minmax(0, 1fr); }
+#account-form, #account-server {
+  display: grid; gap: 16px; width: min(100%, 400px); padding: clamp(12px, 4vw, 22px);
+  background: #10251c; border: 1px solid #375448; border-radius: 20px;
+}
+#account [hidden], #logout-error:empty, #account-error:empty { display: none; }
+#account .categories { width: 100%; background: #0b1915; }
+#account .categories button { padding-inline: 5px; }
+#account label { display: grid; gap: 6px; font-size: .95rem; font-weight: 650; }
+#account small { color: var(--muted); font-weight: 400; }
+#account input { font-size: 1rem; background: #0b1915; padding: 11px 12px; }
+#account-error, #logout-error { color: #ffb5a7; font-size: .9rem; }
+#account-server { text-align: center; line-height: 1.45; }
+#account button:disabled, #sign-out:disabled { opacity: .7; }
+@media (max-height: 740px) {
+  #home:not([hidden]) { gap: 12px; padding-block: 8px; }
+  #account-form, #account-server { gap: 10px; padding: 12px; }
+  #account label { gap: 3px; }
+  #account:not([hidden]) { gap: 6px; padding-block: 4px; }
+  #account-title { font-size: 1.5rem; }
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  .home-actions, #account-bar { gap: 5px; }
+  #account-bar { padding-top: 5px; }
+  #account:not([hidden]) { grid-template-columns: 35% minmax(0, 1fr); align-content: center; }
+  #account-title { align-self: end; }
+  #account-form, #account-server { grid-area: 1 / 2 / 3; gap: 6px; padding: 8px; }
+  #account-form label { display: grid; grid-template-columns: 44% 1fr; align-items: center; font-size: .85rem; }
+  #account-form input { grid-area: 1 / 2 / 3; min-width: 0; }
+  #account-form small { grid-column: 1; font-size: .72rem; }
+  #account-server { font-size: .85rem; }
 }

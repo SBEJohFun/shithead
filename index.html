@@ -29,8 +29,50 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 2 6 6 2-6 2-2 6-2-6-5-2 5-2ZM18 2v6m-3-3h6m-2 10v6m-3-3h6"/></svg>
           Kosmetika
         </a>
+        <div id="account-bar">
+          <a id="sign-in" href="#konto">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 7 0 0 1 16 0v2"/></svg>
+            Anmelden
+          </a>
+          <p id="account-status" class="note" role="status">Als Gast wird dein Fortschritt nicht gespeichert.</p>
+          <button id="sign-out" hidden>Abmelden</button>
+          <p id="logout-error" role="alert"></p>
+        </div>
       </nav>
       <a id="resume" class="back-link" hidden>Zurück zum Spielraum</a>
+    </section>
+
+    <section id="account" class="menu" aria-labelledby="account-title" hidden>
+      <h1 id="account-title">Mein Konto</h1>
+      <div id="account-server" hidden>
+        <p>Auf GitHub Pages spielst du als Gast. Zum Anmelden oder Registrieren öffne das Spiel auf einem Server.</p>
+        <a class="primary" href="https://shithead-sbe.onrender.com/#konto">Online anmelden</a>
+        <a href="http://localhost:8000/#konto">Lokalen Server öffnen</a>
+        <p class="note">Lokal muss der Spielserver auf diesem Gerät laufen. Jedes Konto gilt nur auf dem jeweiligen Server.</p>
+      </div>
+      <form id="account-form" method="post" autocomplete="off" hidden>
+        <div class="categories" role="group" aria-label="Kontoaktion">
+          <button type="button" id="login" aria-pressed="true">Anmelden</button>
+          <button type="button" id="register" aria-pressed="false">Registrieren</button>
+        </div>
+        <label>Benutzername
+          <input id="username" required autocomplete="username" autocapitalize="none" spellcheck="false">
+          <small id="name-rule" hidden>3–16 Zeichen · A–Z, ÄÖÜ, ß, 0–9, . _ -</small>
+        </label>
+        <label>Passwort
+          <input id="password" type="password" required autocomplete="current-password">
+          <small id="password-rule" hidden>6–10 Zeichen</small>
+        </label>
+        <label id="repeat" hidden>Passwort wiederholen
+          <input id="confirmation" type="password" autocomplete="new-password" required disabled>
+        </label>
+        <p id="account-error" role="alert"></p>
+        <button id="account-submit" class="primary">Anmelden</button>
+      </form>
+      <div>
+        <a class="back-link" href="#menue">← Als Gast weiterspielen</a>
+        <p class="note">Ohne Konto wird dein Fortschritt nicht gespeichert.</p>
+      </div>
     </section>
 
     <section id="cosmetics" class="menu" aria-labelledby="cosmetics-title" hidden>
@@ -90,7 +132,7 @@
         <label for="nickname">Dein Name</label>
         <input id="nickname" required maxlength="20" placeholder="Spielername" autocomplete="nickname">
         <button id="join-button" class="primary">Raum erstellen</button>
-        <p class="note">2–4 Personen · Ohne Anmeldung</p>
+        <p class="note">2–4 Personen · Auch als Gast spielbar</p>
       </form>
       <div id="waiting" hidden>
         <label id="address-label" for="address" hidden>WLAN- oder LAN-Adresse des Laptops</label>
