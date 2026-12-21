@@ -119,6 +119,9 @@ test("Katalog enthält alle Avatare und Decks mit eindeutigen IDs und Preisen", 
   assert.equal(item("A1").rarity, "gewöhnlich");
   assert.equal(item("classic").free, true);
   assert.equal(item("sakura").kind, "deck");
+  assert.equal(item("anthrazit").kind, "background");
+  assert.equal(item("standard").kind, "table");
+  assert.ok(!kinds.includes("icon")); // Profil-Icons sind Avatare (#82)
 });
 
 test("Auswahl nimmt nur freigeschaltete Gegenstände an", async () => {

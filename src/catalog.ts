@@ -2,7 +2,8 @@
 // Seltenheiten und Preise sind ein Vorschlag und werden mit dem Product Owner abgestimmt.
 import { sets } from "./avatars.js";
 
-export type Kind = "avatar" | "deck" | "table" | "icon";
+// background: Boden rund um den Tisch (#71), table: Tischoberfläche (#56). Profil-Icons sind Avatare (#82).
+export type Kind = "avatar" | "deck" | "background" | "table";
 export type Rarity = "gewöhnlich" | "selten" | "episch" | "legendär";
 
 export interface Item {
@@ -14,10 +15,10 @@ export interface Item {
   free?: boolean; // gehört jedem Account ohne Freischalten
 }
 
-export const kinds: readonly Kind[] = ["avatar", "deck", "table", "icon"];
+export const kinds: readonly Kind[] = ["avatar", "deck", "background", "table"];
 export const rarities: readonly Rarity[] = ["gewöhnlich", "selten", "episch", "legendär"];
 export const avatarPrices: Record<Rarity, number> = { "gewöhnlich": 100, "selten": 200, "episch": 350, "legendär": 500 };
-const premium = 1000; // Kartendecks und Hintergründe
+const premium = 1000; // Kartendecks, Hintergründe und Tischskins
 
 // Waldclub gewöhnlich. In den Pixelgruppen ist das Original (B1 … B10) legendär,
 // die Varianten a und b sind selten, c und d episch.
@@ -38,12 +39,15 @@ const decks: Item[] = [
     .map(([id, name]) => ({ id, kind: "deck" as const, name, rarity: "legendär" as const, price: premium })),
 ];
 
-// Weitere Hintergründe kommen mit #56, Profil-Icons mit #67.
+// Weitere Böden kommen mit #71, weitere Tischskins mit #56.
+const backgrounds: Item[] = [
+  { id: "anthrazit", kind: "background", name: "Anthrazit", rarity: "gewöhnlich", price: 0, free: true },
+];
 const tables: Item[] = [
   { id: "standard", kind: "table", name: "Standard", rarity: "gewöhnlich", price: 0, free: true },
 ];
 
-export const catalog: readonly Item[] = [...avatars, ...decks, ...tables];
+export const catalog: readonly Item[] = [...avatars, ...decks, ...backgrounds, ...tables];
 const byId = new Map(catalog.map(item => [item.id, item]));
 
 export function item(id: unknown): Item | undefined {

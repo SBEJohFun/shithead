@@ -21,15 +21,16 @@ test("Die Gewinntabelle ergibt zusammen 100 Prozent", () => {
 
 test("Würfe treffen Kristalle, Avatare, Decks und Doppelte richtig", () => {
   assert.deepEqual(rollLoot([], fixed(0)), { crystals: 10 });
-  assert.deepEqual(rollLoot([], fixed(0.99)), { crystals: emptyKindCrystals }); // Hintergründe gibt es noch keine
+  assert.deepEqual(rollLoot([], fixed(0.99)), { crystals: emptyKindCrystals }); // Tischskins gibt es noch keine
+  assert.deepEqual(rollLoot([], fixed(0.95)), { crystals: emptyKindCrystals }); // Böden auch nicht
   const avatar = rollLoot([], fixed(0.5, 0, 0));
   assert.equal(avatar.item.kind, "avatar");
   assert.equal(avatar.item.rarity, "gewöhnlich");
   assert.equal(avatar.duplicate, false);
-  const deck = rollLoot([], fixed(0.95, 0));
+  const deck = rollLoot([], fixed(0.92, 0));
   assert.equal(deck.item.kind, "deck");
   assert.notEqual(deck.item.id, "classic");
-  const twice = rollLoot([deck.item.id], fixed(0.95, 0));
+  const twice = rollLoot([deck.item.id], fixed(0.92, 0));
   assert.deepEqual(twice, { item: deck.item, duplicate: true, crystals: item(deck.item.id).price / 2 });
 });
 
@@ -42,9 +43,9 @@ test("Über viele Würfe passen die Anteile grob zur Tabelle", () => {
     if ("item" in loot) loot.item.kind === "avatar" ? avatars++ : rare++;
     else crystals++;
   }
-  assert.ok(Math.abs(avatars / runs - 0.31) < 0.015);
-  assert.ok(Math.abs(rare / runs - 0.03) < 0.006); // nur Decks, Icons und Hintergründe fehlen noch
-  assert.ok(Math.abs(crystals / runs - 0.66) < 0.015); // Kristalle plus Ersatz für Icons und Hintergründe
+  assert.ok(Math.abs(avatars / runs - 0.53) < 0.015);
+  assert.ok(Math.abs(rare / runs - 0.03) < 0.006); // nur Decks, Böden und Tischskins fehlen noch
+  assert.ok(Math.abs(crystals / runs - 0.44) < 0.015); // Kristalle plus Ersatz für Böden und Tischskins
 });
 
 test("Lootbox öffnen bucht auf dem Account und braucht eine Box", async () => {
@@ -57,7 +58,7 @@ test("Lootbox öffnen bucht auf dem Account und braucht eine Box", async () => {
   assert.deepEqual(first.loot, { crystals: 100 });
   assert.equal(first.account.crystals, 100);
   assert.equal(first.account.boxes, 1);
-  const second = accounts.openBox(session, fixed(0.95, 0));
+  const second = accounts.openBox(session, fixed(0.92, 0));
   assert.equal(second.loot.item.kind, "deck");
   assert.ok(second.account.unlocked.includes(second.loot.item.id));
   assert.equal(second.account.boxes, 0);
