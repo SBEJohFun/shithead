@@ -64,7 +64,9 @@ test("Fehlversuche bremsen das Anmelden", async () => {
 test("Räume übernehmen den Namen eingeloggter Spieler", async () => {
   const { accounts } = setup();
   await accounts.register({ name: "Rene", password: "geheim1" });
-  const user = accounts.user((await accounts.login({ name: "Rene", password: "geheim1" })).session);
+  const session = (await accounts.login({ name: "Rene", password: "geheim1" })).session;
+  accounts.chooseStarter(session, { avatar: "A1" });
+  const user = accounts.user(session);
   const host = handle({ action: "create", name: "Fake" }, undefined, user);
   assert.deepEqual(host.room.names, ["Rene"]);
   const guest = handle({ action: "join", id: host.room.id, name: "Gast" });
@@ -92,8 +94,11 @@ test("Server setzt ein HttpOnly-Sitzungscookie und erkennt es wieder", { timeout
   assert.match(header, /SameSite=Lax/);
   const cookie = header.split(";")[0];
   assert.equal((await (await send("/api/account", { action: "me" }, cookie)).json()).account.name, "Lisa");
+  assert.match((await (await send("/api/room", { action: "create" }, cookie)).json()).error, /Startavatar/);
+  assert.equal((await (await send("/api/account", { action: "starter", avatar: "A6" }, cookie)).json()).account.starter, "A6");
   const room = await (await send("/api/room", { action: "create", name: "egal" }, cookie)).json();
   assert.deepEqual(room.room.names, ["Lisa"]);
+  assert.deepEqual(room.room.avatars, ["A6"]);
   const wrong = await send("/api/account", { action: "login", name: "Lisa", password: "falsch1" });
   assert.equal(wrong.status, 401);
   assert.match((await wrong.json()).error, /falsch/);
@@ -123,13 +128,12 @@ test("Auswahl nimmt nur freigeschaltete Gegenstände an", async () => {
   assert.throws(() => accounts.select(session, { kind: "deck", id: "sakura" }), { status: 403 });
   assert.throws(() => accounts.select(session, { kind: "deck", id: "A1" }), /Unbekannt/);
   assert.throws(() => accounts.select("falsch", { kind: "deck", id: "classic" }), { status: 401 });
-  // Ohne Startavatar ist der Waldclub offen, Pixel-Avatare nicht.
-  assert.equal(accounts.select(session, { kind: "avatar", id: "A3" }).selection.avatar, "A3");
-  assert.throws(() => accounts.select(session, { kind: "avatar", id: "B6a" }), { status: 403 });
+  // Ohne Startavatar ist kein Avatar wählbar, auch nicht aus dem Waldclub.
+  assert.throws(() => accounts.select(session, { kind: "avatar", id: "A3" }), { status: 403 });
+  // Eine Lootbox vor dem Startavatar verhindert die Startwahl nicht.
   store.change(data => { data.accounts.sammler.unlocked.push("B6a", "sakura"); });
-  // Eine Lootbox vor dem Startavatar sperrt den Waldclub noch nicht.
-  assert.equal(accounts.select(session, { kind: "avatar", id: "A3" }).selection.avatar, "A3");
   accounts.chooseStarter(session, { avatar: "A5" });
+  assert.equal(accounts.select(session, { kind: "avatar", id: "A5" }).selection.avatar, "A5");
   assert.equal(accounts.select(session, { kind: "avatar", id: "B6a" }).selection.avatar, "B6a");
   assert.throws(() => accounts.select(session, { kind: "avatar", id: "A3" }), { status: 403 });
   assert.equal(accounts.select(session, { kind: "deck", id: "sakura" }).selection.deck, "sakura");
@@ -146,22 +150,23 @@ test("Räume nehmen von eingeloggten Spielern nur freigeschaltete Avatare an", a
   assert.deepEqual(host.room.avatars, ["B2"]);
   assert.throws(() => handle({ action: "create", avatar: "B3" }, undefined, user), /freigeschaltet/);
   const guest = handle({ action: "join", id: host.room.id, name: "Gast", avatar: "B3" });
-  assert.deepEqual(guest.room.avatars, ["B2", "B3"]);
+  assert.deepEqual(guest.room.avatars, ["B2", "A1"]);
   // Kein 403: Das würde den Spieler im Browser aus dem Raum werfen.
   assert.throws(() => handle({ action: "avatar", id: host.room.id, avatar: "A1" }, host.token), { status: 400 });
+  // Gäste bleiben beim ersten Waldclub-Avatar.
+  assert.deepEqual(handle({ action: "state", id: host.room.id }, guest.token).room.avatars, ["B2", "A1"]);
 });
 
 test("Der Startavatar ist einmalig aus dem Waldclub wählbar und danach endgültig", async () => {
   const { store, accounts } = setup();
   const { session, account } = await accounts.register({ name: "Neuling", password: "geheim1" });
   assert.equal(account.starter, null);
-  accounts.select(session, { kind: "avatar", id: "A2" });
+  assert.throws(() => accounts.select(session, { kind: "avatar", id: "A2" }), { status: 403 });
   assert.throws(() => accounts.chooseStarter(session, { avatar: "B1" }), /Waldclub/);
   assert.throws(() => accounts.chooseStarter("fremd", { avatar: "A7" }), { status: 401 });
   const chosen = accounts.chooseStarter(session, { avatar: "A7" });
   assert.equal(chosen.starter, "A7");
   assert.deepEqual(chosen.unlocked, ["A7"]);
-  // Die alte Auswahl A2 ist jetzt gesperrt und wird ersetzt.
   assert.equal(chosen.selection.avatar, "A7");
   assert.throws(() => accounts.chooseStarter(session, { avatar: "A8" }), { status: 409 });
   assert.throws(() => accounts.select(session, { kind: "avatar", id: "A2" }), { status: 403 });

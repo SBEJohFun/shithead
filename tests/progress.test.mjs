@@ -84,6 +84,7 @@ test("Online-Partien vergeben Punkte an eingeloggte Spieler nach Platz", async t
   const { accounts, session } = await setup();
   setRewarder((user, place, players) => accounts.reward(user, "online", place, players));
   t.after(() => setRewarder(undefined));
+  accounts.chooseStarter(session, { avatar: "A1" });
   const user = accounts.user(session);
   const host = handle({ action: "create" }, undefined, user);
   const id = host.room.id;
