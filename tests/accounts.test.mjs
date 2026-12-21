@@ -177,3 +177,25 @@ test("Der Startavatar ist einmalig aus dem Waldclub wählbar und danach endgült
   assert.deepEqual(handle({ action: "create" }, undefined, accounts.user(session)).room.avatars, ["A7"]);
   assert.equal(store.data.accounts.neuling.starter, "A7");
 });
+
+test("Avatare lassen sich für je 100 Kristalle bis drei Sterne aufwerten", async () => {
+  const { store, accounts } = setup();
+  const { session } = await accounts.register({ name: "Sterni", password: "geheim1" });
+  accounts.chooseStarter(session, { avatar: "A3" });
+  assert.throws(() => accounts.upgrade(session, { avatar: "A3" }), /100 Kristalle/);
+  store.change(data => { data.accounts.sterni.crystals = 350; });
+  assert.throws(() => accounts.upgrade(session, { avatar: "B1" }), { status: 403 });
+  assert.throws(() => accounts.upgrade(session, { avatar: "sakura" }), /Unbekannter/);
+  assert.throws(() => accounts.upgrade("fremd", { avatar: "A3" }), { status: 401 });
+  for (let star = 1; star <= 3; star++) {
+    const account = accounts.upgrade(session, { avatar: "A3" });
+    assert.equal(account.stars.A3, star);
+    assert.equal(account.crystals, 350 - star * 100);
+  }
+  assert.throws(() => accounts.upgrade(session, { avatar: "A3" }), /3 Sterne/);
+  assert.equal(store.data.accounts.sterni.crystals, 50);
+  // Alle am Tisch sehen die Stufe, Gäste haben keine Sterne.
+  const host = handle({ action: "create" }, undefined, accounts.user(session));
+  const guest = handle({ action: "join", id: host.room.id, name: "Gast" });
+  assert.deepEqual(guest.room.stars, [3, 0]);
+});

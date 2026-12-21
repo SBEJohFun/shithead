@@ -59,8 +59,10 @@ function view(room, seat) {
   const names = players.map(p => p.name);
   const avatars = players.map(p => p.avatar);
   const accounts = players.map(p => Boolean(p.user));
+  // Sternstufe des gezeigten Avatars (#65), für Gäste 0.
+  const stars = players.map(p => p.user?.stars?.[p.avatar] ?? 0);
   return {
-    id, revision, seat, names, avatars, accounts, message,
+    id, revision, seat, names, avatars, accounts, stars, message,
     reward: room.rewards?.[seat],
     // Verdeckte Hände verraten auch nach dem Zug keine Kartenpositionen.
     played: hidePositions(room, seat),
