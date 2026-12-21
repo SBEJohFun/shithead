@@ -1,10 +1,13 @@
 // Accounts (#59): Registrieren, Anmelden, Abmelden. Daten liegen im Store aus #58.
 // Passwörter nur als scrypt-Hash mit Salt. Das Cookie enthält nur einen zufälligen Sitzungsschlüssel,
 // im Store steht davon nur der SHA-256-Hash.
-import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, randomInt, scrypt, timingSafeEqual } from "node:crypto";
 import { accountDefaults } from "./store.mjs";
 import { item, owns } from "./dist/src/catalog.js";
 import { addXp, xpForLevel, xpReward } from "./dist/src/progress.js";
+import { rollLoot } from "./dist/src/loot.js";
+
+const secureRandom = () => randomInt(2 ** 47) / 2 ** 47;
 
 // Partien gegen Bots laufen im Browser. Der Server prüft nur Plausibilität (#63):
 // Ticket vom Start, Mindest- und Höchstdauer, Platz im gültigen Bereich, Tageslimit.
@@ -252,6 +255,20 @@ export function createAccounts(store, { now = Date.now } = {}) {
       if (typeof key !== "string" || !key) return;
       const hash = hashSession(key);
       if (store.data.sessions[hash]) store.change(data => { delete data.sessions[hash]; });
+    },
+
+    // Lootbox öffnen (#64): Der Server würfelt und speichert sofort, der Browser zeigt nur an.
+    openBox(key, random = secureRandom) {
+      const account = store.data.accounts[signedIn(key)];
+      if (!(account.boxes > 0)) throw new AccountError("Du hast keine ungeöffnete Lootbox.", 409);
+      const loot = rollLoot(account.unlocked, random);
+      store.change(() => {
+        account.boxes--;
+        if (loot.crystals) account.crystals += loot.crystals;
+        if (loot.item && !loot.duplicate) account.unlocked.push(loot.item.id);
+      });
+      void store.flush();
+      return { account: publicAccount(account), loot };
     },
 
     select(key, request) {
