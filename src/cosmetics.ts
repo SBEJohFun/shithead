@@ -1,4 +1,5 @@
-import { avatarId, sets } from "./avatars.js";
+import { framed, refreshStars, showStars, starRow } from "./stars.js";
+import { avatarId, avatarLook, sets } from "./avatars.js";
 import { catalog, item, owns } from "./catalog.js";
 import { player, selectItem } from "./inventory.js";
 
@@ -35,7 +36,7 @@ toggle.checked = motion === null ? !reduced.matches : motion === "on";
 
 function refresh(img: HTMLImageElement) {
   const id = img.dataset.avatar!;
-  const size = img.classList.contains("portrait") ? 240 : 96;
+  const size = img.closest(".portrait") ? 240 : 96;
   img.src = "./avatars/" + (toggle.checked ? size + "/" + id + ".gif" : id + ".svg");
 }
 
@@ -52,7 +53,12 @@ export function avatarImage(id: string, large = false) {
   return img;
 }
 
+export function styledAvatar(id: string, level = avatarLook(player, id), large = false) {
+  return framed(avatarImage(id, large), level);
+}
+
 function refreshMotion() {
+  refreshStars();
   document.querySelectorAll<HTMLImageElement>("img[data-avatar]").forEach(refresh);
 }
 
@@ -142,6 +148,9 @@ export function decorateItem(button: HTMLButtonElement, id: string) {
 }
 
 function buildGallery() {
+  showStars(myAvatar, () => avatarImage(myAvatar, true));
+  document.querySelector("#cosmetics-title .star-row")?.remove();
+  if (player) document.querySelector("#cosmetics-title")!.prepend(starRow(myAvatar, 1, 1, 96));
   if (!player) {
     const guest = document.createElement("p");
     guest.className = "guest-look";
@@ -151,9 +160,14 @@ function buildGallery() {
   }
   avatarGroups(gallery, myAvatar, (id, name) => {
     const button = document.createElement("button");
-    button.append(avatarImage(id, true), name);
+    button.append(styledAvatar(id, undefined, true), name);
     button.setAttribute("aria-pressed", String(myAvatar === id));
     if (decorateItem(button, id)) {
+      const reached = player?.stars?.[id] ?? 0;
+      const active = avatarLook(player, id);
+      button.querySelector(".look-details")!.remove();
+      button.append(starRow(id, reached));
+      button.setAttribute("aria-label", name + ", Stufe " + reached + ", aktives Design " + active);
       button.onclick = async () => {
         if (id === myAvatar) return;
         try {
@@ -175,6 +189,7 @@ export function showCosmetics(category: boolean | "floor") {
     document.getElementById(tab.getAttribute("aria-controls")!)!.hidden = !active;
   }
   if (category === true) buildGallery();
+  else document.getElementById("star-wallet")!.hidden = true;
 }
 
 for (const tab of tabs) tab.onclick = () => {

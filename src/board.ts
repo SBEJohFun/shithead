@@ -52,6 +52,11 @@ export type RoomView = {
   reward?: Reward; // eigene Erfahrungspunkte nach der Partie (#63)
 };
 
+// RoomView.stars folgt der Lobby, das Spielfeld beginnt beim eigenen Sitz.
+export function seatLevelsFor(room: RoomView) {
+  return room.names.map((_, i) => room.stars?.[(room.seat + i) % room.names.length] ?? 0);
+}
+
 export function skipMessage(count: number) {
   return count === 1 ? " Nächster Platz setzt aus." : " Die nächsten " + count + " Plätze setzen aus.";
 }

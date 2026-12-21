@@ -1,7 +1,7 @@
 import { player, selectItem } from "./inventory.js";
 import { owns } from "./catalog.js";
-import { deckPicker, avatarGroups, avatarImage, myAvatar, myDeck, decorateItem } from "./cosmetics.js";
-import type { RoomView } from "./board.js";
+import { deckPicker, avatarGroups, avatarImage, styledAvatar, myAvatar, myDeck, decorateItem } from "./cosmetics.js";
+import { seatLevelsFor, type RoomView } from "./board.js";
 import { showOpening } from "./opening.js";
 import { showRemote, showRound } from "./table.js";
 import { announceReward } from "./reward.js";
@@ -23,7 +23,7 @@ function pickAvatar(current: string, select: (id: string) => void) {
   const options = get("picker-options");
   avatarGroups(options, current, (id, name) => {
     const button = document.createElement("button");
-    button.append(avatarImage(id), name);
+    button.append(styledAvatar(id), name);
     button.setAttribute("aria-pressed", String(current === id));
     if (!decorateItem(button, id)) return button;
     button.onclick = () => {
@@ -97,7 +97,7 @@ export function enterRoom(id: string) {
     const canChoose = !!player && (!room || !!room.accounts?.[room.seat]);
     choose.hidden = !canChoose;
     get("guest-look").hidden = canChoose;
-    if (canChoose) choose.replaceChildren(avatarImage(avatar), "Avatar wählen");
+    if (canChoose) choose.replaceChildren(styledAvatar(avatar, room?.stars?.[room.seat]), "Avatar wählen");
     else get("guest-look").replaceChildren(avatarImage("A1"), "Fiete · Eigener Avatar mit Account");
     get("waiting").hidden = !room;
     get("lobby-title").textContent = room ? "Dein Spielraum" : id ? "Einladung annehmen" : "Mit Freunden spielen";
@@ -133,7 +133,7 @@ export function enterRoom(id: string) {
       const role = document.createElement("small");
       role.textContent = [i === 0 ? "Gastgeber" : "", i === room!.seat ? "Du" : ""].filter(Boolean).join(" · ");
       label.append(role);
-      row.append(avatarImage(room!.avatars[i]), label);
+      row.append(styledAvatar(room!.avatars[i], room!.stars?.[i] ?? 0), label);
       return row;
     }));
     start.hidden = room.seat !== 0;
@@ -181,7 +181,7 @@ export function enterRoom(id: string) {
     return showRemote(state, next.seat === 0, next.message, move => {
       if (move === "restart") void send("start");
       else void send("move", { move });
-    }, consecutive ? next.played : undefined);
+    }, seatLevelsFor(next), consecutive ? next.played : undefined);
   }
 
   async function send(action: string, extra: object = {}) {

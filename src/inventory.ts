@@ -1,7 +1,8 @@
 import { item, owns } from "./catalog.js";
 import type { Loot } from "./loot.js";
+import type { AvatarLevels } from "./avatars.js";
 
-export interface Player {
+export interface Player extends AvatarLevels {
   name: string;
   level: number;
   xp: number;
@@ -37,7 +38,7 @@ export async function waitForInventory() {
   await pending?.catch(() => undefined);
 }
 
-async function change(body: { action: string; avatar?: string; kind?: string; id?: string }) {
+async function change(body: { action: string; avatar?: string; stars?: number; kind?: string; id?: string }) {
   if (!player) throw new Error("Bitte melde dich erneut an.");
   if (pending) throw new Error("Bitte warte, bis die Auswahl gespeichert ist.");
   const name = player.name;
@@ -79,4 +80,12 @@ export async function openBox(): Promise<Loot> {
 
 export async function buyItem(id: string) {
   await change({ action: "buy", id });
+}
+
+export async function upgradeAvatar(avatar: string) {
+  await change({ action: "upgrade", avatar });
+}
+
+export async function chooseLook(avatar: string, stars: number) {
+  await change({ action: "look", avatar, stars });
 }

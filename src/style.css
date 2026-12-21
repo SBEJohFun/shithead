@@ -1082,7 +1082,7 @@ body:has(#game:not([hidden])) { padding-bottom: 0; }
 
 /* looks */
 /* Gleicher gestufter Rahmen für alle Vorschauen und beide Auswahldialoge. */
-:where(.avatar-options, .deck-options, #floors, #shop) {
+:where(.avatar-options, .deck-options, #floors, #shop, #cosmetics) {
   --corners: polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,
     calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,
     100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),
@@ -1350,10 +1350,10 @@ svg.gem { width: 1.15em; height: 1.3em; }
 #shop h1, .wallet { display: flex; align-items: center; gap: .38em; }
 #shop h1 { font-size: clamp(32px, 5.2dvh, 54px); font-weight: 850; }
 #shop .merchant { width: 1.5em; height: 1.5em; }
-.wallet, #offers article {
+.wallet:not([hidden]), #offers article, #star-panel {
   position: relative; isolation: isolate; background: #695684; clip-path: var(--corners);
 }
-.wallet::before, #offers article::before {
+.wallet::before, #offers article::before, #star-panel::before {
   content: ""; position: absolute; z-index: -1; inset: 2px; clip-path: var(--corners);
   background: radial-gradient(ellipse at 50% 30%, #50396f, #241d39 78%);
 }
@@ -1426,4 +1426,129 @@ svg.gem { width: 1.15em; height: 1.3em; }
 @media (max-height: 760px) {
   #home:not([hidden]) { gap: 15px; padding-block: 18px; }
   #home .play { min-height: 44px; padding-block: 6px; }
+}
+
+/* Avatar-Aufwertung (#85) */
+.star-row { display: flex; justify-content: center; gap: 3px; pointer-events: none; }
+.star-row img { width: clamp(20px, 3.2dvh, 32px); height: auto; aspect-ratio: 8/7; image-rendering: pixelated; }
+.star-row .empty-star { filter: brightness(0) invert(74%) sepia(20%) saturate(750%) hue-rotate(218deg); opacity: .65; }
+.star-frame {
+  position: relative; display: inline-grid; place-items: center; font-style: normal;
+  aspect-ratio: 1; background: #231936; border-radius: 12%;
+  box-shadow: inset 0 0 0 2px var(--rim), 0 0 8px var(--halo);
+}
+[data-level="1"] { --rim: #c8c9ea; --halo: #a89dfe44; }
+[data-level="2"] { --rim: #ffbf3b; --halo: #ffb73355; }
+[data-level="3"] { --rim: #49e8fe; --halo: #36e9f977; }
+.star-frame::before {
+  content: ""; position: absolute; inset: -2%; border-radius: 12%;
+  border: max(2px, .19em) solid var(--rim);
+  clip-path: polygon(0 0,25% 0,25% 25%,75% 25%,75% 0,100% 0,100% 25%,75% 25%,75% 75%,100% 75%,100% 100%,75% 100%,75% 75%,25% 75%,25% 100%,0 100%,0 75%,25% 75%,25% 25%,0 25%);
+}
+.star-art { position: absolute; width: 85%; height: 85%; object-fit: contain; }
+.star-art[data-avatar^="B"] { image-rendering: pixelated; }
+.star-frame .star-row { position: absolute; bottom: -9%; width: 100%; gap: 0; }
+.star-frame .star-row img { width: 31%; min-width: 8px; max-width: 36px; }
+#cosmetic-titlebar { display: grid; width: 100%; grid-template-columns: 1fr auto 1fr; align-items: center; }
+#cosmetic-titlebar .back-link { justify-self: start; padding-inline: 0; }
+#cosmetics-title { grid-column: 2; display: flex; align-items: center; gap: .22em; }
+#cosmetics-title .star-row img { width: 1.45em; }
+#cosmetics:has(#avatars[hidden]) #cosmetics-title .star-row { display: none; }
+#star-wallet[hidden] { display: none; }
+#cosmetics:has(#star-panel:not([hidden])) { gap: clamp(7px, 1.65dvh, 18px); padding: 12px 0; }
+#avatars:has(#star-panel:not([hidden])):not([hidden]) {
+  width: 100%; display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: center;
+}
+#avatar-grid { min-width: 0; }
+#avatars .motion-option { grid-column: 1 / -1; margin: 0 auto; }
+#avatars #avatar-grid .avatar-options.pixel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#avatar-grid .avatar-options.pixel .portrait { width: min(10vw, 12dvh, 123px); }
+#avatar-grid .avatar-options:not(.pixel) .portrait { width: min(7vw, 9dvh, 88px); }
+#avatars #avatar-grid button.look { gap: 6px; padding: 10px 2px; }
+#avatar-grid button.look > .star-frame .star-row { display: none; }
+#avatar-grid .pixel button.look > .star-row img { width: clamp(26px, 4dvh, 39px); }
+#avatar-grid button.look > .star-row { max-width: 95%; }
+#avatar-grid .star-row img { min-width: 0; }
+#star-panel:not([hidden]) {
+  display: grid; justify-items: center; text-align: center; width: 100%; min-width: 0;
+  gap: clamp(4px, .8dvh, 9px); padding: clamp(12px, 2dvh, 22px); background: #9870be;
+}
+#star-panel h2 { font-size: clamp(22px, 3.4dvh, 34px); }
+#star-preview { padding-bottom: 1.2dvh; }
+#star-preview .portrait { width: clamp(86px, 15dvh, 155px); }
+#star-panel img[data-avatar^="B"] { image-rendering: pixelated; }
+#star-active, #star-count { font-weight: 700; }
+#star-active { color: var(--primary); }
+#star-options {
+  width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px; margin-block: 4px;
+}
+#star-options button {
+  position: relative; background: #231933; flex-direction: column; border: 2px solid #8165a5;
+  gap: 8px; padding: 7px 1px 5px; font-size: clamp(11px, 1.55dvh, 15px);
+}
+#star-options .portrait { width: min(95%, 7dvh, 82px); }
+#star-options button[aria-pressed=true] { border-color: var(--primary); color: var(--primary); }
+#star-options button[aria-pressed=true]::after, #star-options button:disabled::after {
+  content: "✓"; position: absolute; top: -5px; right: -4px; background: var(--primary);
+  color: #11201a; width: 19px; line-height: 19px; border-radius: 5px; font-weight: 900;
+}
+#star-options button:disabled::after { content: "🔒"; background: #352547; }
+#star-options button:disabled { color: #cbbedc; filter: none; }
+#upgrade { width: 100%; }
+#upgrade:disabled { background: #453958; color: #eee5ff; filter: none; }
+#star-hint, #star-error { font-size: .88rem; color: #dcc8f5; }
+#star-error { color: #ffb5ab; }
+#star-error:empty { display: none; }
+@media (max-width: 760px) {
+  #avatars:has(#star-panel:not([hidden])):not([hidden]) { grid-template-columns: 100%; width: min(100%, 500px); }
+  #avatar-grid .avatar-options.pixel .portrait { width: min(17vw, 85px); }
+  #avatar-grid .star-row { gap: 0; }
+  #avatar-grid .star-row img { width: min(5vw, 22px); }
+  #avatars #avatar-grid button.look { font-size: .75rem; padding: 6px 1px; gap: 4px; }
+  #star-wallet { padding: 8px; font-size: .75rem; white-space: nowrap; }
+  #cosmetic-titlebar { grid-template-columns: 1fr auto; }
+  #cosmetic-titlebar h1 { grid-column: 1; grid-row: 1; justify-self: start; }
+  #cosmetic-titlebar .back-link { grid-column: 2; grid-row: 1; justify-self: end; font-size: .82rem; }
+  #cosmetic-titlebar:has(#star-wallet:not([hidden])) .back-link { grid-area: 2 / 1; justify-self: start; }
+  #star-wallet { grid-area: 2 / 2; }
+  #avatar-grid .pixel button.look > .star-row img { width: min(8vw, 29px); }
+  #avatars #avatar-grid .avatar-options:not(.pixel) { grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); }
+  #avatar-grid .avatar-options:not(.pixel) .portrait { width: min(14vw, 58px); }
+  #star-options { gap: 5px; }
+  #star-panel:not([hidden]) { padding: 12px; }
+}
+
+/* Sternflug, Feier und Aura der dritten Stufe (#85) */
+.fx-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 500; }
+.fx-star { position: absolute; width: 96px; height: 84px; left: -48px; top: -42px; transform-style: preserve-3d; }
+.fx-star img { position: absolute; inset: 0; width: 100%; image-rendering: pixelated; }
+.fx-bit { position: absolute; width: 5px; height: 5px; margin: -2px; }
+.star-aura { position: absolute; inset: -6%; container-type: size; pointer-events: none; border-radius: 12%; }
+.star-aura::before {
+  content: ""; position: absolute; inset: 8%; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 45%, transparent), transparent);
+  animation: aura-glow 2.6s ease-in-out infinite;
+}
+.star-aura i {
+  position: absolute; left: var(--x); width: max(2px, 5cqw); aspect-ratio: 1; background: var(--c);
+  box-shadow: 0 0 3px var(--c); animation: aura-rise 2.9s linear var(--d) infinite;
+}
+.star-aura[data-motion="fall"] i { animation-name: aura-fall; }
+.star-aura[data-motion="orbit"] i { left: 50%; top: 50%; margin: -2.5cqw; animation: aura-orbit 4.2s linear var(--d) infinite; }
+.star-aura[data-motion="flash"] i { top: calc(100% - var(--x)); animation: aura-flash 1.9s steps(2) var(--d) infinite; }
+.star-frame > .star-art { z-index: 1; }
+.star-frame > .star-row { z-index: 2; }
+@keyframes aura-glow { 50% { opacity: .45; transform: scale(1.08); } }
+@keyframes aura-rise { from { top: 92%; opacity: 0; } 20% { opacity: 1; } to { top: -4%; opacity: 0; transform: translateX(4cqw); } }
+@keyframes aura-fall { from { top: -4%; opacity: 0; } 20% { opacity: 1; } to { top: 92%; opacity: 0; transform: translateX(-5cqw) rotate(180deg); } }
+@keyframes aura-orbit {
+  from { transform: rotate(var(--a)) translateX(47cqw) rotate(45deg); }
+  to { transform: rotate(calc(var(--a) + 360deg)) translateX(47cqw) rotate(45deg); }
+}
+@keyframes aura-flash { 0%, 70% { opacity: 0; } 80% { opacity: 1; transform: scale(1.6); } }
+:root:has(#animate-avatars:not(:checked)) .star-aura i,
+:root:has(#animate-avatars:not(:checked)) .star-aura::before { animation: none; opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .star-aura i, .star-aura::before { animation: none; opacity: 0; }
 }

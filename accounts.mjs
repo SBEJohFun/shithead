@@ -3,6 +3,7 @@
 // im Store steht davon nur der SHA-256-Hash.
 import { createHash, randomBytes, randomInt, scrypt, timingSafeEqual } from "node:crypto";
 import { accountDefaults } from "./store.mjs";
+import { avatarLook, starCost, maxStars } from "./dist/src/avatars.js";
 import { item, owns } from "./dist/src/catalog.js";
 import { addXp, xpForLevel, xpReward } from "./dist/src/progress.js";
 import { rollLoot } from "./dist/src/loot.js";
@@ -14,15 +15,8 @@ const secureRandom = () => randomInt(2 ** 47) / 2 ** 47;
 const strategies = ["einfach", "normal", "schwer"];
 export const botLimits = { minMs: 30 * 1000, maxMs: 3 * 60 * 60 * 1000, daily: 30 };
 
-// Avatar-Sterne (#65): jede Stufe kostet gleich viel, höchstens maxStars.
-export const starCost = 100;
-export const maxStars = 3;
+export { avatarLook, starCost, maxStars };
 
-// Gezeigtes Design eines Avatars (#65): gewählte Stufe, sonst die höchste erreichte.
-export function avatarLook(account, id) {
-  const stars = account?.stars?.[id] ?? 0;
-  return Math.min(account?.looks?.[id] ?? stars, stars);
-}
 
 export const starterAvatars = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10"];
 

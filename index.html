@@ -132,7 +132,11 @@
     </section>
 
     <section id="cosmetics" class="menu" aria-labelledby="cosmetics-title" hidden>
-      <h1 id="cosmetics-title">Kosmetika</h1>
+      <div id="cosmetic-titlebar">
+        <a class="back-link" href="#menue">← Hauptmenü</a>
+        <h1 id="cosmetics-title">Kosmetika</h1>
+        <div class="wallet" id="star-wallet" hidden><svg class="gem" aria-hidden="true"><use href="#gem"/></svg><span></span></div>
+      </div>
       <div class="categories" role="group" aria-label="Kategorie">
         <button id="deck-tab" aria-controls="decks" aria-pressed="true">Kartendecks</button>
         <button id="avatar-tab" aria-controls="avatars" aria-pressed="false">Avatare</button>
@@ -159,13 +163,22 @@
       </template>
       <div id="avatars" hidden>
         <div id="avatar-grid" role="group" aria-label="Dein Avatar"></div>
+        <section id="star-panel" aria-labelledby="star-name" hidden>
+          <h2 id="star-name"></h2>
+          <div id="star-preview"></div>
+          <p id="star-count"></p>
+          <p id="star-active"></p>
+          <div id="star-options" role="group" aria-label="Sternendesign wählen"></div>
+          <button id="upgrade" class="primary"></button>
+          <p id="star-hint"></p>
+          <p id="star-error" role="alert"></p>
+        </section>
         <label class="motion-option">
           <input type="checkbox" id="animate-avatars">
           Avatare animieren
         </label>
       </div>
       <p class="note" id="deck-note">Deine Auswahl gilt für alle Partien in diesem Browser.</p>
-      <a class="back-link" href="#menue">← Hauptmenü</a>
     </section>
 
     <p id="network" role="status" hidden></p>
