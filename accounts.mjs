@@ -3,6 +3,25 @@
 // im Store steht davon nur der SHA-256-Hash.
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { accountDefaults } from "./store.mjs";
+import { item, owns } from "./dist/src/catalog.js";
+
+// Darf der Account diesen Avatar zeigen? Bis zur Wahl des Startavatars (#62) steht der Waldclub offen.
+export function allowedAvatar(account, id) {
+  const entry = item(id);
+  if (entry?.kind !== "avatar") return false;
+  if (owns(account.unlocked, id)) return true;
+  return id.startsWith("A") && !account.unlocked.some(owned => item(owned)?.kind === "avatar");
+}
+
+// Aktive Auswahl (#61): nur bekannte und freigeschaltete Gegenstände der passenden Art.
+export function checkSelection(account, kind, id) {
+  const entry = item(id);
+  if (!entry || entry.kind !== kind) throw new AccountError("Unbekannter Gegenstand.");
+  if (kind === "avatar" ? !allowedAvatar(account, id) : !owns(account.unlocked, id)) {
+    throw new AccountError("Dieser Gegenstand ist noch nicht freigeschaltet.", 403);
+  }
+  return id;
+}
 
 export class AccountError extends Error {
   constructor(message, status = 400) {
@@ -171,6 +190,15 @@ export function createAccounts(store, { now = Date.now } = {}) {
       if (typeof key !== "string" || !key) return;
       const hash = hashSession(key);
       if (store.data.sessions[hash]) store.change(data => { delete data.sessions[hash]; });
+    },
+
+    select(key, request) {
+      const id = sessionAccount(key);
+      if (!id) throw new AccountError("Bitte melde dich an.", 401);
+      const account = store.data.accounts[id];
+      const choice = checkSelection(account, request.kind, request.id);
+      if (account.selection[request.kind] !== choice) store.change(() => { account.selection[request.kind] = choice; });
+      return publicAccount(account);
     },
 
     me(key) {
