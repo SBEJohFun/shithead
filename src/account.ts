@@ -1,4 +1,6 @@
 import { avatarImage, myAvatar } from "./cosmetics.js";
+import { levelMeter } from "./level.js";
+import type { Reward } from "./reward.js";
 
 export const account = document.querySelector<HTMLElement>("#account")!;
 const form = document.querySelector<HTMLFormElement>("#account-form")!;
@@ -10,6 +12,8 @@ const register = document.querySelector<HTMLButtonElement>("#register")!;
 const submit = document.querySelector<HTMLButtonElement>("#account-submit")!;
 const signIn = document.querySelector<HTMLElement>("#sign-in")!;
 const profile = document.querySelector<HTMLButtonElement>("#profile")!;
+const profileInfo = document.createElement("span");
+profileInfo.className = "profile-info";
 const panel = document.querySelector<HTMLElement>("#profile-panel")!;
 const profileName = document.querySelector<HTMLElement>("#profile-name")!;
 const signOut = document.querySelector<HTMLButtonElement>("#sign-out")!;
@@ -41,15 +45,33 @@ function mode(create: boolean) {
 login.onclick = () => mode(false);
 register.onclick = () => mode(true);
 
-function display(name: string | null, avatar = myAvatar) {
+function showProgress(level: number, xp: number) {
+  const name = document.createElement("bdi");
+  name.textContent = profileName.textContent;
+  const meter = levelMeter(level, xp);
+  profileInfo.replaceChildren(name, meter);
+  profile.setAttribute("aria-label", `${name.textContent} – ${meter.textContent} – Mein Konto`);
+}
+
+document.addEventListener("reward", event => {
+  if (profile.hidden) return;
+  const { level, xp } = (event as CustomEvent<Reward>).detail;
+  showProgress(level, xp);
+});
+
+type Profile = { name: string; selection?: { avatar?: string }; level: number; xp: number };
+
+function display(player: Profile | null) {
+  const name = player?.name;
   signIn.hidden = !!name;
   profile.hidden = !name;
   profileName.textContent = name ?? "";
-  if (name) {
-    profile.replaceChildren(avatarImage(avatar), name);
-    profile.setAttribute("aria-label", name + " – Mein Konto");
+  if (player) {
+    showProgress(player.level, player.xp);
+    profile.replaceChildren(avatarImage(player.selection?.avatar ?? myAvatar), profileInfo);
   } else {
     panel.hidePopover?.();
+    profileInfo.replaceChildren();
     profile.replaceChildren();
     profile.removeAttribute("aria-label");
   }
@@ -83,7 +105,7 @@ async function request(action: Action) {
       notice.textContent = data.error || "Das hat nicht geklappt. Bitte versuche es erneut.";
       return;
     }
-    display(data.account?.name ?? null, data.account?.selection?.avatar);
+    display(data.account ?? null);
     if (credentials) form.reset();
     if (action === "logout") signIn.focus({ preventScroll: true });
   } catch {

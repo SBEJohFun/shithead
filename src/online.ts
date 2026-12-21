@@ -219,7 +219,7 @@ export function enterRoom(id: string) {
         return;
       }
       const next: RoomView = data.room;
-      if (next.reward && !room?.reward) announceReward(next.reward);
+      const reward = room?.reward ? undefined : next.reward;
       if (action === "avatar") setAvatar(next.avatars[next.seat]);
       if (data.token) {
         id = next.id;
@@ -231,6 +231,7 @@ export function enterRoom(id: string) {
         disconnected = refreshing = false;
         tell("");
         await display(next);
+        if (reward && !life.signal.aborted && version === generation) announceReward(reward);
       }
     } catch {
       if (life.signal.aborted || version !== generation) return;

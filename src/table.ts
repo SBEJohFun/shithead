@@ -9,7 +9,8 @@ import { focusCards } from "./keyboard.js";
 import { blockedOpen, legalIndices, moveCards, newGame, openPile, placeOpen, play, zone, type Game, type Move } from "./game.js";
 import { effectiveRank, playError } from "./rules.js";
 import { beginDrag, clearMotion, fly } from "./motion.js";
-import { rewardFinish, rewardStart } from "./reward.js";
+import { showReward } from "./level.js";
+import { rewardFinish, rewardStart, type Reward } from "./reward.js";
 
 const hand = document.querySelector<HTMLElement>("#hand")!;
 const handCount = document.querySelector<HTMLElement>("#hand-count")!;
@@ -418,7 +419,21 @@ function pileHint(cards: Board["pile"]) {
   return top === "3" ? rank + " gilt weiter\n" + limit : limit;
 }
 
+const rewardBox = results.querySelector<HTMLElement>(".reward")!;
+let pendingReward: Reward | undefined;
+
+// Punkte erst nach dem letzten Platz zeigen, damit sie den Ausgang nicht verraten.
+document.addEventListener("reward", event => {
+  if (results.hidden) return;
+  const reward = (event as CustomEvent<Reward>).detail;
+  if (rematch.disabled) pendingReward = reward;
+  else showReward(rewardBox, reward);
+});
+
 function hideResults() {
+  pendingReward = undefined;
+  rewardBox.hidden = true;
+  rewardBox.replaceChildren();
   window.clearTimeout(revealTimer);
   results.hidden = true;
   podium.replaceChildren();
@@ -453,6 +468,7 @@ function showResults() {
       revealTimer = window.setTimeout(() => reveal(index + 1), 1050);
     } else {
       rematch.disabled = false;
+      if (pendingReward) showReward(rewardBox, pendingReward);
     }
   }
   revealTimer = window.setTimeout(() => reveal(0), 300);

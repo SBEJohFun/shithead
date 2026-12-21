@@ -950,7 +950,7 @@ body:has(#game:not([hidden])) { padding-bottom: 0; }
   color: #f6eeff; background: transparent; font-size: .94rem; overflow-wrap: anywhere;
 }
 /* Beide Ebenen erhalten dieselben Pixelstufen, auch bei langen Namen. */
-#home .profile-icon::before, #home .profile-icon::after {
+:is(#home .profile-icon, .reward)::before, :is(#home .profile-icon, .reward)::after {
   content: ""; position: absolute; z-index: -1; inset: 0; background: var(--accent);
   --step: calc(100% - 5px);
   --corner: calc(100% - 10px);
@@ -959,13 +959,13 @@ body:has(#game:not([hidden])) { padding-bottom: 0; }
     100% var(--corner), var(--step) var(--corner), var(--step) var(--step), var(--corner) var(--step),
     var(--corner) 100%, 10px 100%, 10px var(--step), 5px var(--step), 5px var(--corner), 0 var(--corner));
 }
-#home .profile-icon::after { inset: 2px; background: linear-gradient(#41335c, #201b31); }
+:is(#home .profile-icon, .reward)::after { inset: 2px; background: linear-gradient(#41335c, #201b31); }
 #home .profile-icon .avatar { width: 38px; height: 38px; }
 #home .profile-icon [data-avatar^="B"] { image-rendering: pixelated; }
 #home .profile-icon:focus-visible { outline-color: var(--primary); }
 @media (max-width: 350px) { #home #profile { font-size: .85rem; } }
 #profile-panel {
-  inset: calc(var(--profile-top) + 56px) var(--profile-right) auto auto;
+  inset: calc(var(--profile-top) + var(--profile-space, 56px)) var(--profile-right) auto auto;
   margin: 0; width: min(300px, 94vw); padding: 14px; overflow-wrap: anywhere;
 }
 #profile-panel::backdrop { background: transparent; }
@@ -1004,4 +1004,41 @@ body:has(#game:not([hidden])) { padding-bottom: 0; }
   #account-server { font-size: .85rem; }
 }
 
-#home:not([hidden]) { padding-top: calc(var(--profile-top) + 56px); }
+#home:not([hidden]) { padding-top: calc(var(--profile-top) + var(--profile-space, 56px)); }
+#home:has(#profile:not([hidden])) { --profile-space: 72px; }
+#home #profile { height: 66px; }
+#profile .profile-info { display: grid; gap: 2px; min-width: 0; text-align: left; }
+.profile-info bdi { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.level-meter {
+  display: grid; gap: 4px; min-width: 150px; color: #eee5ff;
+  font: 600 .78rem/1.2 system-ui, sans-serif; font-variant-numeric: tabular-nums;
+}
+.level-meter > span { background: #140f23; padding: 1px; border-radius: 2px; }
+.level-meter > span > span {
+  display: block; height: 6px; transform-origin: left;
+  background: linear-gradient(#e6d8ff 30%, var(--accent) 30%);
+}
+.reward {
+  position: relative; isolation: isolate; display: grid; justify-items: center;
+  gap: 5px; width: min(94%, 340px); padding: 11px 16px;
+  color: #f6eeff; font-size: .86rem; font-weight: 600;
+}
+.reward strong { color: var(--primary); font-size: 1rem; }
+.reward .level-meter { width: 100%; }
+#results:has(.reward:not([hidden])) { gap: min(2dvh, 22px); }
+@media (max-height: 560px) {
+  #results:has(.reward:not([hidden])) { gap: 4px; }
+  .reward { width: min(100%, 440px); grid-template-columns: auto 1fr; gap: 2px 12px; padding: 7px 16px; }
+  .reward > span:last-child:not(.level-meter) { grid-column: 1 / -1; }
+  .reward strong { font-size: .86rem; }
+  #results:has(.reward:not([hidden])) #podium strong { max-height: 11dvh; }
+}
+#home:has(#profile:not([hidden])) #account-status { display: none; }
+@media (max-height: 380px) {
+  #results:has(.reward:not([hidden])) #podium .portrait { max-width: 9dvh; }
+  #results:has(.reward:not([hidden])) #podium bdi { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-height: 650px) and (orientation: portrait) {
+  #results:has(.reward:not([hidden])) { gap: 5px; }
+  #results:has(.reward:not([hidden])) #podium strong { max-height: 13dvh; }
+}
