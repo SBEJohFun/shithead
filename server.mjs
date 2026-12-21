@@ -82,6 +82,8 @@ async function serve(req, res) {
         accounts.logout(key);
         setSession("");
         data = { account: null };
+      } else if (body?.action === "select") {
+        data = { account: accounts.select(key, body) };
       } else if (body?.action === "me") {
         data = { account: accounts.me(key) };
         if (!data.account && key) setSession("");
