@@ -2,7 +2,10 @@
 // Ohne Anmeldung oder auf GitHub Pages passiert nichts. Ergebnisse kommen als Ereignis "reward".
 import type { Mode } from "./progress.js";
 
-export type Reward = { gained: number; levelUp: number; level: number; xp: number; needed: number; limit?: boolean };
+// crystals: in dieser Partie gewonnen, balance: neuer Kristallstand.
+export type Reward = {
+  gained: number; crystals?: number; balance?: number; levelUp: number; level: number; xp: number; needed: number; limit?: boolean;
+};
 
 let ticket: Promise<string | undefined> | undefined;
 

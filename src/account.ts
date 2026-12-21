@@ -58,8 +58,13 @@ function showProgress(level: number, xp: number) {
 
 document.addEventListener("reward", event => {
   if (profile.hidden) return;
-  const { level, xp } = (event as CustomEvent<Reward>).detail;
+  const { level, xp, balance } = (event as CustomEvent<Reward>).detail;
   showProgress(level, xp);
+  if (player && balance !== undefined) {
+    player.crystals = balance;
+    document.querySelector("#crystals")!.textContent = "◆ " + balance;
+    document.querySelector("#crystals")!.setAttribute("aria-label", balance + " Kristalle");
+  }
 });
 
 document.querySelector<HTMLButtonElement>("#open-inventory")!.onclick = () => {

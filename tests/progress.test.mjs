@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addXp, xpForLevel, xpReward } from "../dist/src/progress.js";
+import { addXp, crystalReward, xpForLevel, xpReward } from "../dist/src/progress.js";
 import { createAccounts, botLimits } from "../accounts.mjs";
 import { createStore } from "../store.mjs";
 import { handle, setRewarder } from "../rooms.mjs";
@@ -56,6 +56,14 @@ test("Partien gegen Bots zählen nur mit Ticket, plausibler Dauer und gültigem 
   assert.equal(account.level, expected.level);
   assert.equal(account.xp, expected.xp);
   assert.equal(store.data.accounts.spieler.xp, expected.xp);
+  assert.equal(reward.crystals, 20);
+  assert.equal(account.crystals, 20);
+  assert.equal(reward.balance, 20);
+});
+
+test("Jede Platzierungsstufe bringt 5 Kristalle", () => {
+  assert.deepEqual([1, 2, 3, 4].map(place => crystalReward(place, 4)), [20, 15, 10, 5]);
+  assert.deepEqual([1, 2].map(place => crystalReward(place, 2)), [10, 5]);
 });
 
 test("Ein Levelaufstieg schreibt eine Lootbox gut, das Tageslimit bremst", async () => {

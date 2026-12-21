@@ -22,27 +22,27 @@ test("Startchancen ergeben 100 Prozent", () => {
   close(sum(lootTable), 100);
   close(Object.values(avatarOdds).reduce((a, b) => a + b, 0), 100);
   assert.equal(chanceOf(lootTable, "kind", "avatar"), 53);
-  for (const kind of ["deck", "background", "table"]) assert.equal(chanceOf(lootTable, "kind", kind), 3);
+  for (const kind of ["deck", "background", "table"]) assert.equal(chanceOf(lootTable, "kind", kind), 0.5);
 });
 
 test("Arten ohne fehlende Gegenstände gehen an die Kristalle, im Verhältnis der Stufen", () => {
   const odds = lootOdds([]);
   close(sum(odds), 100);
   assert.equal(chanceOf(odds, "kind", "avatar"), 53);
-  assert.equal(chanceOf(odds, "kind", "deck"), 3);
+  assert.equal(chanceOf(odds, "kind", "deck"), 0.5);
   // Nur Tischskins sind noch nicht zu gewinnen.
   assert.equal(missing("background", []).length, 2);
-  assert.equal(chanceOf(odds, "kind", "background"), 3);
-  close(chanceOf(odds, "crystals", 10) / chanceOf(odds, "crystals", 500), 15 / 2);
-  close(sum(odds.filter(entry => "crystals" in entry.prize)), 41);
+  assert.equal(chanceOf(odds, "kind", "background"), 0.5);
+  close(chanceOf(odds, "crystals", 10) / chanceOf(odds, "crystals", 500), 18 / 2.5);
+  close(sum(odds.filter(entry => "crystals" in entry.prize)), 46);
 });
 
 test("Mit allen Avataren verdoppeln sich die übrigen Arten", () => {
   const odds = lootOdds(ids("avatar"));
   close(sum(odds), 100);
   assert.equal(chanceOf(odds, "kind", "avatar"), 0);
-  assert.equal(chanceOf(odds, "kind", "deck"), 6);
-  close(sum(odds.filter(entry => "crystals" in entry.prize)), 88);
+  assert.equal(chanceOf(odds, "kind", "deck"), 1);
+  close(sum(odds.filter(entry => "crystals" in entry.prize)), 98);
 });
 
 test("Ist alles freigeschaltet, gibt es nur noch Kristalle", () => {
@@ -59,7 +59,7 @@ test("Gezogen wird nur, was noch fehlt", () => {
   const avatar = rollLoot([], fixed(0.5, 0, 0));
   assert.equal(avatar.item.kind, "avatar");
   assert.equal(avatar.item.rarity, "gewöhnlich");
-  assert.equal(rollLoot([], fixed(0.95, 0)).item.kind, "deck");
+  assert.equal(rollLoot([], fixed(0.992, 0)).item.kind, "deck");
   // Nur noch ein Avatar fehlt: Ein Avatar-Gewinn trifft genau diesen, egal welche Seltenheit gewürfelt wird.
   const lastOne = ids("avatar").filter(id => id !== "B3");
   assert.equal(rollLoot(lastOne, fixed(0.5, 0, 0)).item.id, "B3");
@@ -88,8 +88,8 @@ test("Über viele Würfe passen die Anteile zur Verteilung", () => {
     if (loot.item.kind === "background") floors++;
   }
   assert.ok(Math.abs(avatars / runs - 0.53) < 0.015);
-  assert.ok(Math.abs(floors / runs - 0.03) < 0.006);
-  assert.ok(Math.abs(decks / runs - 0.03) < 0.006);
+  assert.ok(Math.abs(floors / runs - 0.005) < 0.002);
+  assert.ok(Math.abs(decks / runs - 0.005) < 0.002);
 });
 
 test("Lootbox öffnen bucht auf dem Account und braucht eine Box", async () => {
@@ -98,11 +98,11 @@ test("Lootbox öffnen bucht auf dem Account und braucht eine Box", async () => {
   const { session } = await accounts.register({ name: "Glueck", password: "geheim1" });
   assert.throws(() => accounts.openBox(session), { status: 409 });
   store.change(data => { data.accounts.glueck.boxes = 2; });
-  const first = accounts.openBox(session, fixed(0.37));
+  const first = accounts.openBox(session, fixed(0.40));
   assert.deepEqual(first.loot, { crystals: 100 });
   assert.equal(first.account.crystals, 100);
   assert.equal(first.account.boxes, 1);
-  const second = accounts.openBox(session, fixed(0.95, 0));
+  const second = accounts.openBox(session, fixed(0.992, 0));
   assert.equal(second.loot.item.kind, "deck");
   assert.ok(second.account.unlocked.includes(second.loot.item.id));
   assert.equal(second.account.boxes, 0);
@@ -117,7 +117,7 @@ test("Nach beiden Böden verschwindet die Kategorie und das Konto behält die Au
   store.change(data => { data.accounts.jade.boxes = 2; });
   assert.throws(() => accounts.select(session, { kind: "background", id: "jade" }), { status: 403 });
   for (const id of ["nebula", "jade"]) {
-    const { loot } = accounts.openBox(session, fixed(0.99, 0));
+    const { loot } = accounts.openBox(session, fixed(0.999, 0));
     assert.equal(loot.item.id, id);
     accounts.select(session, { kind: "background", id });
   }

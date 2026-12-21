@@ -5,7 +5,7 @@ import { createHash, randomBytes, randomInt, scrypt, timingSafeEqual } from "nod
 import { accountDefaults } from "./store.mjs";
 import { avatarLook, starCost, maxStars } from "./dist/src/avatars.js";
 import { item, owns } from "./dist/src/catalog.js";
-import { addXp, xpForLevel, xpReward } from "./dist/src/progress.js";
+import { addXp, crystalReward, xpForLevel, xpReward } from "./dist/src/progress.js";
 import { rollLoot } from "./dist/src/loot.js";
 
 const secureRandom = () => randomInt(2 ** 47) / 2 ** 47;
@@ -97,16 +97,19 @@ export function createAccounts(store, { now = Date.now } = {}) {
   const dummy = hashPassword("dummy-password");
   const tickets = new Map(); // Account -> laufende Partie gegen Bots, je Account nur eine
 
-  // Punkte gutschreiben. Jeder Levelaufstieg bringt eine ungeöffnete Lootbox (#64).
+  // Punkte und Kristalle gutschreiben. Jeder Levelaufstieg bringt eine ungeöffnete Lootbox (#64).
   function reward(account, mode, place, players) {
     const gained = xpReward(mode, place, players);
+    const crystals = crystalReward(place, players);
     const next = addXp(account, gained);
     store.change(() => {
       account.level = next.level;
       account.xp = next.xp;
       account.boxes += next.ups;
+      account.crystals += crystals;
     });
-    return { gained, levelUp: next.ups, level: next.level, xp: next.xp, needed: xpForLevel(next.level) };
+    return { gained, crystals, balance: account.crystals, levelUp: next.ups, level: next.level, xp: next.xp,
+      needed: xpForLevel(next.level) };
   }
 
   function signedIn(key) {
@@ -202,7 +205,7 @@ export function createAccounts(store, { now = Date.now } = {}) {
       const today = new Date(now()).toISOString().slice(0, 10);
       const count = account.botGames?.day === today ? account.botGames.count : 0;
       if (count >= botLimits.daily) {
-        return { account: publicAccount(account), reward: { gained: 0, levelUp: 0, limit: true,
+        return { account: publicAccount(account), reward: { gained: 0, crystals: 0, balance: account.crystals, levelUp: 0, limit: true,
           level: account.level, xp: account.xp, needed: xpForLevel(account.level) } };
       }
       store.change(() => { account.botGames = { day: today, count: count + 1 }; });
