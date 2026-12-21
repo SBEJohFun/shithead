@@ -1,3 +1,5 @@
+import { avatarImage, myAvatar } from "./cosmetics.js";
+
 export const account = document.querySelector<HTMLElement>("#account")!;
 const form = document.querySelector<HTMLFormElement>("#account-form")!;
 const username = document.querySelector<HTMLInputElement>("#username")!;
@@ -7,6 +9,9 @@ const login = document.querySelector<HTMLButtonElement>("#login")!;
 const register = document.querySelector<HTMLButtonElement>("#register")!;
 const submit = document.querySelector<HTMLButtonElement>("#account-submit")!;
 const signIn = document.querySelector<HTMLElement>("#sign-in")!;
+const profile = document.querySelector<HTMLButtonElement>("#profile")!;
+const panel = document.querySelector<HTMLElement>("#profile-panel")!;
+const profileName = document.querySelector<HTMLElement>("#profile-name")!;
 const signOut = document.querySelector<HTMLButtonElement>("#sign-out")!;
 const status = document.querySelector<HTMLElement>("#account-status")!;
 const error = document.querySelector<HTMLElement>("#account-error")!;
@@ -38,7 +43,10 @@ register.onclick = () => mode(true);
 
 function display(name: string | null) {
   signIn.hidden = !!name;
-  signOut.hidden = !name;
+  profile.hidden = !name;
+  profileName.textContent = name ?? "";
+  if (name) profile.replaceChildren(avatarImage(myAvatar));
+  else panel.hidePopover?.();
   status.textContent = name ? "Angemeldet als " + name : guest;
   if (name || nickname.readOnly) nickname.value = name ?? "";
   nickname.readOnly = !!name;
