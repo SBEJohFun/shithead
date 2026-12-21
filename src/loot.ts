@@ -7,15 +7,15 @@ export type Odds = { chance: number; prize: Prize }[];
 
 // Startchancen in Prozent, zusammen 100. Die tatsächliche Verteilung liefert lootOdds.
 export const lootTable: readonly { chance: number; prize: Prize }[] = [
-  { chance: 15, prize: { crystals: 10 } },
-  { chance: 10, prize: { crystals: 20 } },
-  { chance: 7, prize: { crystals: 50 } },
-  { chance: 4, prize: { crystals: 100 } },
-  { chance: 2, prize: { crystals: 500 } },
+  { chance: 18, prize: { crystals: 10 } },
+  { chance: 12, prize: { crystals: 20 } },
+  { chance: 8.5, prize: { crystals: 50 } },
+  { chance: 4.5, prize: { crystals: 100 } },
+  { chance: 2.5, prize: { crystals: 500 } },
   { chance: 53, prize: { kind: "avatar" } },
-  { chance: 3, prize: { kind: "deck" } },
-  { chance: 3, prize: { kind: "background" } },
-  { chance: 3, prize: { kind: "table" } },
+  { chance: 0.5, prize: { kind: "deck" } },
+  { chance: 0.5, prize: { kind: "background" } },
+  { chance: 0.5, prize: { kind: "table" } },
 ];
 
 // Innerhalb eines Avatar-Gewinns entscheidet die Seltenheit.

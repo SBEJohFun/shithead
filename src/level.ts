@@ -15,9 +15,10 @@ export function levelMeter(level: number, xp: number, needed = xpForLevel(level)
 
 // Der Server meldet den Endstand. Für die Animation den alten Füllstand rekonstruieren.
 export function showReward(box: HTMLElement, reward: Reward) {
-  const { gained, levelUp, level, xp, needed, limit } = reward;
+  const { gained, crystals, levelUp, level, xp, needed, limit } = reward;
   const title = document.createElement("strong");
-  title.textContent = limit ? "Tageslimit erreicht – morgen gibt’s wieder EP!" : `+${gained} EP`;
+  title.textContent = limit ? "Tageslimit erreicht – morgen gibt’s wieder EP!"
+    : `+${gained} EP` + (crystals ? ` · +${crystals} Kristalle` : "");
   const meter = levelMeter(level, xp, needed);
   box.replaceChildren(title, meter);
   if (levelUp) {

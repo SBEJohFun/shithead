@@ -8,6 +8,13 @@ export const maxLevel = 100;
 export const xpBase: Record<Mode, number> = { einfach: 10, normal: 15, schwer: 20, online: 50 };
 export const xpPerBeaten: Record<Mode, number> = { einfach: 10, normal: 15, schwer: 20, online: 20 };
 
+// Kristalle nach jeder gewerteten Partie: 5 je Platzierungsstufe, der letzte Platz bekommt 5,
+// bei vier Plätzen der Sieger 20.
+export const crystalsPerPlace = 5;
+export function crystalReward(place: number, players: number) {
+  return crystalsPerPlace * Math.max(1, players - place + 1);
+}
+
 // Bedarf vom Level zum nächsten: 50, 75, 100, …
 export function xpForLevel(level: number) {
   return 50 + 25 * (level - 1);
