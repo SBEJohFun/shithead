@@ -48,3 +48,27 @@ test("Jedes Sternmotiv hat eine eigene Feier und Aura", async () => {
     assert.ok(themes[name].colors.length >= 3, name);
   }
 });
+
+test("Alle 60 Figuren haben drei Entwicklungen als SVG und in beiden GIF-Größen", () => {
+  const avatars = sets.flatMap(group => group.avatars);
+  assert.equal(avatars.length, 60);
+  for (const { id } of avatars) {
+    const designs = new Set();
+    for (const level of [1, 2, 3]) {
+      const name = id + "-" + level;
+      const svg = readFileSync(new URL("../avatars/" + name + ".svg", import.meta.url), "utf8");
+      assert.match(svg, /<svg /, name);
+      designs.add(svg);
+      for (const size of [96, 240]) {
+        const gif = readFileSync(new URL(`../avatars/${size}/${name}.gif`, import.meta.url));
+        assert.equal(gif.toString("ascii", 0, 6), "GIF89a", name);
+        assert.equal(gif.readUInt16LE(6), size, name);
+        assert.equal(gif.readUInt16LE(8), size, name);
+        assert.equal(gif.at(-1), 0x3b, name);
+        if (level === 3) assert.ok(gif.includes("NETSCAPE2.0"), name);
+        if (size === 240) assert.ok(gif.length < 150000, name);
+      }
+    }
+    assert.equal(designs.size, 3, id);
+  }
+});

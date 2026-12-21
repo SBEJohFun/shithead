@@ -1,7 +1,7 @@
 import { avatarLook, maxStars, starSprite, starCost } from "./avatars.js";
 import { item, owns } from "./catalog.js";
 import { chooseLook, player, upgradeAvatar } from "./inventory.js";
-import { aura, playUpgrade } from "./celebrate.js";
+import { aura, playUpgrade, reducedMotion } from "./celebrate.js";
 
 const motion = document.querySelector<HTMLInputElement>("#animate-avatars")!;
 const panel = document.querySelector<HTMLElement>("#star-panel")!;
@@ -15,7 +15,7 @@ function levelName(n: number) {
 }
 
 function refreshStar(icon: HTMLImageElement) {
-  const size = motion.checked && !icon.classList.contains("empty-star") ? icon.dataset.size : "still";
+  const size = motion.checked && !reducedMotion() && !icon.classList.contains("empty-star") ? icon.dataset.size : "still";
   icon.src = "./avatars/stars/" + size + "/" + icon.dataset.sprite + ".gif";
 }
 
@@ -55,7 +55,7 @@ export function framed(image: HTMLImageElement, level: number) {
   return frame;
 }
 
-export function showStars(id: string, image: () => HTMLImageElement) {
+export function showStars(id: string, image: (level: number) => HTMLImageElement) {
   const visible = !!player && owns(player.unlocked, id);
   panel.hidden = wallet.hidden = !visible;
   if (!player || !visible) return;
@@ -68,7 +68,7 @@ export function showStars(id: string, image: () => HTMLImageElement) {
   error.textContent = "";
   wallet.querySelector("span")!.textContent = player.crystals + " Kristalle";
   panel.querySelector("#star-name")!.textContent = name;
-  panel.querySelector("#star-preview")!.replaceChildren(framed(image(), active));
+  panel.querySelector("#star-preview")!.replaceChildren(framed(image(active), active));
   panel.querySelector("#star-count")!.textContent = reached + " von " + maxStars + " Sternen erreicht";
   panel.querySelector("#star-active")!.textContent = "Aktiv · " + levelName(active);
 
@@ -91,7 +91,7 @@ export function showStars(id: string, image: () => HTMLImageElement) {
     const button = document.createElement("button");
     button.disabled = level > reached;
     button.setAttribute("aria-pressed", String(level === active));
-    button.append(framed(image(), level), levelName(level));
+    button.append(framed(image(level), level), levelName(level));
     button.onclick = () => {
       if (level !== active) void run(() => chooseLook(id, level));
     };

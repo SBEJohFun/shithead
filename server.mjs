@@ -109,7 +109,7 @@ async function serve(req, res) {
       return;
     }
     const asset = path === "/" ? "/index.html" : path;
-    const match = /^\/avatars\/(?:(?:96|240)\/(\w+)\.gif|(\w+)\.svg)$/.exec(asset);
+    const match = /^\/avatars\/(?:(?:96|240)\/(\w+)(?:-[1-3])?\.gif|(\w+)(?:-[1-3])?\.svg)$/.exec(asset);
     const id = match?.[1] ?? match?.[2];
     const star = /^\/avatars\/stars\/(?:32|48|96|still)\/([A-Za-z-]+)\.gif$/.exec(asset);
     const avatar = (id && avatarId(id) === id) || (star && starSprites.has(star[1]));
