@@ -939,11 +939,38 @@ body:has(#game:not([hidden])) { padding-bottom: 0; }
   #rematch { min-height: 36px; padding: 4px; }
 }
 
-#account-bar {
-  display: grid; gap: 8px; border-top: 1px solid #375448; padding-top: 12px;
+#home {
+  --profile-top: max(10px, env(safe-area-inset-top));
+  --profile-right: max(3vw, env(safe-area-inset-right));
 }
-#account-bar .note { overflow-wrap: anywhere; font-size: .8rem; }
-#sign-in, #sign-out { background: transparent; }
+#home .profile-icon {
+  position: absolute; top: var(--profile-top); right: var(--profile-right);
+  isolation: isolate; height: 50px; min-width: 144px; max-width: 94vw;
+  padding: 0 16px 0 9px; gap: 8px; border: 0; border-radius: 0;
+  color: #f6eeff; background: transparent; font-size: .94rem; overflow-wrap: anywhere;
+}
+/* Beide Ebenen erhalten dieselben Pixelstufen, auch bei langen Namen. */
+#home .profile-icon::before, #home .profile-icon::after {
+  content: ""; position: absolute; z-index: -1; inset: 0; background: var(--accent);
+  --step: calc(100% - 5px);
+  --corner: calc(100% - 10px);
+  clip-path: polygon(0 10px, 5px 10px, 5px 5px, 10px 5px, 10px 0,
+    var(--corner) 0, var(--corner) 5px, var(--step) 5px, var(--step) 10px, 100% 10px,
+    100% var(--corner), var(--step) var(--corner), var(--step) var(--step), var(--corner) var(--step),
+    var(--corner) 100%, 10px 100%, 10px var(--step), 5px var(--step), 5px var(--corner), 0 var(--corner));
+}
+#home .profile-icon::after { inset: 2px; background: linear-gradient(#41335c, #201b31); }
+#home .profile-icon .avatar { width: 38px; height: 38px; }
+#home .profile-icon [data-avatar^="B"] { image-rendering: pixelated; }
+#home .profile-icon:focus-visible { outline-color: var(--primary); }
+@media (max-width: 350px) { #home #profile { font-size: .85rem; } }
+#profile-panel {
+  inset: calc(var(--profile-top) + 56px) var(--profile-right) auto auto;
+  margin: 0; width: min(300px, 94vw); padding: 14px; overflow-wrap: anywhere;
+}
+#profile-panel::backdrop { background: transparent; }
+#sign-out { width: 100%; margin-top: 12px; }
+#account-status { overflow-wrap: anywhere; font-size: .8rem; }
 #account:not([hidden]) { gap: clamp(10px, 3dvh, 26px); padding: 10px 0; grid-template-columns: minmax(0, 1fr); }
 #account-form, #account-server {
   display: grid; gap: 16px; width: min(100%, 400px); padding: clamp(12px, 4vw, 22px);
@@ -966,8 +993,8 @@ body:has(#game:not([hidden])) { padding-bottom: 0; }
   #account-title { font-size: 1.5rem; }
 }
 @media (orientation: landscape) and (max-height: 530px) {
-  .home-actions, #account-bar { gap: 5px; }
-  #account-bar { padding-top: 5px; }
+  .home-actions { gap: 5px; }
+  #home:not([hidden]) { row-gap: 3px; padding-bottom: 4px; }
   #account:not([hidden]) { grid-template-columns: 35% minmax(0, 1fr); align-content: center; }
   #account-title { align-self: end; }
   #account-form, #account-server { grid-area: 1 / 2 / 3; gap: 6px; padding: 8px; }
@@ -976,3 +1003,5 @@ body:has(#game:not([hidden])) { padding-bottom: 0; }
   #account-form small { grid-column: 1; font-size: .72rem; }
   #account-server { font-size: .85rem; }
 }
+
+#home:not([hidden]) { padding-top: calc(var(--profile-top) + 56px); }

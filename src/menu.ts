@@ -45,7 +45,7 @@ function showPage() {
   updateAccount(page);
   if (page === cosmetics) showCosmetics(location.hash === "#avatare");
   document.title = "Shithead – " + title;
-  if (location.hash) page.querySelector<HTMLElement>(":is(a, input:checked, #sign-out, #login):not([hidden], [hidden] *)")?.focus({ preventScroll: true });
+  if (location.hash) page.querySelector<HTMLElement>(":is(a, input:checked, #login):not([hidden], [hidden] *)")?.focus({ preventScroll: true });
   window.scrollTo(0, 0);
 
   if (room) {
