@@ -9,6 +9,7 @@ export const emptyData = () => ({ version: 1, accounts: {}, sessions: {} });
 export function accountDefaults() {
   return {
     level: 1, xp: 0, crystals: 0, boxes: 0,
+    starter: null, // Startavatar aus dem Waldclub, einmalig wählbar (#62)
     unlocked: [], // freigeschaltete Kosmetik-IDs (#61)
     selection: {}, // aktive Auswahl: avatar, deck, table, icon (#61)
     stars: {}, // Avatar-ID -> Sternstufe 0–3 (#65)

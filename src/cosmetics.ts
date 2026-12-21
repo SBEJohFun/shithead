@@ -1,4 +1,6 @@
 import { avatarId, sets } from "./avatars.js";
+import { catalog, item, owns } from "./catalog.js";
+import { player, selectItem } from "./inventory.js";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const toggle = document.querySelector<HTMLInputElement>("#animate-avatars")!;
@@ -27,7 +29,7 @@ function save(key: string, value: string) {
   }
 }
 
-export let myAvatar = avatarId(read("avatar"));
+export let myAvatar = "A1";
 let motion = read("avatarMotion");
 toggle.checked = motion === null ? !reduced.matches : motion === "on";
 
@@ -65,13 +67,6 @@ reduced.addEventListener("change", () => {
   refreshMotion();
 });
 
-export function setAvatar(id: string) {
-  myAvatar = avatarId(id);
-  save("avatar", myAvatar);
-  const tile = gallery.querySelector<HTMLInputElement>(`input[value="${myAvatar}"]`);
-  if (tile) tile.checked = true;
-}
-
 // Gleiche Gruppenauswahl für Kosmetika und Lobby. Nur sichtbare Bilder laden.
 export function avatarGroups(container: HTMLElement, current: string,
   render: (id: string, name: string) => HTMLElement) {
@@ -103,90 +98,200 @@ export function avatarGroups(container: HTMLElement, current: string,
   show(sets.findIndex(set => set.avatars.some(a => a.id === current)));
 }
 
+const unlockHint = "Gesperrt? Über Lootboxen oder mit Kristallen im Shop freischalten.";
+const guestHint = note.textContent;
+const avatarHint = document.createElement("p");
+avatarHint.className = "note look-hint";
+avatarHint.textContent = unlockHint;
+document.getElementById("avatar-picker")!.append(avatarHint);
+
+function details(id: string) {
+  const entry = item(id)!;
+  const meta = document.createElement("small");
+  meta.className = "look-details";
+  meta.dataset.rarity = entry.rarity;
+  meta.textContent = entry.rarity;
+  const price = document.createElement("b");
+  price.textContent = entry.free ? "Gratis" : "◆ " + entry.price;
+  if (!entry.free) price.title = entry.price + " Kristalle";
+  meta.append(price);
+  return meta;
+}
+
+// Die Vorschau bleibt ein bedienbarer Button. Sie sendet nie einen Auswahl-Request.
+export function decorateItem(button: HTMLButtonElement, id: string) {
+  const entry = item(id)!;
+  const locked = !!player && !owns(player.unlocked, id);
+  button.type = "button";
+  button.dataset.item = id;
+  button.classList.add("look");
+  const content = button.querySelector(".deck-tile") ?? button;
+  if (player) content.append(details(id));
+  if (!locked) return true;
+  button.classList.add("locked");
+  button.removeAttribute("aria-pressed");
+  button.setAttribute("aria-label", `${entry.name}, ${entry.rarity}, ${entry.price} Kristalle, gesperrt. Vorschau anzeigen`);
+  const art = button.querySelector("img, .deck-preview, .floor-sample")!;
+  const frame = document.createElement("i");
+  frame.className = "look-lock";
+  art.replaceWith(frame);
+  frame.append(art);
+  button.onclick = () => button.classList.toggle("preview");
+  button.onblur = () => button.classList.remove("preview");
+  return false;
+}
+
 function buildGallery() {
+  if (!player) {
+    const guest = document.createElement("p");
+    guest.className = "guest-look";
+    guest.append(avatarImage("A1", true), "Du spielst als Fiete. Mit einem Account wählst du deinen eigenen Avatar.");
+    gallery.replaceChildren(guest);
+    return;
+  }
   avatarGroups(gallery, myAvatar, (id, name) => {
-    const label = document.createElement("label");
-    const radio = document.createElement("input");
-    radio.type = "radio";
-    radio.name = "avatar";
-    radio.value = id;
-    radio.checked = myAvatar === id;
-    radio.onchange = () => setAvatar(id);
-    const tile = document.createElement("span");
-    tile.append(avatarImage(id, true), name);
-    label.append(radio, tile);
-    return label;
+    const button = document.createElement("button");
+    button.append(avatarImage(id, true), name);
+    button.setAttribute("aria-pressed", String(myAvatar === id));
+    if (decorateItem(button, id)) {
+      button.onclick = async () => {
+        if (id === myAvatar) return;
+        try {
+          await selectItem(id);
+        } catch (error) {
+          note.textContent = (error as Error).message;
+        }
+      };
+    }
+    return button;
   });
 }
 
-export function showCosmetics(avatars: boolean) {
+export function showCosmetics(category: boolean | "floor") {
+  const id = category === "floor" ? "floor-tab" : category ? "avatar-tab" : "deck-tab";
   for (const tab of tabs) {
-    const active = (tab.id === "avatar-tab") === avatars;
+    const active = tab.id === id;
     tab.setAttribute("aria-pressed", String(active));
     document.getElementById(tab.getAttribute("aria-controls")!)!.hidden = !active;
   }
-  if (avatars) buildGallery();
+  if (category === true) buildGallery();
 }
 
 for (const tab of tabs) tab.onclick = () => {
-  const avatars = tab.id === "avatar-tab";
-  history.replaceState(null, "", avatars ? "#avatare" : "#kosmetika");
-  showCosmetics(avatars);
+  const category = tab.id === "floor-tab" ? "floor" : tab.id === "avatar-tab";
+  history.replaceState(null, "", category === "floor" ? "#boden" : category ? "#avatare" : "#kosmetika");
+  showCosmetics(category);
 };
 
-const decks = new Map([
-  ["classic", "Klassik"], ["aurora", "Nordlicht"], ["obsidian", "Obsidian"],
-  ["emerald", "Emerald"], ["ancient", "Ancient"], ["sakura", "Sakura"],
-]);
-
-const saved = read("deck") ?? "";
-export let myDeck = decks.has(saved) ? saved : "classic";
+const decks = catalog.filter(entry => entry.kind === "deck");
+let guestDeck = read("deck") ?? "";
+if (item(guestDeck)?.kind !== "deck") guestDeck = "classic";
+export let myDeck = guestDeck;
 export const deckPicker = document.querySelector<HTMLDialogElement>("#deck-picker")!;
+const deckHint = deckPicker.querySelector<HTMLElement>(".note")!;
 const choose = document.querySelector<HTMLButtonElement>("#choose-deck")!;
 const template = document.querySelector<HTMLTemplateElement>("#deck-option")!;
 const radios: HTMLInputElement[] = [];
 
 function refreshDeck() {
   document.documentElement.dataset.deck = myDeck;
-  const name = decks.get(myDeck)!;
+  const name = item(myDeck)!.name;
   choose.querySelector("span:nth-child(2)")!.textContent = name;
   choose.setAttribute("aria-label", "Kartendeck wählen, aktuell " + name);
   for (const option of radios) option.checked = option.value === myDeck;
 }
 
-// Beide Auswahlen nutzen dieselbe Vorlage, aber getrennte Radiogruppen.
+async function changeDeck(id: string, lobby: boolean, close: boolean) {
+  if (player) {
+    // Bis zur Serverantwort bleibt das bisherige Deck aktiv, auch bei 403.
+    refreshDeck();
+    try {
+      if (id !== myDeck) await selectItem(id);
+    } catch (error) {
+      (lobby ? deckHint : note).textContent = (error as Error).message;
+      return;
+    }
+  } else {
+    myDeck = guestDeck = id;
+    save("deck", id);
+    refreshDeck();
+  }
+  if (lobby && close) deckPicker.close();
+}
+
+// Kartenflächen nur einmal erzeugen. Das Menü bemalt sie beim Start.
+const refreshOptions: (() => void)[] = [];
 for (const options of document.querySelectorAll(".deck-options")) {
   const lobby = deckPicker.contains(options);
-  for (const [id, name] of decks) {
+  for (const { id, name } of decks) {
     const label = template.content.firstElementChild!.cloneNode(true) as HTMLLabelElement;
     label.dataset.deck = id;
     label.querySelector("strong")!.textContent = name;
     const radio = label.querySelector("input")!;
     radio.name = lobby ? "room-deck" : "deck";
     radio.value = id;
+    let pointer = false;
     radio.onchange = () => {
-      myDeck = id;
-      save("deck", id);
-      refreshDeck();
+      void changeDeck(id, lobby, pointer);
+      pointer = false;
     };
     if (lobby) {
       // Pfeiltasten wechseln das Deck, ohne den Dialog zu schließen.
-      radio.onclick = event => { if (event.detail) deckPicker.close(); };
+      radio.onclick = event => {
+        pointer = event.detail > 0;
+        if (pointer && myDeck === id) deckPicker.close();
+      };
       radio.onkeydown = event => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
-          radio.click();
-          deckPicker.close();
+          void changeDeck(id, true, true);
         }
       };
     }
     radios.push(radio);
     options.append(label);
+    const tile = label.querySelector<HTMLElement>(".deck-tile")!;
+    const preview = document.createElement("button");
+    preview.dataset.deck = id;
+    refreshOptions.push(() => {
+      const locked = !!player && !owns(player.unlocked, id);
+      if (locked && !preview.isConnected) {
+        preview.append(tile);
+        tile.querySelector(".look-details")?.remove();
+        decorateItem(preview, id);
+        label.replaceWith(preview);
+      } else if (!locked) {
+        if (preview.isConnected) {
+          const frame = tile.querySelector(".look-lock")!;
+          frame.replaceWith(frame.firstElementChild!);
+          label.append(tile);
+          preview.replaceWith(label);
+        }
+        tile.querySelector(".look-details")?.remove();
+        if (player) tile.append(details(id));
+      }
+    });
   }
 }
 choose.onclick = () => {
+  deckHint.textContent = player ? unlockHint : "Nur für deine Ansicht";
   deckPicker.showModal();
   deckPicker.querySelector<HTMLInputElement>("input:checked")?.focus();
 };
 deckPicker.querySelector("header button")!.addEventListener("click", () => deckPicker.close());
+note.setAttribute("role", "status");
+deckHint.setAttribute("role", "status");
+document.addEventListener("inventory", () => {
+  myAvatar = avatarId(player?.selection.avatar);
+  const deck = player?.selection.deck;
+  myDeck = !player ? guestDeck : deck && item(deck)?.kind === "deck" && owns(player.unlocked, deck) ? deck : "classic";
+  note.textContent = player ? unlockHint : guestHint;
+  for (const update of refreshOptions) update();
+  refreshDeck();
+  if (!document.getElementById("avatars")!.hidden) {
+    const focused = gallery.querySelector<HTMLElement>(":focus")?.dataset.item;
+    buildGallery();
+    if (focused) gallery.querySelector<HTMLElement>(`[data-item="${focused}"]`)?.focus({ preventScroll: true });
+  }
+});
 refreshDeck();

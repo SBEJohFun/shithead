@@ -38,6 +38,11 @@
       <button id="profile" class="profile-icon" popovertarget="profile-panel" title="Mein Konto" hidden></button>
       <div id="profile-panel" popover>
         <strong id="profile-name"></strong>
+        <button id="open-inventory" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10V6h3V3h14v3h3v14H2zm0 0h8v4h4v-4h8M7 3v7m10-7v7"/></svg>
+          <span id="box-count"></span>
+          <span id="crystals"></span>
+        </button>
         <button id="sign-out">Abmelden</button>
         <p id="logout-error" role="alert"></p>
       </div>
@@ -81,7 +86,10 @@
       <div class="categories" role="group" aria-label="Kategorie">
         <button id="deck-tab" aria-controls="decks" aria-pressed="true">Kartendecks</button>
         <button id="avatar-tab" aria-controls="avatars" aria-pressed="false">Avatare</button>
+        <button id="floor-tab" aria-controls="floors" aria-pressed="false">Bodenskins</button>
       </div>
+      <div id="floors" role="group" aria-labelledby="floor-tab" hidden></div>
+      <p class="note" role="status" id="floor-status" hidden></p>
       <fieldset class="decks" id="decks" aria-labelledby="deck-tab">
         <div class="deck-options"></div>
       </fieldset>
@@ -122,6 +130,7 @@
         <a href="https://github.com/SBEJohFun/shithead#mit-freunden-spielen">Anleitung für den Spielserver</a>
       </div>
       <div id="lobby-look" hidden>
+        <span id="guest-look" hidden></span>
         <button id="choose-avatar" aria-haspopup="dialog">Avatar wählen</button>
         <button id="choose-deck" aria-haspopup="dialog">
           <span class="card back" aria-hidden="true"></span>

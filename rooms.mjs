@@ -20,11 +20,17 @@ export class RoomError extends Error {
   }
 }
 
-// Eingeloggte Spieler (#61) zeigen nur freigeschaltete Avatare, ohne Angabe ihre Auswahl am Account.
+// Gäste spielen immer mit dem ersten Waldclub-Avatar (#62). Eingeloggte Spieler brauchen einen
+// Startavatar und zeigen nur freigeschaltete Avatare, ohne Angabe ihre Auswahl am Account (#61).
+// Fehler nie mit 403, sonst verlässt der Browser den Raum.
+export const guestAvatar = "A1";
+
 function checkedAvatar(value, user) {
-  if (value === undefined) value = user?.selection.avatar ?? "A1";
-  if (value !== avatarId(value)) throw new RoomError("Ungültiger Avatar.");
-  if (user && !allowedAvatar(user, value)) throw new RoomError("Dieser Avatar ist noch nicht freigeschaltet.");
+  if (value !== undefined && value !== avatarId(value)) throw new RoomError("Ungültiger Avatar.");
+  if (!user) return guestAvatar;
+  if (!user.starter) throw new RoomError("Wähle zuerst deinen Startavatar.");
+  value ??= allowedAvatar(user, user.selection.avatar) ? user.selection.avatar : user.starter;
+  if (!allowedAvatar(user, value)) throw new RoomError("Dieser Avatar ist noch nicht freigeschaltet.");
   return value;
 }
 
@@ -69,6 +75,8 @@ function submit(room, seat, request) {
   const person = players[seat];
   if (request.action === "avatar") {
     if (game) throw new RoomError("Ab Spielbeginn bleibt dein Avatar fest.", 409);
+    if (request.avatar !== avatarId(request.avatar)) throw new RoomError("Ungültiger Avatar.");
+    if (!person.user) throw new RoomError("Avatare wählen kannst du mit einem Account.");
     person.avatar = checkedAvatar(request.avatar, person.user);
     return;
   }
