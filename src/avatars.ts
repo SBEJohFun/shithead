@@ -29,7 +29,7 @@ export const sets = [
   collection("Inferno", "B2", ["Glut", "Docht", "Lava", "Kohli", "Phönix"]),
   collection("Verdant", "B3", ["Keimi", "Kaktus", "Rübi", "Eichi", "Blüte"]),
   collection("Frostborn", "B4", ["Frostzahn", "Flöckli", "Yeti", "Eisbert", "Nori"]),
-  collection("Thunder", "B5", ["Zapp", "Akku", "Volt", "Sturm", "Pol"]),
+  collection("Thunder", "B5", ["Zapp", "Akku", "Volt", "Sturm", "Lynx"]),
   collection("Myzel", "B6", ["Kappe", "Arden", "Lyra", "Silva", "Fang"]),
   collection("Aquaria", "B7", ["Tinti", "Tropfi", "Perli", "Krabbi", "Waldi"]),
   collection("Relikte", "B9", ["Mampf", "Talis", "Chrono", "Topfi", "Krone"]),

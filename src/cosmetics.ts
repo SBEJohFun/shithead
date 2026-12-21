@@ -36,25 +36,32 @@ toggle.checked = motion === null ? !reduced.matches : motion === "on";
 
 function refresh(img: HTMLImageElement) {
   const id = img.dataset.avatar!;
-  const size = img.closest(".portrait") ? 240 : 96;
-  img.src = "./avatars/" + (toggle.checked ? size + "/" + id + ".gif" : id + ".svg");
+  const level = Number(img.dataset.level);
+  const design = level ? id + "-" + level : id;
+  const original = "./avatars/" + id + ".svg";
+  const still = "./avatars/" + design + ".svg";
+  const gif = "./avatars/" + img.dataset.size + "/" + design + ".gif";
+  img.onerror = () => {
+    if (img.getAttribute("src") === gif) img.src = still;
+    else if (img.getAttribute("src") !== original) img.src = original;
+  };
+  img.src = toggle.checked && !reduced.matches ? gif : still;
 }
 
-export function avatarImage(id: string, large = false) {
+export function avatarImage(id: string, large = false, level = 0) {
   const img = new Image();
   img.className = large ? "portrait" : "avatar";
   img.dataset.avatar = avatarId(id);
+  img.dataset.level = String(level);
+  img.dataset.size = large ? "240" : "96";
   img.alt = "";
   img.draggable = false;
-  img.onerror = () => {
-    if (img.src.endsWith(".gif")) img.src = "./avatars/" + img.dataset.avatar + ".svg";
-  };
   refresh(img);
   return img;
 }
 
 export function styledAvatar(id: string, level = avatarLook(player, id), large = false) {
-  return framed(avatarImage(id, large), level);
+  return framed(avatarImage(id, large, level), level);
 }
 
 function refreshMotion() {
@@ -68,8 +75,7 @@ toggle.onchange = () => {
   refreshMotion();
 };
 reduced.addEventListener("change", () => {
-  if (motion !== null) return;
-  toggle.checked = !reduced.matches;
+  if (motion === null) toggle.checked = !reduced.matches;
   refreshMotion();
 });
 
@@ -148,7 +154,7 @@ export function decorateItem(button: HTMLButtonElement, id: string) {
 }
 
 function buildGallery() {
-  showStars(myAvatar, () => avatarImage(myAvatar, true));
+  showStars(myAvatar, level => avatarImage(myAvatar, true, level));
   document.querySelector("#cosmetics-title .star-row")?.remove();
   if (player) document.querySelector("#cosmetics-title")!.prepend(starRow(myAvatar, 1, 1, 96));
   if (!player) {
