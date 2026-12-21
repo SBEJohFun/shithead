@@ -1,0 +1,181 @@
+// Accounts (#59): Registrieren, Anmelden, Abmelden. Daten liegen im Store aus #58.
+// Passwörter nur als scrypt-Hash mit Salt. Das Cookie enthält nur einen zufälligen Sitzungsschlüssel,
+// im Store steht davon nur der SHA-256-Hash.
+import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { accountDefaults } from "./store.mjs";
+
+export class AccountError extends Error {
+  constructor(message, status = 400) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export const sessionDays = 30;
+const day = 24 * 60 * 60 * 1000;
+const maxSessions = 10; // pro Account, älteste fliegen raus
+const maxFailures = 5; // danach wird gebremst
+const lockMs = 60 * 1000;
+const maxRegistrations = 5; // pro Adresse und Stunde
+
+const hashSession = key => createHash("sha256").update(key).digest("base64url");
+
+function derive(password, salt) {
+  return new Promise((resolve, reject) => {
+    scrypt(password, salt, 32, { N: 16384, r: 8, p: 1 }, (error, key) => error ? reject(error) : resolve(key));
+  });
+}
+
+export async function hashPassword(password) {
+  const salt = randomBytes(16);
+  return "scrypt$" + salt.toString("base64url") + "$" + (await derive(password, salt)).toString("base64url");
+}
+
+export async function checkPassword(password, stored) {
+  const [kind, salt, hash] = String(stored).split("$");
+  if (kind !== "scrypt" || !salt || !hash) return false;
+  const expected = Buffer.from(hash, "base64url");
+  const actual = await derive(password, Buffer.from(salt, "base64url"));
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
+}
+
+export function checkName(value) {
+  const name = typeof value === "string" ? value.trim() : "";
+  if (!/^[A-Za-z0-9ÄÖÜäöüß_.-]{3,16}$/.test(name)) {
+    throw new AccountError("Benutzername: 3 bis 16 Zeichen aus Buchstaben, Ziffern, Punkt, Unterstrich oder Bindestrich.");
+  }
+  return name;
+}
+
+export function checkPasswordRules(value) {
+  if (typeof value !== "string" || value.length < 6 || value.length > 10 || /[\x00-\x1f]/.test(value)) {
+    throw new AccountError("Das Passwort muss 6 bis 10 Zeichen haben.");
+  }
+  return value;
+}
+
+// Öffentliche Sicht auf den eigenen Account. Hash und Sitzungen verlassen den Server nie.
+function publicAccount(account) {
+  const { hash, created, ...rest } = account;
+  return rest;
+}
+
+export function createAccounts(store, { now = Date.now } = {}) {
+  const failures = new Map(); // Benutzername oder Adresse -> { count, until }
+  const registrations = new Map(); // Adresse -> Zeitpunkte
+  const dummy = hashPassword("dummy-password"); // gleiche Rechenzeit für unbekannte Namen
+
+  function locked(keys) {
+    const t = now();
+    for (const key of keys) {
+      const entry = failures.get(key);
+      if (entry?.until > t) {
+        throw new AccountError("Zu viele Fehlversuche. Bitte warte " + Math.ceil((entry.until - t) / 1000) + " Sekunden.", 429);
+      }
+    }
+  }
+
+  function fail(keys) {
+    const t = now();
+    for (const key of keys) {
+      const entry = failures.get(key) ?? { count: 0, until: 0 };
+      entry.count++;
+      if (entry.count >= maxFailures) {
+        entry.until = t + lockMs;
+        entry.count = 0;
+      }
+      failures.set(key, entry);
+    }
+    if (failures.size > 10000) failures.clear();
+  }
+
+  function startSession(data, id) {
+    const key = randomBytes(32).toString("base64url");
+    const t = now();
+    // Abgelaufene Sitzungen aufräumen und pro Account begrenzen.
+    const own = [];
+    for (const [hash, session] of Object.entries(data.sessions)) {
+      if (t - session.seen > sessionDays * day) delete data.sessions[hash];
+      else if (session.account === id) own.push([hash, session.seen]);
+    }
+    own.sort((a, b) => a[1] - b[1]);
+    while (own.length >= maxSessions) delete data.sessions[own.shift()[0]];
+    data.sessions[hashSession(key)] = { account: id, created: t, seen: t };
+    return key;
+  }
+
+  // Liefert den Account-Schlüssel zu einem Cookie oder undefined.
+  function sessionAccount(key) {
+    if (typeof key !== "string" || !key) return undefined;
+    const hash = hashSession(key);
+    const session = store.data.sessions[hash];
+    if (!session) return undefined;
+    const t = now();
+    if (t - session.seen > sessionDays * day || !store.data.accounts[session.account]) {
+      store.change(data => { delete data.sessions[hash]; });
+      return undefined;
+    }
+    // Höchstens einmal am Tag speichern, damit nicht jede Anfrage einen Commit auslöst.
+    if (t - session.seen > day) store.change(() => { session.seen = t; });
+    return session.account;
+  }
+
+  return {
+    sessionAccount,
+
+    user(key) {
+      const id = sessionAccount(key);
+      return id ? store.data.accounts[id] : undefined;
+    },
+
+    async register(request, address = "") {
+      const name = checkName(request.name);
+      const password = checkPasswordRules(request.password);
+      const id = name.toLowerCase();
+      const t = now();
+      const recent = (registrations.get(address) ?? []).filter(time => t - time < 60 * 60 * 1000);
+      if (recent.length >= maxRegistrations) {
+        throw new AccountError("Zu viele neue Accounts von diesem Gerät. Bitte später erneut versuchen.", 429);
+      }
+      if (store.data.accounts[id]) throw new AccountError("Dieser Benutzername ist bereits vergeben.", 409);
+      const hash = await hashPassword(password);
+      // Während des Hashens könnte derselbe Name angelegt worden sein.
+      if (store.data.accounts[id]) throw new AccountError("Dieser Benutzername ist bereits vergeben.", 409);
+      recent.push(t);
+      registrations.set(address, recent);
+      const session = store.change(data => {
+        data.accounts[id] = { name, hash, created: t, ...accountDefaults() };
+        return startSession(data, id);
+      });
+      return { session, account: publicAccount(store.data.accounts[id]) };
+    },
+
+    async login(request, address = "") {
+      const name = typeof request.name === "string" ? request.name.trim() : "";
+      const password = typeof request.password === "string" ? request.password : "";
+      const id = name.toLowerCase();
+      const keys = ["name:" + id, "address:" + address];
+      locked(keys);
+      const account = store.data.accounts[id];
+      const ok = await checkPassword(password, account ? account.hash : await dummy) && Boolean(account);
+      if (!ok) {
+        fail(keys);
+        throw new AccountError("Benutzername oder Passwort ist falsch.", 401);
+      }
+      for (const key of keys) failures.delete(key);
+      const session = store.change(data => startSession(data, id));
+      return { session, account: publicAccount(account) };
+    },
+
+    logout(key) {
+      if (typeof key !== "string" || !key) return;
+      const hash = hashSession(key);
+      if (store.data.sessions[hash]) store.change(data => { delete data.sessions[hash]; });
+    },
+
+    me(key) {
+      const id = sessionAccount(key);
+      return id ? publicAccount(store.data.accounts[id]) : null;
+    },
+  };
+}

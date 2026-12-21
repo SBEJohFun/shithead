@@ -5,6 +5,16 @@ import { settings, lanOrigins, isLocal, isPrivateIPv4 } from "./network.mjs";
 import { readFile } from "node:fs/promises";
 import { activeGames, expireRooms, handle, RoomError } from "./rooms.mjs";
 import { createStore } from "./store.mjs";
+import { AccountError, createAccounts, sessionDays } from "./accounts.mjs";
+
+const cookieName = "shithead_session";
+function sessionCookie(req) {
+  for (const part of (req.headers.cookie ?? "").split(";")) {
+    const [key, ...value] = part.trim().split("=");
+    if (key === cookieName) return value.join("=");
+  }
+  return undefined;
+}
 
 async function requestBody(req) {
   if (req.headers["content-type"]?.split(";")[0] !== "application/json") {
@@ -45,10 +55,38 @@ async function serve(req, res) {
     if (path === "/api/room" && req.method === "POST") {
       const body = await requestBody(req);
       const token = req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1];
-      const data = handle(body, token);
+      const data = handle(body, token, accounts.user(sessionCookie(req)));
       // Keine internen Adressen an Gäste verteilen. Nur beim lokalen Gastgeber nötig.
       if (data.room?.phase === "lobby" && data.room.seat === 0 && (publicOrigin || isLocal(client))) {
         data.room.inviteOrigins = origins;
+      }
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify(data));
+      return;
+    }
+    if (path === "/api/account" && req.method === "POST") {
+      const body = await requestBody(req);
+      const key = sessionCookie(req);
+      // Secure nur über HTTPS. Lokal und im LAN läuft der Server über HTTP.
+      const secure = tls || publicOrigin?.startsWith("https:") ? "; Secure" : "";
+      const setSession = value => res.setHeader("Set-Cookie", cookieName + "=" + value
+        + "; Path=/; HttpOnly; SameSite=Lax" + secure + "; Max-Age=" + (value ? sessionDays * 86400 : 0));
+      let data;
+      if (body?.action === "register" || body?.action === "login") {
+        // Hinter dem Render-Proxy steht die Adresse des Geräts in X-Forwarded-For.
+        const forwarded = process.env.RENDER && req.headers["x-forwarded-for"]?.split(",")[0].trim();
+        const result = await accounts[body.action](body, forwarded || client);
+        setSession(result.session);
+        data = { account: result.account };
+      } else if (body?.action === "logout") {
+        accounts.logout(key);
+        setSession("");
+        data = { account: null };
+      } else if (body?.action === "me") {
+        data = { account: accounts.me(key) };
+        if (!data.account && key) setSession("");
+      } else {
+        throw new AccountError("Unbekannte Aktion.");
       }
       res.setHeader("Content-Type", "application/json");
       res.end(JSON.stringify(data));
@@ -72,7 +110,7 @@ async function serve(req, res) {
     res.setHeader("Content-Type", type + "; charset=utf-8");
     res.end(bytes);
   } catch (error) {
-    const known = error instanceof RoomError;
+    const known = error instanceof RoomError || error instanceof AccountError;
     res.writeHead(known ? error.status : error.code === "ENOENT" ? 404 : 500,
       { "Content-Type": "application/json" });
     res.end(JSON.stringify({ error: known ? error.message : "Serverfehler." }));
@@ -82,6 +120,7 @@ async function serve(req, res) {
 // Spielerdaten vor dem Start laden. Schlägt das fehl, nicht starten (Render behält dann die alte Version).
 const store = createStore();
 await store.load();
+const accounts = createAccounts(store);
 
 // Render beendet den Server bei einem Deploy mit SIGTERM. Vorher offene Änderungen speichern.
 for (const signal of ["SIGTERM", "SIGINT"]) {
