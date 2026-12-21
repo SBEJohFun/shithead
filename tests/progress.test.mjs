@@ -51,9 +51,11 @@ test("Partien gegen Bots zählen nur mit Ticket, plausibler Dauer und gültigem 
   tick(botLimits.minMs);
   const { reward, account } = accounts.botResult(session, { game, place: 1 });
   assert.equal(reward.gained, xpReward("schwer", 1, 4));
-  assert.equal(reward.levelUp, 0);
-  assert.equal(account.xp, reward.gained);
-  assert.equal(store.data.accounts.spieler.xp, reward.gained);
+  const expected = addXp({ level: 1, xp: 0 }, reward.gained);
+  assert.equal(reward.levelUp, expected.ups);
+  assert.equal(account.level, expected.level);
+  assert.equal(account.xp, expected.xp);
+  assert.equal(store.data.accounts.spieler.xp, expected.xp);
 });
 
 test("Ein Levelaufstieg schreibt eine Lootbox gut, das Tageslimit bremst", async () => {
@@ -103,6 +105,8 @@ test("Online-Partien vergeben Punkte an eingeloggte Spieler nach Platz", async t
   assert.equal(state.phase, "end");
   const mine = handle({ action: "state", id }, host.token).room;
   assert.ok(mine.reward.gained === xpReward("online", 1, 2) || mine.reward.gained === xpReward("online", 2, 2));
-  assert.equal(accounts.me(session).xp, mine.reward.gained);
+  const expected = addXp({ level: 1, xp: 0 }, mine.reward.gained);
+  assert.equal(accounts.me(session).xp, expected.xp);
+  assert.equal(accounts.me(session).level, expected.level);
   assert.equal(handle({ action: "state", id }, guest.token).room.reward, undefined);
 });
