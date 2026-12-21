@@ -218,3 +218,28 @@ test("Jedes erreichte Sterne-Design ist frei wählbar, auch niedrigere", async (
   // Die erreichte Stufe bleibt erhalten, auch wenn ein niedrigeres Design gezeigt wird.
   assert.equal(store.data.accounts.designer.stars.A4, 2);
 });
+
+test("Im Shop kauft man jeden Gegenstand einmal zum Katalogpreis", async () => {
+  const { store, accounts } = setup();
+  const { item } = await import("../dist/src/catalog.js");
+  const { session } = await accounts.register({ name: "Kunde", password: "geheim1" });
+  store.change(data => { data.accounts.kunde.crystals = 1600; });
+  assert.throws(() => accounts.buy(session, { id: "B1" }), /Startavatar/);
+  accounts.chooseStarter(session, { avatar: "A2" });
+  assert.throws(() => accounts.buy(session, { id: "classic" }), /nicht im Shop/);
+  assert.throws(() => accounts.buy(session, { id: "gibtsnicht" }), /nicht im Shop/);
+  assert.throws(() => accounts.buy(session, { id: "A2" }), /gehört dir schon/);
+  assert.throws(() => accounts.buy("fremd", { id: "B1" }), { status: 401 });
+  const avatar = accounts.buy(session, { id: "B1" });
+  assert.equal(avatar.crystals, 1600 - item("B1").price);
+  assert.ok(avatar.unlocked.includes("B1"));
+  assert.throws(() => accounts.buy(session, { id: "B1" }), /gehört dir schon/);
+  const deck = accounts.buy(session, { id: "sakura" });
+  assert.equal(deck.crystals, 1600 - item("B1").price - 1000);
+  // Zu wenig Kristalle: nichts wird gebucht.
+  assert.throws(() => accounts.buy(session, { id: "nebula" }), /1000 Kristalle/);
+  assert.equal(store.data.accounts.kunde.crystals, deck.crystals);
+  assert.ok(!store.data.accounts.kunde.unlocked.includes("nebula"));
+  // Gekauftes ist sofort auswählbar.
+  assert.equal(accounts.select(session, { kind: "avatar", id: "B1" }).selection.avatar, "B1");
+});
