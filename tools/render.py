@@ -11,6 +11,7 @@ def raster(svg,size):
     return Image.open(io.BytesIO(base64.b64decode(render.stdout.readline()))).convert('RGBA')
 def palette(im):
     p=im.convert('RGB').quantize(127,dither=Image.Dither.NONE)
+    p.putpalette(p.getpalette() + [0] * (768 - len(p.getpalette())))
     p.paste(255,mask=im.getchannel('A').point(lambda a: 255 if a<125 else 0))
     return p
 def generate(path):
@@ -20,10 +21,10 @@ def generate(path):
     art=importlib.import_module(module).art
     header,body=path.read_text().split('>',1)
     body=body.split('</svg>')[0]
-    for level in (1,2,3):
-        name=f'{id}-{level}'
+    for level in range(0 if id == 'B5d' else 1, 4):
+        name=f'{id}-{level}' if level else id
         frames=[]
-        n=(16 if pixel else 12) if level==3 else 1
+        n=(16 if pixel else 12) if level in (0,3) else 1
         for i in range(n):
             svg=header+'>'+art(id,level,i/n,body)+'</svg>'
             ElementTree.fromstring(svg)

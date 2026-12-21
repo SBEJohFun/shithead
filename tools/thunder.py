@@ -4,7 +4,7 @@ from math import cos, sin, tau
 COLORS = dict(k='150f2d', w='fffde6', y='ffe132', o='fba813', c='c06618',
               a='65f2cd', b='61caff', s='c6eaff', n='5462a0', p='ad84ff',
               v='57449f', r='f64a44', f='ff8660', d='942447', g='37b375',
-              l='beff61', h='fff89b', m='ff97bc')
+              l='beff61', h='fff89b', m='ff97bc', u='182e63', i='2c53a4')
 
 
 def tiles(x, y, pattern, flip=False):
@@ -21,6 +21,8 @@ def move(body, x=0, y=0, scale=1):
 
 
 def art(id, level, t, body):
+    if id == "B5d":
+        return lynx(level, t)
     elite = level == 3
     mid = level >= 2
     t = t if elite else 0
@@ -73,17 +75,6 @@ def art(id, level, t, body):
                 front += tiles(1+i*3,17+int((t*8+i*3)%6),'s/b' if i%2 else 'w')
             if pulse>=0:
                 front += tiles(10,17,'..www/.ww./wwww/..w./.w../w...')
-    elif id == 'B5d':
-        front += tiles(9,4,'..k../.khk./kkykk/khwhk/kkykk/.kok./..k..')
-        if mid:
-            for x in (4,15):
-                front += tiles(x,3,'.kkkk./ksswnk/kwssnk/ksnnnk/knnnnk/kyyyok')
-        if elite:
-            for i in range(8):
-                angle = tau*(t+i/8)
-                x, y = round(10+10*cos(angle)), round(9+8*sin(angle))
-                front += tiles(x,y,'kwsk/.nk/.sk' if i%2 else '.k./ksn/kwk/.n.')
-            behind += tiles(1,3+beat,'....aaaaaaaaaaaa.../..aa............aa./.a................a/a..................a')
     elif id == 'B6':
         front += tiles(5,3,'...w....../..ww..aww./.ww...www./ww.....wa.') + tiles(9,9,'...a./..awa/.awww/..wa')
         if mid:
@@ -144,3 +135,64 @@ def art(id, level, t, body):
     else:
         raise ValueError(id)
     return behind+body+front
+
+def lynx(level, t):
+    """Mirrored ear tufts, cheek ruffs and fangs on a thunder lynx."""
+    def pair(x, y, tile):
+        width = len(tile.split('/')[0])
+        return tiles(x, y, tile) + tiles(24-x-width, y, tile, True)
+
+    face = pair(0, 0, '/'.join([
+        '............',
+        '............',
+        '..k.........',
+        '..ku........',
+        '..kukk......',
+        '..kuyyk...kk',
+        '..kyuoykkkyy',
+        '..kyimoyyhhy',
+        '..kyiimyhyyo',
+        '..kyooyyyyou',
+        '...kyyyoyyyo',
+        '...kyykkkyyy',
+        '..koyykwkyyy',
+        '..kuyyubuyyy',
+        '.kuiyykkkyhh',
+        '..koymmhhwwk',
+        '.kkhhyhhwwwk',
+        '..kuwhhwwkkw',
+        '...kkowwwwww',
+        '.....kkhwhhh',
+        '.......kkkoo',
+        '..........kk',
+    ]))
+    if level >= 1:
+        face += pair(0, 0, 'k...../ku..k./.kuuk./.kiyk./..kyyk/..kyyy')
+        face += pair(0, 12, '....ou/.kuuu./kuib../.bbuu./..uyy./.uy...')
+        face += tiles(10, 5, '..kk./.kuyk/kuyy./.yyu./..yu./.yu..')
+    if level >= 2:
+        face += pair(0, 12, 'kk..../kykk../.kyyk./..kyyk/kkoyyh/khyhww/.khwwu/..kuui/..kiiy/.kuyyo/..kkku/.....k')
+        face += pair(6, 16, '.ukk./.kwwk/.kswk/.kuwk/..kk.')
+        face += pair(4, 9, 'uyyy./.uuuy/..kkk')
+        face += tiles(9, 2, '...kkk/..kyyk/.kyyk./kyyyyk/kkwyk./.kyk../.kk...')
+    if level == 3:
+        face += pair(6, 16, '.ukk./.kwwk/.kswk/.kswk/.kswk/..kwk/..kk.')
+        face += pair(0, 7, 'k...../kik.../kbyk../.kyyk./..kbyk/.kbyy./kbyyu./.wui../..iib./...uwb')
+        face += pair(0,0,'kk.../kyk.k/.kyky/.kbyy/..kwy')
+        face += pair(8, 3, '...k/..ku/.kuu/kuuy/kiby/.kuy/..ky')
+        face += tiles(9,0,'....kk/...kwk/..kwyk/.kwyk./.kyykk/kwyyyk/.kwyk./.kyk../.kk...')
+        for i in range(2):
+            arc = ('...bwwb./..w....w/...wb.../.bw...../w.......',
+                   '..b...bw/...wwb../..w...../..wb..../bw......',
+                   '.wwb..bw/w...ww../..w...../.w....../w.......')[int(t*12+i)%3]
+            face += tiles(1+14*i, 1, arc, bool(i))
+            face += tiles(i*19, 17, '...bw/..w../.ww../w....' if int(t*8)%2 else '.bw../..w../.bw../w....', bool(i))
+        for i in range(6):
+            face += tiles((i*5)%22, int((i*4-t*12)%12), 'w' if i%2 else 'b')
+    if 0.68 <= t < 0.8:
+        face += pair(6, 11, 'yyy/yyy/kkk/yyy')
+    if level == 0:
+        face += tiles(10,6,'..hh/.hh./hhh./.h..')
+        face += tiles(19, 3, '.w./whw/.w.' if 0.2 < t < 0.5 else '.h.')
+        face = move(face, 0, round(sin(t*tau)))
+    return face

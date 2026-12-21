@@ -6,6 +6,9 @@ COLORS = dict(zip("kvpuwcbmgyorh", (
     "ff83bc", "288879", "ffdc56", "ff9126", "ec4326", "99212d")))
 
 
+COLORS.update(d="174054", a="10bea8", f="eaffff", e="654265", l="9974a9", z="fec78f")
+
+
 def art(id, level, t, body):
     phase = tau*t if level == 3 else 0
     wave = round(sin(phase))
@@ -41,21 +44,42 @@ def art(id, level, t, body):
             body = f'<g transform="translate(2 2) scale(.85)">{body}</g>'
             dy = wave
     elif id == 'B1a':
-        stamp(10, 8, '..g/.gc/.wcg/gwwc/gwcg/.gg')
+        # Wrought iron, enamel and a living soul at the centre.
         if second:
-            twins(3, 1, 'kk/kwk/kuk/.kuck/..kvuuk/...kvv', back)
+            body = ""
+            twins(3, 0,
+                  ".......kk/......klk/......kvk/.....kkev/"
+                  "....kklez/...klevke/..klekvkl/.kkevvkee/"
+                  "kzellzzzz/.kkkddddd/.klkddddd/.kvkddddd/"
+                  ".kvkddddd/.kvkddddd/.kvkddddd/.kvkddddd/"
+                  ".kvkddddd/.kvkddddd/.kekddddd/.klkkdddd/"
+                  "kzeelllll/kkvvveeee/.kkk..kkk")
+            if final:
+                twins(0, 3,
+                      "..k.......kk/..z....kkezz/.kek..kllezk/.klkkkeekkkc/"
+                      "..keeezkckca/..kzkkkeeezz/.klk.lk/.kvk.kk/"
+                      ".kvkkze/..kzee./...kkk/..kzee/.kvkkzk/.klk.kk/"
+                      ".kzk.kk/..kzekkk/..kkellzzzcc/..kezkkeeezz/..kkk..kkk")
+                stamp(9+wave, 5, "...c/..ca/..a/.aca/.ca")
+        else:
+            twins(6, 10, 'dddddd/dddddd/dddddd/dddddd/dddddd/dddddd/dddddd/dddddd/dddddd')
+        stamp(7, 9,
+              ".....a/....ac..a/..a.accca/.accaafca/.accfffcc/accffcffca/"
+              "ackkcckkca/ackkcckkca/.acckkcca/..aaccca")
         if final:
-            twins(1, 4, 'kkk/kwuk/kwuk/kwuk/kuuk/kuvuuu/.kvvvvk')
-            twins(0, 1+wave, '..c/.cwc/cwcc/.cg')
-            rotation = wave*7
+            rotation = wave*5
+            twins(0, 2-wave, '.c/aca/.g')
     elif id == 'B1b':
         twins(4, 9, 'c/.wc/..c/.c/c')
         if second:
             twins(1, 5, '...kgk/..kgck/..kck/.ggk/kgcggc/kcg/kgg.gc/kcg.g/kgcgg/.kgc/.kcg/.kgc/kgc/kgggc/.kkgc')
         if final:
-            twins(2, 0, '......kkgg/....ggccgg/..ggccgg/.ggcgg/.gcg/.gg', back)
-            for x,y in [(0,6),(4,2),(10,0),(15,2),(19,6),(1,15),(18,15)]:
-                stamp(x,y,'.kukk/kuwwu/kwpuw/.uwwk/..kk')
+            # Keep the carved cross and face unobstructed inside the stepped arch.
+            twins(1, 0, "........kkk/......kkucu/.....kluvvk/....kluv/..kkluv/.kluuv/.kvvv/.kuv/.klv/.klk/.kek/.kvk/.kvk/.kvk/.kvk/.kvk/.kek/.klk/.klv/kklluuuuuuu/kvvvvvvvvvv")
+            twins(8, 3, "uuuk/uuuk/ukkk/uvcc/uuuk/uuuk/uuuk")
+            twins(0, 11, ".a/..gc/g.g/.ggg/..ggc/.cg/..g...g/.ggg.gg/g..ggg")
+            twins(0, 16, "..kkk./.kwfu/kwpuuk/.uwwk/..kk")
+            twins(4, 18, "..wk/.wup/.uu")
             dx = round(sin(phase*3))
     elif id == 'B1c':
         twins(2, 15, 'cw/.gcw/..gcw/....g/.....c/.....w')
@@ -75,9 +99,14 @@ def art(id, level, t, body):
     elif id == 'B2':
         stamp(3, 4, '..r/..ro/.roy/.royy/rooyy/roywy/oywy')
         if second:
-            twins(0, 2, '..kkkk/.koyyok/koyorrok/kyohkkr/kyohr/.kyooh/..krro')
+            stamp(10, 0, '.....r/....ro/...roy/..royy/.royyo/royyyo/oyyyorr/yywyyro/ywwwyyoy/ywwwwyoyy')
+            stamp(16, 3, '....r/...ro/..roy/..royy/.royyo/royyyo/oyywyy/yywwyyo')
+            twins(1, 15, 'ro/roy/.royy/..rowwy/...rooyyy/....rrroo')
         if final:
-            stamp(9, wave+1, '...b/..bc/..bc.b/.bcwbc/bccwwc/bcwwwcb/.bwcbb/..b')
+            stamp(5+wave, 0, '..r/..ro/...ro/...ryo/..royyo/.roywyo/rooywwyo/oyywwwwy')
+            stamp(10-wave, 2, '.....y/....oy/...oyy/..oywy/.oywwy/oywwwyy/ywwwy')
+            twins(0, 6+wave, 'r/ro/roy/.roy/.royy/roywy/oywy/oyo/ro')
+            twins(4, 17, 'yy/.yww/..ywww/...yyyww/....oyyy/.....roo')
             dy = max(0,wave)
     elif id == 'B2a':
         twins(1, 11+wave, '.kk/kwwk/kwwk/kywwkk/.kywwwk/..kyww/..kkky')
@@ -105,19 +134,13 @@ def art(id, level, t, body):
             twins(0, 10-wave, '.k..k/kykkok/koykyo/krhkor/kvrhhr/kvrork/kkyoyk/.kvkvk/..kkk')
             dy = wave
     elif id == 'B2d':
-        twins(1, 2+wave, '..y/.yw/yw/yw/.yw/..y')
-        if second:
-            twins(0, 0+wave, 'k...r/kyk.oy/koykoy/kryoyw/.kroyy/k.krro/koyoro/.kryyo/..kroy')
-        if final:
-            twins(0, 13-wave, '....kyy/...koyy/..koyyr/.koyork/koywrk/kyprk/kyrk/krk')
-            stamp(9, 15, '.ryyyr/.ryyyr/royyyo/oywwyo/oyppyo/.oyyo/..rr', back)
-            body = f'<g transform="translate(2 0) scale(.833333)">{body}</g>'
-            dy = -wave
+        from phoenix import flight
+        return flight(level, t)
 
     if final:
         # Distinct drifting fragments, moving independently from the character.
         mote = {'B1':'up','B1a':'c','B1b':'wm','B1c':'wc/c.',
-                'B1d':'u/.p','B2':'b/c','B2a':'y/o','B2b':'o',
+                'B1d':'u/.p','B2':'y/o','B2a':'y/o','B2b':'o',
                 'B2c':'u','B2d':'y/r'}[id]
         falling = id in ('B1b','B1d','B2a','B2c','B2d')
         for n in range(6):

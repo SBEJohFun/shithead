@@ -7,6 +7,7 @@ INK = dict(zip("knlgdyowpribuvma", (
     "#150f2d", "#e9ff91", "#96df39", "#30b965", "#167456",
     "#ffe572", "#de7542", "#ffffff", "#ff8198", "#ca396e",
     "#d9ffff", "#66dfff", "#318fdb", "#28579c", "#8d62f4", "#64ffb7")))
+INK.update(h="#764130", e="#a65c31", f="#f5ac51", c="#fffad9")
 LEAF = "kkkk./knllk/klggk/.kgddk/..kkk"
 BLOOM = "..kkk../.kwppk./kkpypkk/kwyyypr/kppyppr/.krprk./..kkk.."
 BUD = ".kkk./kwppk/kpyrk/.krk."
@@ -76,31 +77,58 @@ def art(id, level, t, body):
             pair(2,12+wave,".k./knk/klk/kggk/.kddk/..kkk")
 
     elif id == "B3b":
-        original(0,-hop)
-        stamp(9,0,LEAF)
-        stamp(12,0,LEAF,True)
-        stamp(6,3-hop,"ww.w")
+        # The taproot emerges as the canopy thickens.
+        depth = [0, 2, 1, -hop][level]
+        original(0,depth)
+        if not three:
+            stamp(1,19 if two else 18,
+                  "...kkk..........kkkk.../"
+                  ".kkfoekk.....kkkooeekk./"
+                  "kfeeeoooekkkkeeeehhfoek/"
+                  "keehhheeeofooehhhheehhk/"
+                  ".khheeehhhhhhhheehehhk./"
+                  "..kkkkkkkkkkkkkkkkkkk..")
+            pair(1,16, "l..l/gglg/.dg.")
         if two:
-            pair(2,15-hop,"..kk..kk/.kyk.kyk/kykkkyk/kyyyyk/.kkkyk/...kyk/....k")
+            pair(4,1+depth,"kkkkk../kwnnlkk/.klllgk/..kglgdk/...kggdk/....kddk")
+            stamp(10,1+depth,"..kkk./.knllk/knllgk/klggdk/kgddk./.kdk..")
         if three:
-            pair(1,2,LEAF)
-            pair(3,5-hop,BUD)
-            pair(0,15-hop,".kk../kwyk./.kkyk/...kyk/...kyk/..kyk./.kyk../.kk...")
-            stamp(10,2,".kk./kwpk/krrk/.kk.")
+            # Fronds sweep over the forehead without touching the eyes.
+            pair(0,4-hop,"...kkkkkk.../.kknnlllgkk./knllggllllgk/klgddgggggdk/kgdkkdddddkk/kdk..kkkkk..")
+            stamp(7+wave,0,"...kkkkkk../..knnnlllk./.knllgggddk/knlgddkkkdk/klgdk....kk/kkdk.......")
+            pair(2,6-hop,"..kkkkkk../.knnlllgkk/knllggggdk/klgddkkdk./kdk....k../.k........")
+            stamp(10,6-hop,".knllgk/knllgdk/klggdk./kgddk../.kkk...")
+            stamp(5,9-hop,"ww")
+            pair(3,19,".oo/e.h")
 
     elif id == "B3c":
-        original()
-        stamp(7,0,LEAF)
-        if two:
-            pair(1,5,LEAF)
-            stamp(7,6,"y...y...y/.y.ywy.y./..y...y..")
-        if three:
-            pair(2,1,LEAF)
-            stamp(12,0,LEAF,True)
-            pair(1,9,NUT)
-            for i in range(2):
-                u=(t+i*.5)%1
-                stamp(2-2*u if i==0 else 17+2*u, 6+13*u-4*abs(sin(tau*u)),NUT)
+        if not two:
+            original()
+            stamp(7,0,LEAF)
+        else:
+            # Rounded, shingled cupule over a warm amber nut.
+            original(where=lambda x,y: y >= 12)
+            stamp(6,12,"f..........f/c...........o/c...........o/f...........o/.f........o./.f........o./..f......o../...fo..oo.../.....oo...../.....kk...../......k.....")
+            stamp(2,1,
+                  "...........kkk......./"
+                  ".........kkfek......./"
+                  "........kfehk......../"
+                  "......kkkfhkkkk....../"
+                  "....kkffoooeeehkk..../"
+                  "..kkffooeeooeeehhkk../"
+                  ".kffoeefeeefeeheehhk./"
+                  ".koeefoeefoeeoeehehk./"
+                  "kfeoeeoeeeoeeheehhehk/"
+                  "kheeeheeheeeheehhhhhk/"
+                  ".kkkkkkkkkkkkkkkkkkk.")
+            if three:
+                stamp(2,3+wave,LEAF)
+                stamp(13,0,LEAF,True)
+                stamp(1,6,"..kkkkk./.knlllgk/klggddk./kddkkk../.kk.....")
+                stamp(4,9,".y...y...y...y.../yfyfyfyfyfyfyfyfy")
+                for i in range(2):
+                    u=(t+i*.5)%1
+                    stamp(1-u if not i else 18+u, 8+11*u-3*abs(sin(tau*u)),NUT)
 
     elif id == "B3d":
         for i in range(6):
@@ -151,6 +179,7 @@ def art(id, level, t, body):
         if two:
             pair(3,0,ICE)
         if three:
+            stamp(14,12,"ckk/ckk/ckk")
             pair(0,0,".kkk../kwik../kibk../kibuk./kibbbk/.kubbbk/..kvvvk/...kkk")
             for x,y in [(7,17),(10,18),(13,17)]:
                 stamp(x,y,"wii/ibk/kbk/ku./.k.")

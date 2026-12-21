@@ -145,22 +145,79 @@ def art(id, level, t, body):
             stamp(0,12-swing,STAR)
             spray('u')
     elif id == "B8c":  # Orbis
-        original()
-        if level>=2:
-            stamp(0,4,"....kk/...kgk/..kwk/.kwk/.kgk/kgnk/kgnk/kgnk/kgnk/kgnk/.kgk/.kwk/..kgk/...kgk/....kk",True)
-        for x in range(1,23):
-            y=round(13-(x-12)*.35)
-            put(x,y,"w" if x%4==0 else "s")
-            if level==3:
-                put(x,round(14+(x-12)*.48),"m")
-        if level==3:
-            for sign in (-1,1):
-                for i in range(4):
-                    x=11+round(10*math.cos(sign*(phase-i*.17)+sign))
-                    y=round(12+sign*(x-11)*.4+3*math.sin(sign*(phase-i*.17)+sign))
-                    put(x,y,"u" if i else "w")
-                    if not i:
-                        stamp(x-1,y-1,STAR)
+        # The back of the disk is lensed up over the event horizon.
+        if level == 1:
+            original()
+            for x in range(1,23):
+                y=round(13-(x-12)*.35)
+                if x<5 or x>19:
+                    put(x,y+1,'v')
+                put(x,y,'w' if x in (4,5,14,15) else 's')
+                put(x,y+1,'m' if x<13 else 'u')
+            stamp(3,4,STAR)
+        else:
+            final = level == 3
+            for y in range(24):
+                for x in range(24):
+                    dx,dy=x-11.5,y-11.5
+                    u,v=.949*dx-.316*dy,.316*dx+.949*dy
+                    r=math.hypot(u,v)
+                    angle=math.atan2(v,u)
+                    pulse=math.sin(3*angle-phase)
+                    c=None
+                    if final and r<10.5:
+                        if r<9.5:
+                            c='f'
+                        elif pulse>0:
+                            c='v'
+                    if r<8.5:
+                        c='v' if v>0 else 'u'
+                    if r<7.6:
+                        c='u' if v>0 else 'p'
+                    if r<6.7:
+                        c='k'
+                    if r<5.7:
+                        c='#07051b'
+                    if final:
+                        if 8.6<r<9.6 and pulse>.25:
+                            c='m' if v<0 else 'u'
+                        if 7.3<r<8.3:
+                            c='m' if v<0 else 'v'
+                        if 6.2<r<7.3:
+                            c='w' if v<0 or pulse>.65 else 'p'
+                        if 5.65<r<6.2:
+                            c='g' if v<0 else 'm'
+                    elif 6.5<r<7.4 and v<0:
+                        c='g'
+                    # Foreshortened near rim, sweeping in front of the sphere.
+                    line=v-(2.4-.013*u*u)
+                    if abs(u)<(12.5 if final else 11):
+                        hot=math.cos(.7*u-phase*2)
+                        if final and abs(line)<2.0:
+                            c='v' if line>0 else 'm'
+                        if abs(line)<1.25:
+                            c=('n' if line>0 else 'g') if final else 'm'
+                        if abs(line)<.68:
+                            c='w' if hot>-.35 else 'g' if final else 'p'
+                    if c:
+                        put(x,y,c)
+            stamp(8,9,"ww...ww/ew...ew")
+            if final:
+                for i in range(8):
+                    a=i*math.tau/8+phase
+                    r=10.4+(i%3)*.65
+                    for j in range(3):
+                        x=round(11.5+r*math.cos(a-.10*j))
+                        y=round(11.5+r*math.sin(a-.10*j))
+                        if abs(.316*(x-11.5)+.949*(y-11.5))>2.6:
+                            put(x,y,('wgu' if i%2 else 'pmv')[j])
+                for i in range(2):
+                    a=phase+i*math.pi
+                    x=round(11.5+9*math.cos(a))
+                    y=round(13.9-3*math.cos(a))
+                    put(x,y,'w')
+                    put(x,y-1,'w')
+                    put(x,y+1,'w')
     elif id == "B8d":  # Falter
         if level==3:
             stamp(1,15,".kkk/.kuvk/..kvuk/..kpmk/..kvk/.kvk/kuk/kk",True)
