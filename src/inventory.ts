@@ -76,3 +76,7 @@ export async function openBox(): Promise<Loot> {
   if (!loot) throw new Error("Kein Ergebnis erhalten. Bitte prüfe deinen Kontostand.");
   return loot;
 }
+
+export async function buyItem(id: string) {
+  await change({ action: "buy", id });
+}

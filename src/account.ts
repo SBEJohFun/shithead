@@ -138,6 +138,6 @@ export async function updateAccount(page: HTMLElement) {
   logoutError.textContent = "";
   form.hidden = pages;
   document.querySelector<HTMLElement>("#account-server")!.hidden = !pages;
-  if (!pages && (revision === 0 || ["account", "home", "lobby", "cosmetics"].includes(page.id))) await request("me");
+  if (!pages && (revision === 0 || ["account", "home", "lobby", "cosmetics", "shop"].includes(page.id))) await request("me");
   if (player && !player.starter) await chooseStarter();
 }
