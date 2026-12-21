@@ -31,12 +31,16 @@ test("Auf dem lokalen Tisch hat jeder Platz einen eigenen Avatar", () => {
   }
 });
 
+// Eingeloggte Spieler mit Startavatar und weiteren freigeschalteten Avataren.
+const member = (name, ...unlocked) => ({ name, starter: unlocked[0], unlocked, selection: {} });
+
 test("Der Raum prüft die Avatar-ID und ordnet sie aus jeder Sitzperspektive dem Namen zu", () => {
-  const host = handle({ action: "create", name: "Fuchs", avatar: "B2" });
+  const host = handle({ action: "create", avatar: "B2" }, undefined, member("Fuchs", "A4", "B2"));
   const id = host.room.id;
-  const guest = handle({ id, action: "join", name: "Gast", avatar: "A3" });
+  const guest = handle({ id, action: "join", avatar: "A3" }, undefined, member("Gast", "A3"));
   assert.throws(() => handle({ id, action: "join", name: "Gast 2", avatar: "../test" }), /Ungültiger Avatar/);
-  const third = handle({ id, action: "join", name: "Gast 2" });
+  // Gäste ohne Account spielen immer mit dem ersten Waldclub-Avatar.
+  const third = handle({ id, action: "join", name: "Gast 2", avatar: "B6a" });
   assert.deepEqual(third.room.avatars, ["B2", "A3", "A1"]);
   handle({ id, action: "start", revision: third.room.revision }, host.token);
   const { board } = handle({ id, action: "state" }, guest.token).room;
@@ -45,16 +49,25 @@ test("Der Raum prüft die Avatar-ID und ordnet sie aus jeder Sitzperspektive dem
   ]);
 });
 
-test("Lobby ändert nur den eigenen Avatar und sperrt ihn bereits bei der Startauswahl", () => {
+test("Ohne Startavatar oder als Gast gibt es keine Avatarwahl", () => {
+  assert.throws(() => handle({ action: "create" }, undefined, { name: "Neu", starter: null, unlocked: [], selection: {} }),
+    /Startavatar/);
   const host = handle({ action: "create", name: "Gastgeber" });
+  assert.throws(() => handle({ action: "avatar", id: host.room.id, avatar: "A2" }, host.token), /Account/);
+  assert.deepEqual(handle({ action: "state", id: host.room.id }, host.token).room.avatars, ["A1"]);
+});
+
+test("Lobby ändert nur den eigenen Avatar und sperrt ihn bereits bei der Startauswahl", () => {
+  const host = handle({ action: "create" }, undefined, member("Gastgeber", "A1", "A10"));
   const { id } = host.room;
-  const guest = handle({ action: "join", id, name: "Gast" });
+  const guest = handle({ action: "join", id }, undefined, member("Gast", "A2", "B6a"));
   const change = { action: "avatar", id, avatar: "B6a" };
   assert.throws(() => handle(change, "fremd"), /erneut/);
   for (const avatar of ["", "A0", "B11", "B1e", "A1a", "C1", "../A1", null, 2, ["A1"]]) {
     assert.throws(() => handle({ ...change, avatar }, guest.token), /Ungültiger Avatar/);
     assert.throws(() => handle({ action: "create", name: "Test", avatar }), /Ungültiger Avatar/);
   }
+  assert.throws(() => handle({ ...change, avatar: "B2" }, guest.token), /freigeschaltet/);
   const guestUpdate = handle(change, guest.token).room;
   assert.equal(guestUpdate.revision, guest.room.revision + 1);
   handle({ ...change, avatar: "A10" }, host.token);

@@ -1,3 +1,6 @@
+import { accountRequest, AccountError, player, applyAccount, waitForInventory } from "./inventory.js";
+import { chooseStarter } from "./starter.js";
+import { showBoxes } from "./boxes.js";
 import { avatarImage, myAvatar } from "./cosmetics.js";
 import { levelMeter } from "./level.js";
 import type { Reward } from "./reward.js";
@@ -59,14 +62,20 @@ document.addEventListener("reward", event => {
   showProgress(level, xp);
 });
 
-type Profile = { name: string; selection?: { avatar?: string }; level: number; xp: number };
+document.querySelector<HTMLButtonElement>("#open-inventory")!.onclick = () => {
+  panel.hidePopover();
+  showBoxes();
+};
 
-function display(player: Profile | null) {
+document.addEventListener("inventory", () => {
   const name = player?.name;
   signIn.hidden = !!name;
   profile.hidden = !name;
   profileName.textContent = name ?? "";
   if (player) {
+    document.querySelector("#box-count")!.textContent = player.boxes + (player.boxes === 1 ? " Lootbox" : " Lootboxen");
+    document.querySelector("#crystals")!.textContent = "◆ " + player.crystals;
+    document.querySelector("#crystals")!.setAttribute("aria-label", player.crystals + " Kristalle");
     showProgress(player.level, player.xp);
     profile.replaceChildren(avatarImage(player.selection?.avatar ?? myAvatar), profileInfo);
   } else {
@@ -78,8 +87,7 @@ function display(player: Profile | null) {
   status.textContent = name ? "Angemeldet als " + name : guest;
   if (name || nickname.readOnly) nickname.value = name ?? "";
   nickname.readOnly = !!name;
-  if (name && !account.hidden) location.replace("#menue");
-}
+});
 
 type Action = "me" | "login" | "register" | "logout";
 
@@ -92,28 +100,21 @@ async function request(action: Action) {
     error.textContent = logoutError.textContent = "";
   }
   try {
-    const response = await fetch("./api/account", {
-      method: "POST", redirect: "error", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(credentials ? { action, name: username.value.trim(), password: password.value } : { action }),
-      signal: AbortSignal.timeout(12000),
-    });
-    const data = await response.json();
+    await waitForInventory();
+    const data = await accountRequest(credentials
+      ? { action, name: username.value.trim(), password: password.value } : { action });
     if (current !== revision) return;
-    if (!response.ok) {
-      if (action === "me") throw new Error();
-      const notice = credentials ? error : logoutError;
-      notice.textContent = data.error || "Das hat nicht geklappt. Bitte versuche es erneut.";
-      return;
-    }
-    display(data.account ?? null);
+    applyAccount(data.account);
     if (credentials) form.reset();
     if (action === "logout") signIn.focus({ preventScroll: true });
-  } catch {
+    if (player && !player.starter) await chooseStarter();
+    if (player && !account.hidden) location.replace("#menue");
+  } catch (reason) {
     if (current !== revision) return;
     if (action === "me") {
       status.textContent = "Kontostatus nicht verfügbar. Gastspiel ohne Fortschritt möglich.";
     } else {
-      (credentials ? error : logoutError).textContent = "Server nicht erreichbar. Bitte versuche es erneut.";
+      (credentials ? error : logoutError).textContent = reason instanceof AccountError ? reason.message : "Server nicht erreichbar. Bitte versuche es erneut.";
     }
   } finally {
     if (action !== "me") setPending(false);
@@ -131,11 +132,12 @@ form.onsubmit = event => {
 };
 signOut.onclick = () => void request("logout");
 
-export function updateAccount(page: HTMLElement) {
+export async function updateAccount(page: HTMLElement) {
   form.reset();
   mode(false);
   logoutError.textContent = "";
   form.hidden = pages;
   document.querySelector<HTMLElement>("#account-server")!.hidden = !pages;
-  if (page === account || page.id === "home" || page.id === "lobby") void request("me");
+  if (!pages && (revision === 0 || ["account", "home", "lobby", "cosmetics"].includes(page.id))) await request("me");
+  if (player && !player.starter) await chooseStarter();
 }

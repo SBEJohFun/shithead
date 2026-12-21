@@ -88,6 +88,8 @@ async function serve(req, res) {
         data = accounts.botResult(key, body);
       } else if (body?.action === "openBox") {
         data = accounts.openBox(key);
+      } else if (body?.action === "starter") {
+        data = { account: accounts.chooseStarter(key, body) };
       } else if (body?.action === "select") {
         data = { account: accounts.select(key, body) };
       } else if (body?.action === "me") {

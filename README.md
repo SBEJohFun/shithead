@@ -26,7 +26,9 @@
 
 **[Anmelden oder registrieren](https://shithead-sbe.onrender.com/#konto)** kannst du dich auf Render oder auf dem [lokalen Spielserver](http://localhost:8000/#konto). Im Spielraum verwendest du dann deinen Benutzernamen. Auf GitHub Pages kannst du direkt als Gast spielen. Ohne Konto wird kein Spielfortschritt gespeichert.
 
-Unter **[Kosmetika](https://sbejohfun.github.io/shithead/frontend-test/#kosmetika)** wählst du dein Kartendeck und einen von **[60 Avataren](https://sbejohfun.github.io/shithead/frontend-test/#avatare)** aus. Der Waldclub enthält zehn Tiere. In der Pixel-Arkade stehen zehn Gruppen mit je fünf Figuren zur Wahl. Über die Pfeile oder die Gruppenliste wechselst du auch in der Lobby zwischen ihnen. Der Browser merkt sich deine Auswahl. Bots bekommen verschiedene Figuren. Im Spielraum sehen alle den Avatar, mit dem du beitrittst.
+Nach der Registrierung wählst du einmalig einen der zehn Waldclub-Avatare. Als Gast spielst du mit Fiete. Unter **[Kosmetika](https://shithead-sbe.onrender.com/#kosmetika)** wechselst du Avatar, Kartendeck und Boden. Tippe auf ein Schloss oder fahre mit der Maus darüber, um den Gegenstand anzusehen.
+
+Bei jedem Levelaufstieg bekommst du eine Lootbox. Öffne oben rechts dein Profil und tippe auf **Lootboxen**. Dort siehst du deine persönlichen Chancen, öffnest die Box und kannst neue Gegenstände direkt ausrüsten. Deine Sammlung enthält keine Duplikate.
 
 Der grüne Ring zeigt, wer am Zug ist. Du kannst die Animationen unter **Avatare** ausschalten. Bei reduzierter Bewegung im System sind sie zunächst aus. Kartendeck und Animationseinstellung gelten nur für deine Ansicht.
 

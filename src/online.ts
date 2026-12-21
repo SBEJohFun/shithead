@@ -1,4 +1,6 @@
-import { deckPicker, avatarGroups, avatarImage, myAvatar, myDeck, setAvatar } from "./cosmetics.js";
+import { player, selectItem } from "./inventory.js";
+import { owns } from "./catalog.js";
+import { deckPicker, avatarGroups, avatarImage, myAvatar, myDeck, decorateItem } from "./cosmetics.js";
 import type { RoomView } from "./board.js";
 import { showOpening } from "./opening.js";
 import { showRemote, showRound } from "./table.js";
@@ -23,6 +25,7 @@ function pickAvatar(current: string, select: (id: string) => void) {
     const button = document.createElement("button");
     button.append(avatarImage(id), name);
     button.setAttribute("aria-pressed", String(current === id));
+    if (!decorateItem(button, id)) return button;
     button.onclick = () => {
       picker.close();
       select(id);
@@ -91,7 +94,11 @@ export function enterRoom(id: string) {
     join.hidden = !!token;
     look.hidden = !!token && !room;
     const avatar = room ? room.avatars[room.seat] : myAvatar;
-    choose.replaceChildren(avatarImage(avatar), "Avatar wählen");
+    const canChoose = !!player && (!room || !!room.accounts?.[room.seat]);
+    choose.hidden = !canChoose;
+    get("guest-look").hidden = canChoose;
+    if (canChoose) choose.replaceChildren(avatarImage(avatar), "Avatar wählen");
+    else get("guest-look").replaceChildren(avatarImage("A1"), "Fiete · Eigener Avatar mit Account");
     get("waiting").hidden = !room;
     get("lobby-title").textContent = room ? "Dein Spielraum" : id ? "Einladung annehmen" : "Mit Freunden spielen";
     get("join-button").textContent = id ? "Beitreten" : "Raum erstellen";
@@ -142,7 +149,8 @@ export function enterRoom(id: string) {
     if (next.phase === "lobby") return showLobby();
     // Beim Wiederverbinden das lokale Deck dieser Partie beibehalten.
     const key = storage() + ".deck";
-    const deck = sessionStorage.getItem(key) ?? myDeck;
+    const saved = sessionStorage.getItem(key);
+    const deck = saved && (!player || owns(player.unlocked, saved)) ? saved : myDeck;
     sessionStorage.setItem(key, deck);
     document.documentElement.dataset.deck = deck;
     picker.close();
@@ -220,7 +228,6 @@ export function enterRoom(id: string) {
       }
       const next: RoomView = data.room;
       const reward = room?.reward ? undefined : next.reward;
-      if (action === "avatar") setAvatar(next.avatars[next.seat]);
       if (data.token) {
         id = next.id;
         token = data.token;
@@ -248,11 +255,14 @@ export function enterRoom(id: string) {
   }
 
   choose.disabled = false;
-  choose.onclick = () => pickAvatar(room ? room.avatars[room.seat] : myAvatar, avatar => {
-    if (room) void send("avatar", { avatar });
-    else {
-      setAvatar(avatar);
-      showLobby();
+  choose.onclick = () => pickAvatar(room ? room.avatars[room.seat] : myAvatar, async avatar => {
+    try {
+      await selectItem(avatar);
+      if (life.signal.aborted || (room && room.phase !== "lobby")) return;
+      if (room) await send("avatar", { avatar });
+      else showLobby();
+    } catch (error) {
+      if (!life.signal.aborted && error instanceof Error) tell(error.message);
     }
   });
   join.onsubmit = event => {

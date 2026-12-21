@@ -1,3 +1,4 @@
+import "./floors.js";
 import { account, updateAccount } from "./account.js";
 import { showCosmetics } from "./cosmetics.js";
 import { enterRoom, stopOnline } from "./online.js";
@@ -27,7 +28,9 @@ form.onsubmit = event => {
 };
 
 // Alte Links wie #normal starten weiterhin eine Partie mit einem Bot.
-function showPage() {
+let navigation = 0;
+async function showPage() {
+  const current = ++navigation;
   stopOnline();
   stopGame();
   document.querySelectorAll<HTMLElement>("[popover]").forEach(box => box.hidePopover?.());
@@ -37,13 +40,14 @@ function showPage() {
     : match ? [game, "Kartentisch"]
     : location.hash === "#konto" ? [account, "Mein Konto"]
     : location.hash === "#bot" ? [difficulty, "Partie einrichten"]
-    : ["#kosmetika", "#avatare"].includes(location.hash) ? [cosmetics, "Kosmetika"]
+    : ["#kosmetika", "#avatare", "#boden"].includes(location.hash) ? [cosmetics, "Kosmetika"]
     : [home, "Hauptmenü"];
   for (const section of [home, difficulty, cosmetics, game, lobby, account]) {
     section.hidden = section !== page;
   }
-  updateAccount(page);
-  if (page === cosmetics) showCosmetics(location.hash === "#avatare");
+  await updateAccount(page);
+  if (current !== navigation) return;
+  if (page === cosmetics) showCosmetics(location.hash === "#boden" ? "floor" : location.hash === "#avatare");
   document.title = "Shithead – " + title;
   if (location.hash) page.querySelector<HTMLElement>(":is(a, input:checked, #login):not([hidden], [hidden] *)")?.focus({ preventScroll: true });
   window.scrollTo(0, 0);
