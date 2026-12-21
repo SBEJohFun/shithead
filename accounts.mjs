@@ -300,6 +300,22 @@ export function createAccounts(store, { now = Date.now } = {}) {
       return publicAccount(account);
     },
 
+    // Shop (#67): Gegenstand zum Katalogpreis kaufen. Nur Spielwährung, der Server prüft und bucht sofort.
+    buy(key, request) {
+      const account = store.data.accounts[signedIn(key)];
+      const entry = item(request.id);
+      if (!entry || entry.free || !(entry.price > 0)) throw new AccountError("Diesen Gegenstand gibt es nicht im Shop.");
+      if (!account.starter) throw new AccountError("Wähle zuerst deinen Startavatar.", 409);
+      if (owns(account.unlocked, entry.id)) throw new AccountError("Das gehört dir schon.", 409);
+      if (account.crystals < entry.price) throw new AccountError("Dafür brauchst du " + entry.price + " Kristalle.", 409);
+      store.change(() => {
+        account.crystals -= entry.price;
+        account.unlocked.push(entry.id);
+      });
+      void store.flush();
+      return publicAccount(account);
+    },
+
     // Lootbox öffnen (#64): Der Server würfelt und speichert sofort, der Browser zeigt nur an.
     openBox(key, random = secureRandom) {
       const account = store.data.accounts[signedIn(key)];

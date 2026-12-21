@@ -90,6 +90,8 @@ async function serve(req, res) {
         data = { account: accounts.upgrade(key, body) };
       } else if (body?.action === "look") {
         data = { account: accounts.look(key, body) };
+      } else if (body?.action === "buy") {
+        data = { account: accounts.buy(key, body) };
       } else if (body?.action === "openBox") {
         data = accounts.openBox(key);
       } else if (body?.action === "starter") {
