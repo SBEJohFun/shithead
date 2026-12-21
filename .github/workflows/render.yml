@@ -17,7 +17,12 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: Online-Server
+      url: https://shithead-sbe.onrender.com/#raum
     steps:
+      - name: Link zum Online-Server
+        run: echo "### 🃏 [Online spielen](https://shithead-sbe.onrender.com/#raum)" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false

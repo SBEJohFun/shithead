@@ -39,7 +39,7 @@
 | `src/cards.ts` | 52 Karten mit eindeutigen IDs wie `AS` (Pik Ass) und Darstellung der Vorderseiten |
 | `src/style.css` | Der Tisch verwendet die verfügbare Höhe für Karten und Abstände. Die sechs Decks aus `src/cosmetics.ts` nutzen die gemeinsame Vorlage `#deck-option` und `data-deck` am HTML-Element und an den Vorschauen |
 | `.github/workflows/pages.yml` | GitHub Pages für Frontend und Vertical Slice |
-| `.github/workflows/render.yml` | Testet jeden Push auf `main`, löst über das Secret `RENDER_DEPLOY_HOOK` das Render-Deploy aus wartet vorher, bis `/api/version` keine laufende Partie (`games`) meldet (höchstens 30 Minuten), und danach, bis es den neuen Commit meldet (`RENDER_GIT_COMMIT`). Render selbst bemerkt Pushes nicht. |
+| `.github/workflows/render.yml` | Testet jeden Push auf `main`, löst über das Secret `RENDER_DEPLOY_HOOK` das Render-Deploy aus und zeigt den Spiellink als Environment „Online-Server“ oben im Run und unter Deployments. Es wartet vorher, bis `/api/version` keine laufende Partie (`games`) meldet (höchstens 30 Minuten), und danach, bis es den neuen Commit meldet (`RENDER_GIT_COMMIT`). Render selbst bemerkt Pushes nicht. |
 
 ## Lokal prüfen
 
