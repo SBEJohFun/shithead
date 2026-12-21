@@ -12,9 +12,9 @@ export const lootTable: readonly { chance: number; prize: Prize }[] = [
   { chance: 7, prize: { crystals: 50 } },
   { chance: 4, prize: { crystals: 100 } },
   { chance: 2, prize: { crystals: 500 } },
-  { chance: 31, prize: { kind: "avatar" } },
-  { chance: 25, prize: { kind: "icon" } },
+  { chance: 53, prize: { kind: "avatar" } },
   { chance: 3, prize: { kind: "deck" } },
+  { chance: 3, prize: { kind: "background" } },
   { chance: 3, prize: { kind: "table" } },
 ];
 
@@ -23,7 +23,7 @@ export const avatarOdds: Record<Rarity, number> = { "gewöhnlich": 50, "selten":
 
 // Doppelte Gegenstände werden zur Hälfte des Shoppreises in Kristalle umgewandelt.
 export const duplicateShare = 0.5;
-// Gibt es von einer Art noch nichts zu gewinnen (z. B. Profil-Icons vor #67), gibt es Kristalle.
+// Gibt es von einer Art noch nichts zu gewinnen (Böden vor #71, Tischskins vor #56), gibt es Kristalle.
 export const emptyKindCrystals = 100;
 
 export type Loot =
