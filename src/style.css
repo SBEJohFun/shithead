@@ -945,12 +945,25 @@ body:has(#game:not([hidden])) { padding-bottom: 0; }
 }
 #home .profile-icon {
   position: absolute; top: var(--profile-top); right: var(--profile-right);
-  width: 48px; height: 48px; padding: 0; border-radius: 50%;
-  color: var(--accent); background: #192e27;
+  isolation: isolate; height: 50px; min-width: 144px; max-width: 94vw;
+  padding: 0 16px 0 9px; gap: 8px; border: 0; border-radius: 0;
+  color: #f6eeff; background: transparent; font-size: .94rem; overflow-wrap: anywhere;
 }
-#sign-in svg { width: 24px; }
-#profile { border-color: var(--primary); }
-#profile .avatar { width: 36px; height: 36px; }
+/* Beide Ebenen erhalten dieselben Pixelstufen, auch bei langen Namen. */
+#home .profile-icon::before, #home .profile-icon::after {
+  content: ""; position: absolute; z-index: -1; inset: 0; background: var(--accent);
+  --step: calc(100% - 5px);
+  --corner: calc(100% - 10px);
+  clip-path: polygon(0 10px, 5px 10px, 5px 5px, 10px 5px, 10px 0,
+    var(--corner) 0, var(--corner) 5px, var(--step) 5px, var(--step) 10px, 100% 10px,
+    100% var(--corner), var(--step) var(--corner), var(--step) var(--step), var(--corner) var(--step),
+    var(--corner) 100%, 10px 100%, 10px var(--step), 5px var(--step), 5px var(--corner), 0 var(--corner));
+}
+#home .profile-icon::after { inset: 2px; background: linear-gradient(#41335c, #201b31); }
+#home .profile-icon .avatar { width: 38px; height: 38px; }
+#home .profile-icon [data-avatar^="B"] { image-rendering: pixelated; }
+#home .profile-icon:focus-visible { outline-color: var(--primary); }
+@media (max-width: 350px) { #home #profile { font-size: .85rem; } }
 #profile-panel {
   inset: calc(var(--profile-top) + 56px) var(--profile-right) auto auto;
   margin: 0; width: min(300px, 94vw); padding: 14px; overflow-wrap: anywhere;

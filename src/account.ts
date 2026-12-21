@@ -41,12 +41,26 @@ function mode(create: boolean) {
 login.onclick = () => mode(false);
 register.onclick = () => mode(true);
 
-function display(name: string | null) {
+function refreshGuestAvatar() {
+  if (signIn.querySelector("img")?.dataset.avatar !== myAvatar) {
+    signIn.querySelector("img")?.remove();
+    signIn.prepend(avatarImage(myAvatar));
+  }
+}
+
+function display(name: string | null, avatar = myAvatar) {
   signIn.hidden = !!name;
   profile.hidden = !name;
   profileName.textContent = name ?? "";
-  if (name) profile.replaceChildren(avatarImage(myAvatar));
-  else panel.hidePopover?.();
+  if (name) {
+    profile.replaceChildren(avatarImage(avatar), name);
+    profile.setAttribute("aria-label", name + " – Mein Konto");
+  } else {
+    panel.hidePopover?.();
+    profile.replaceChildren();
+    profile.removeAttribute("aria-label");
+    refreshGuestAvatar();
+  }
   status.textContent = name ? "Angemeldet als " + name : guest;
   if (name || nickname.readOnly) nickname.value = name ?? "";
   nickname.readOnly = !!name;
@@ -77,7 +91,7 @@ async function request(action: Action) {
       notice.textContent = data.error || "Das hat nicht geklappt. Bitte versuche es erneut.";
       return;
     }
-    display(data.account?.name ?? null);
+    display(data.account?.name ?? null, data.account?.selection?.avatar);
     if (credentials) form.reset();
     if (action === "logout") signIn.focus({ preventScroll: true });
   } catch {
@@ -107,6 +121,7 @@ export function updateAccount(page: HTMLElement) {
   form.reset();
   mode(false);
   logoutError.textContent = "";
+  if (page.id === "home" && !signIn.hidden) refreshGuestAvatar();
   form.hidden = pages;
   document.querySelector<HTMLElement>("#account-server")!.hidden = !pages;
   if (page === account || page.id === "home" || page.id === "lobby") void request("me");

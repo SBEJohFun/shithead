@@ -100,3 +100,47 @@ test("Server setzt ein HttpOnly-Sitzungscookie und erkennt es wieder", { timeout
   await send("/api/account", { action: "logout" }, cookie);
   assert.equal((await (await send("/api/account", { action: "me" }, cookie)).json()).account, null);
 });
+
+test("Katalog enthält alle Avatare und Decks mit eindeutigen IDs und Preisen", async () => {
+  const { catalog, item, kinds, rarities } = await import("../dist/src/catalog.js");
+  const { sets } = await import("../dist/src/avatars.js");
+  assert.equal(new Set(catalog.map(i => i.id)).size, catalog.length);
+  for (const set of sets) for (const { id } of set.avatars) assert.equal(item(id)?.kind, "avatar");
+  for (const entry of catalog) {
+    assert.ok(kinds.includes(entry.kind) && rarities.includes(entry.rarity));
+    if (entry.kind === "avatar") assert.ok(entry.price >= 100 && entry.price <= 500);
+    if (entry.kind !== "avatar" && !entry.free) assert.equal(entry.price, 1000);
+  }
+  assert.equal(item("A1").rarity, "gewöhnlich");
+  assert.equal(item("classic").free, true);
+  assert.equal(item("sakura").kind, "deck");
+});
+
+test("Auswahl nimmt nur freigeschaltete Gegenstände an", async () => {
+  const { store, accounts } = setup();
+  const { session } = await accounts.register({ name: "Sammler", password: "geheim1" });
+  assert.equal(accounts.select(session, { kind: "deck", id: "classic" }).selection.deck, "classic");
+  assert.throws(() => accounts.select(session, { kind: "deck", id: "sakura" }), { status: 403 });
+  assert.throws(() => accounts.select(session, { kind: "deck", id: "A1" }), /Unbekannt/);
+  assert.throws(() => accounts.select("falsch", { kind: "deck", id: "classic" }), { status: 401 });
+  // Ohne Startavatar ist der Waldclub offen, Pixel-Avatare nicht.
+  assert.equal(accounts.select(session, { kind: "avatar", id: "A3" }).selection.avatar, "A3");
+  assert.throws(() => accounts.select(session, { kind: "avatar", id: "B6a" }), { status: 403 });
+  store.change(data => { data.accounts.sammler.unlocked.push("A5", "B6a", "sakura"); });
+  assert.equal(accounts.select(session, { kind: "avatar", id: "B6a" }).selection.avatar, "B6a");
+  assert.throws(() => accounts.select(session, { kind: "avatar", id: "A3" }), { status: 403 });
+  assert.equal(accounts.select(session, { kind: "deck", id: "sakura" }).selection.deck, "sakura");
+});
+
+test("Räume nehmen von eingeloggten Spielern nur freigeschaltete Avatare an", async () => {
+  const { store, accounts } = setup();
+  const { session } = await accounts.register({ name: "Avi", password: "geheim1" });
+  const user = accounts.user(session);
+  store.change(data => { data.accounts.avi.unlocked.push("B2"); data.accounts.avi.selection.avatar = "B2"; });
+  const host = handle({ action: "create", name: "x" }, undefined, user);
+  assert.deepEqual(host.room.avatars, ["B2"]);
+  assert.throws(() => handle({ action: "create", avatar: "B3" }, undefined, user), { status: 403 });
+  const guest = handle({ action: "join", id: host.room.id, name: "Gast", avatar: "B3" });
+  assert.deepEqual(guest.room.avatars, ["B2", "B3"]);
+  assert.throws(() => handle({ action: "avatar", id: host.room.id, avatar: "A1" }, host.token), { status: 403 });
+});
