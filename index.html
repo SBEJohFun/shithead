@@ -8,6 +8,30 @@
   <script type="module" src="./src/menu.js"></script>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="gem" viewBox="0 0 12 14" shape-rendering="crispEdges">
+      <path fill="#052135" d="M5 0h2v2h2v2h2v2h1v4h-2v2H8v2H4v-2H2v-2H0V6h1V4h2V2h2z"/>
+      <path fill="#03bbce" d="M5 1h2v2h1v2h2v1h1v3H9v2H7v2H5v-2H3V9H1V6h2V5h1V3h1z"/>
+      <path fill="#6fffff" d="M5 1h1v5h2v1h3v1H4v2H3V8H1V6h2V5h1V3h1z"/>
+      <path fill="#fff" d="M5 2h1v3H5v2H3V5h1V4h1z"/>
+      <path fill="#007f9e" d="M8 8h3v1H9v2H7v2H6v-3h2z"/>
+    </symbol>
+    <symbol id="merchant" viewBox="0 0 28 27" shape-rendering="crispEdges">
+      <path fill="#080319" d="M7 0h6v1h2v1h1v1h1v1h1v2h2v1h1v1h1v2h1v6h-1v1h5v2h-1v2h-2v3h-2v2h-2v1H6v-1H3v-1H2v-3h1v-2h1v-1H2v-1H0v-4h2v-2h2v-2H1V9H0V5h2v1h1V4h1V3h1V2h1V1h1z"/>
+      <path fill="#632080" d="M7 1h6v1h2v1h1v1h1v2h2v1h1v1h1v1h1v6h-1v1h-1v1h-3v1h-2v1h-4v-1H4v-1H2v-1H1v-2h1v-1h2v-1h1v-2h1V7h1V5H6v2H5v2H2V8H1V6h2V5h1V4h1V3h1V2h1z"/>
+      <path fill="#aa3ec0" d="M7 1h6v1h2v1h1v1h1v2h-3v1h-3v2H9v1H8V4H6v1H5v2H4v1H1V6h2V5h1V4h1V3h1V2h1z"/>
+      <path fill="#df71e4" d="M9 2h3v1h1v1h2v1h-4V3H9zM1 6h2v1H1z"/>
+      <path fill="#d184eb" d="M13 6h5v1h2v1h1v2h1v3h-1v-2h-1V9h-2V8h-4v1h-3v2H9v1H7v1H5v2H4v-2h1v-1h1v-1h2V9h2V8h2V7h1zM6 17h6v1h1v1h-2v-1H6zm10 0h2v-1h2v1h-2v1h-2z"/>
+      <path fill="#ffd7fb" d="M13 7h6v1h-5v1h-3v1H9v1H8V9h2V8h3z"/>
+      <path fill="#060217" d="M14 9h5v1h1v1h1v4h-2v1h-3v1h-1v2h-2v-2h-2v-1H6v-1H5v-1h1v-1h2v-1h2v-1h2v-1h2z"/>
+      <path fill="#792693" d="M5 19h6v1h1v2h-2v2H9v2H6v-1H4v-1H3v-2h1v-2h1zm11 1h3v2h1v2h1v2h-4v-2h-1zm-3 3h2v3h-3zm7-5h1v3h2v2h-2v-1h-1z"/>
+      <path fill="#c15ed5" d="M11 21h1v2h-1v1h-1v1H9v1H7v-1h1v-1h1v-1h1v-1h1zm5 0h1v2h1v1h1v1h1v1h-2v-1h-1v-1h-1zm4-3h1v4h-1z"/>
+      <path fill="#f3940a" d="M11 12h2v3h-2zm5 0h2v3h-2zm-3 6h2v1h1v2h-1v1h-2v-1h-1v-2h1z"/>
+      <path fill="#ffdb39" d="M11 13h2v2h-2zm5 0h2v2h-2zm-3 5h1v1h1v1h-3v-1h1zm10-14h1v1h1v1h-1v1h-1V6h-1V5h1zm3 3h1v1h1v1h-1v1h-1V9h-1V8h1z"/>
+      <path fill="#fff1df" d="M22 18h4v1h-1v1h-3zM13 19h1v1h-1z"/>
+      <use href="#gem" x="21" y="10" width="7" height="8"/>
+    </symbol>
+  </svg>
   <main>
     <section id="home" class="menu" aria-label="Hauptmenü">
       <div class="emblem" aria-hidden="true">
@@ -29,6 +53,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 2 6 6 2-6 2-2 6-2-6-5-2 5-2ZM18 2v6m-3-3h6m-2 10v6m-3-3h6"/></svg>
           Kosmetika
         </a>
+        <a class="play" href="#shop"><svg class="merchant" aria-hidden="true"><use href="#merchant"/></svg>Shop</a>
         <p id="account-status" class="note" role="status">Als Gast wird dein Fortschritt nicht gespeichert.</p>
       </nav>
       <a id="resume" class="back-link" hidden>Zurück zum Spielraum</a>
@@ -81,8 +106,37 @@
       </div>
     </section>
 
+    <section id="shop" class="menu" aria-labelledby="shop-title" hidden>
+      <header>
+        <a href="#">← Hauptmenü</a>
+        <h1 id="shop-title"><svg class="merchant" aria-hidden="true"><use href="#merchant"/></svg>Shop</h1>
+        <div class="wallet"><svg class="gem" aria-hidden="true"><use href="#gem"/></svg><span id="balance"></span></div>
+      </header>
+      <div class="categories" role="group" aria-label="Shop-Kategorien"></div>
+      <p id="shop-guest" hidden>Zum Kaufen brauchst du ein Konto. <a href="#konto">Anmelden</a></p>
+      <div id="offers"></div>
+      <nav id="shop-pages" aria-label="Angebotsseiten">
+        <button aria-label="Vorherige Seite">‹</button>
+        <span aria-live="polite"></span>
+        <button aria-label="Nächste Seite">›</button>
+      </nav>
+      <dialog id="purchase" aria-labelledby="purchase-title">
+        <h2 id="purchase-title"></h2>
+        <p id="purchase-balance"></p>
+        <p role="alert"></p>
+        <div class="actions">
+          <button autofocus>Abbrechen</button>
+          <button class="primary">Kaufen</button>
+        </div>
+      </dialog>
+    </section>
+
     <section id="cosmetics" class="menu" aria-labelledby="cosmetics-title" hidden>
-      <h1 id="cosmetics-title">Kosmetika</h1>
+      <div id="cosmetic-titlebar">
+        <a class="back-link" href="#menue">← Hauptmenü</a>
+        <h1 id="cosmetics-title">Kosmetika</h1>
+        <div class="wallet" id="star-wallet" hidden><svg class="gem" aria-hidden="true"><use href="#gem"/></svg><span></span></div>
+      </div>
       <div class="categories" role="group" aria-label="Kategorie">
         <button id="deck-tab" aria-controls="decks" aria-pressed="true">Kartendecks</button>
         <button id="avatar-tab" aria-controls="avatars" aria-pressed="false">Avatare</button>
@@ -109,13 +163,22 @@
       </template>
       <div id="avatars" hidden>
         <div id="avatar-grid" role="group" aria-label="Dein Avatar"></div>
+        <section id="star-panel" aria-labelledby="star-name" hidden>
+          <h2 id="star-name"></h2>
+          <div id="star-preview"></div>
+          <p id="star-count"></p>
+          <p id="star-active"></p>
+          <div id="star-options" role="group" aria-label="Sternendesign wählen"></div>
+          <button id="upgrade" class="primary"></button>
+          <p id="star-hint"></p>
+          <p id="star-error" role="alert"></p>
+        </section>
         <label class="motion-option">
           <input type="checkbox" id="animate-avatars">
           Avatare animieren
         </label>
       </div>
       <p class="note" id="deck-note">Deine Auswahl gilt für alle Partien in diesem Browser.</p>
-      <a class="back-link" href="#menue">← Hauptmenü</a>
     </section>
 
     <p id="network" role="status" hidden></p>

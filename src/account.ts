@@ -1,7 +1,7 @@
 import { accountRequest, AccountError, player, applyAccount, waitForInventory } from "./inventory.js";
 import { chooseStarter } from "./starter.js";
 import { showBoxes } from "./boxes.js";
-import { avatarImage, myAvatar } from "./cosmetics.js";
+import { styledAvatar, myAvatar } from "./cosmetics.js";
 import { levelMeter } from "./level.js";
 import type { Reward } from "./reward.js";
 
@@ -77,7 +77,7 @@ document.addEventListener("inventory", () => {
     document.querySelector("#crystals")!.textContent = "◆ " + player.crystals;
     document.querySelector("#crystals")!.setAttribute("aria-label", player.crystals + " Kristalle");
     showProgress(player.level, player.xp);
-    profile.replaceChildren(avatarImage(player.selection?.avatar ?? myAvatar), profileInfo);
+    profile.replaceChildren(styledAvatar(player.selection?.avatar ?? myAvatar), profileInfo);
   } else {
     panel.hidePopover?.();
     profileInfo.replaceChildren();
@@ -138,6 +138,6 @@ export async function updateAccount(page: HTMLElement) {
   logoutError.textContent = "";
   form.hidden = pages;
   document.querySelector<HTMLElement>("#account-server")!.hidden = !pages;
-  if (!pages && (revision === 0 || ["account", "home", "lobby", "cosmetics"].includes(page.id))) await request("me");
+  if (!pages && (revision === 0 || ["account", "home", "lobby", "cosmetics", "shop"].includes(page.id))) await request("me");
   if (player && !player.starter) await chooseStarter();
 }

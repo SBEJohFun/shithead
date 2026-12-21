@@ -1,5 +1,6 @@
-import { tableAvatars } from "./avatars.js";
-import { avatarImage, myAvatar } from "./cosmetics.js";
+import { avatarLook, tableAvatars } from "./avatars.js";
+import { player as account } from "./inventory.js";
+import { styledAvatar, myAvatar } from "./cosmetics.js";
 import { board, revealOrder, skipMessage, type Board, type PlayedCard } from "./board.js";
 import { showOpening } from "./opening.js";
 import { renderCardFace } from "./cards.js";
@@ -78,16 +79,18 @@ export function startGame(level: Strategy, count: number) {
   });
 }
 
-function seats(names: string[], avatars: string[]) {
+let seatLevels: number[] = [];
+function seats(names: string[], avatars: string[], levels: number[]) {
+  seatLevels = levels;
   const mine = document.querySelector<HTMLElement>("#my-seat")!;
-  mine.querySelector("img")?.remove();
-  mine.prepend(avatarImage(avatars[0]));
+  mine.querySelector(".avatar")?.remove();
+  mine.prepend(styledAvatar(avatars[0], levels[0]));
   mine.querySelector("b")!.textContent = names[0];
   opponents.replaceChildren();
   for (let i = 1; i < names.length; i++) {
     const bot = seat.content.firstElementChild!.cloneNode(true) as HTMLElement;
     bot.querySelector("b")!.textContent = names[i];
-    bot.querySelector(".name")!.prepend(avatarImage(avatars[i]));
+    bot.querySelector(".name")!.prepend(styledAvatar(avatars[i], levels[i] ?? 0));
     opponents.append(bot);
   }
 }
@@ -97,7 +100,7 @@ function localNames() {
 }
 
 export async function showRemote(
-  state: Board, isHost: boolean, result: string, send: typeof remote, played?: PlayedCard[],
+  state: Board, isHost: boolean, result: string, send: typeof remote, levels: number[], played?: PlayedCard[],
 ) {
   if (played?.length) {
     const current = session;
@@ -111,13 +114,15 @@ export async function showRemote(
   host = isHost;
   busy = false;
   if (state.loser === undefined) showRound(true);
-  if (firstView) seats(state.players.map(p => p.name), state.players.map(p => p.avatar));
+  if (firstView || levels.some((level, i) => level !== seatLevels[i])) {
+    seats(state.players.map(p => p.name), state.players.map(p => p.avatar), levels);
+  }
   paint(state, result);
 }
 
 async function beginRound(current: number) {
   localAvatars = tableAvatars(myAvatar, game.players.length - 1);
-  seats(localNames(), localAvatars);
+  seats(localNames(), localAvatars, [avatarLook(account, myAvatar)]);
   render("Die erste Karte wird aufgedeckt.");
   const card = openPile(game);
   await fly(deck.getBoundingClientRect(), pile, card);
@@ -457,7 +462,8 @@ function showResults() {
     rank.setAttribute("aria-label", "Platz " + place);
     const label = document.createElement("bdi");
     label.textContent = name;
-    entry.append(rank, avatarImage(avatar, true), label);
+    const seat = view.players.findIndex(p => (p.place || view.players.length) === place);
+    entry.append(rank, styledAvatar(avatar, seatLevels[seat] ?? 0, true), label);
     podium.append(entry);
     return entry;
   });
