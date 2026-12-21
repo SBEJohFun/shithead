@@ -265,7 +265,7 @@ export function createAccounts(store, { now = Date.now } = {}) {
       store.change(() => {
         account.boxes--;
         if (loot.crystals) account.crystals += loot.crystals;
-        if (loot.item && !loot.duplicate) account.unlocked.push(loot.item.id);
+        if (loot.item) account.unlocked.push(loot.item.id);
       });
       void store.flush();
       return { account: publicAccount(account), loot };
