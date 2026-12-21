@@ -126,7 +126,10 @@ test("Auswahl nimmt nur freigeschaltete Gegenstände an", async () => {
   // Ohne Startavatar ist der Waldclub offen, Pixel-Avatare nicht.
   assert.equal(accounts.select(session, { kind: "avatar", id: "A3" }).selection.avatar, "A3");
   assert.throws(() => accounts.select(session, { kind: "avatar", id: "B6a" }), { status: 403 });
-  store.change(data => { data.accounts.sammler.unlocked.push("A5", "B6a", "sakura"); });
+  store.change(data => { data.accounts.sammler.unlocked.push("B6a", "sakura"); });
+  // Eine Lootbox vor dem Startavatar sperrt den Waldclub noch nicht.
+  assert.equal(accounts.select(session, { kind: "avatar", id: "A3" }).selection.avatar, "A3");
+  accounts.chooseStarter(session, { avatar: "A5" });
   assert.equal(accounts.select(session, { kind: "avatar", id: "B6a" }).selection.avatar, "B6a");
   assert.throws(() => accounts.select(session, { kind: "avatar", id: "A3" }), { status: 403 });
   assert.equal(accounts.select(session, { kind: "deck", id: "sakura" }).selection.deck, "sakura");
@@ -136,7 +139,9 @@ test("Räume nehmen von eingeloggten Spielern nur freigeschaltete Avatare an", a
   const { store, accounts } = setup();
   const { session } = await accounts.register({ name: "Avi", password: "geheim1" });
   const user = accounts.user(session);
-  store.change(data => { data.accounts.avi.unlocked.push("B2"); data.accounts.avi.selection.avatar = "B2"; });
+  store.change(data => {
+    Object.assign(data.accounts.avi, { starter: "A9", unlocked: ["A9", "B2"], selection: { avatar: "B2" } });
+  });
   const host = handle({ action: "create", name: "x" }, undefined, user);
   assert.deepEqual(host.room.avatars, ["B2"]);
   assert.throws(() => handle({ action: "create", avatar: "B3" }, undefined, user), /freigeschaltet/);
@@ -144,4 +149,23 @@ test("Räume nehmen von eingeloggten Spielern nur freigeschaltete Avatare an", a
   assert.deepEqual(guest.room.avatars, ["B2", "B3"]);
   // Kein 403: Das würde den Spieler im Browser aus dem Raum werfen.
   assert.throws(() => handle({ action: "avatar", id: host.room.id, avatar: "A1" }, host.token), { status: 400 });
+});
+
+test("Der Startavatar ist einmalig aus dem Waldclub wählbar und danach endgültig", async () => {
+  const { store, accounts } = setup();
+  const { session, account } = await accounts.register({ name: "Neuling", password: "geheim1" });
+  assert.equal(account.starter, null);
+  accounts.select(session, { kind: "avatar", id: "A2" });
+  assert.throws(() => accounts.chooseStarter(session, { avatar: "B1" }), /Waldclub/);
+  assert.throws(() => accounts.chooseStarter("fremd", { avatar: "A7" }), { status: 401 });
+  const chosen = accounts.chooseStarter(session, { avatar: "A7" });
+  assert.equal(chosen.starter, "A7");
+  assert.deepEqual(chosen.unlocked, ["A7"]);
+  // Die alte Auswahl A2 ist jetzt gesperrt und wird ersetzt.
+  assert.equal(chosen.selection.avatar, "A7");
+  assert.throws(() => accounts.chooseStarter(session, { avatar: "A8" }), { status: 409 });
+  assert.throws(() => accounts.select(session, { kind: "avatar", id: "A2" }), { status: 403 });
+  assert.throws(() => handle({ action: "create", avatar: "A2" }, undefined, accounts.user(session)), /freigeschaltet/);
+  assert.deepEqual(handle({ action: "create" }, undefined, accounts.user(session)).room.avatars, ["A7"]);
+  assert.equal(store.data.accounts.neuling.starter, "A7");
 });

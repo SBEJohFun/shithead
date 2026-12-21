@@ -14,12 +14,15 @@ const secureRandom = () => randomInt(2 ** 47) / 2 ** 47;
 const strategies = ["einfach", "normal", "schwer"];
 export const botLimits = { minMs: 30 * 1000, maxMs: 3 * 60 * 60 * 1000, daily: 30 };
 
-// Darf der Account diesen Avatar zeigen? Bis zur Wahl des Startavatars (#62) steht der Waldclub offen.
+export const starterAvatars = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10"];
+
+// Darf der Account diesen Avatar zeigen? Bis zur Wahl des Startavatars (#62) steht der Waldclub offen,
+// auch wenn eine Lootbox vorher schon einen anderen Avatar gebracht hat.
 export function allowedAvatar(account, id) {
   const entry = item(id);
   if (entry?.kind !== "avatar") return false;
   if (owns(account.unlocked, id)) return true;
-  return id.startsWith("A") && !account.unlocked.some(owned => item(owned)?.kind === "avatar");
+  return !account.starter && starterAvatars.includes(id);
 }
 
 // Aktive Auswahl (#61): nur bekannte und freigeschaltete Gegenstände der passenden Art.
@@ -269,6 +272,20 @@ export function createAccounts(store, { now = Date.now } = {}) {
       });
       void store.flush();
       return { account: publicAccount(account), loot };
+    },
+
+    // Startavatar (#62): einmalig einer aus dem Waldclub, danach endgültig.
+    chooseStarter(key, request) {
+      const account = store.data.accounts[signedIn(key)];
+      if (account.starter) throw new AccountError("Dein Startavatar steht bereits fest.", 409);
+      if (!starterAvatars.includes(request.avatar)) throw new AccountError("Wähle einen Avatar aus dem Waldclub.");
+      store.change(() => {
+        account.starter = request.avatar;
+        if (!account.unlocked.includes(request.avatar)) account.unlocked.push(request.avatar);
+        // Eine Auswahl, die jetzt gesperrt wäre, durch den Startavatar ersetzen.
+        if (!allowedAvatar(account, account.selection.avatar)) account.selection.avatar = request.avatar;
+      });
+      return publicAccount(account);
     },
 
     select(key, request) {
