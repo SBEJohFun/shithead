@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { avatarId } from "./dist/src/avatars.js";
-import { allowedAvatar } from "./accounts.mjs";
+import { allowedAvatar, avatarLook } from "./accounts.mjs";
 import { board, skipMessage } from "./dist/src/board.js";
 import { blockedOpen, moveCards, newGame, openPile, placeOpen, play, zone } from "./dist/src/game.js";
 
@@ -59,8 +59,10 @@ function view(room, seat) {
   const names = players.map(p => p.name);
   const avatars = players.map(p => p.avatar);
   const accounts = players.map(p => Boolean(p.user));
+  // Gewähltes Design (Sternstufe) des gezeigten Avatars (#65), für Gäste 0.
+  const stars = players.map(p => avatarLook(p.user, p.avatar));
   return {
-    id, revision, seat, names, avatars, accounts, message,
+    id, revision, seat, names, avatars, accounts, stars, message,
     reward: room.rewards?.[seat],
     // Verdeckte Hände verraten auch nach dem Zug keine Kartenpositionen.
     played: hidePositions(room, seat),

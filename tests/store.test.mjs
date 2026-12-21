@@ -95,6 +95,7 @@ test("Alte Accounts bekommen neue Felder mit Standardwert, vorhandene Werte blei
   await store.load();
   const account = store.data.accounts.kleinrene;
   assert.equal(account.starter, null);
+  assert.deepEqual(account.looks, {});
   assert.equal(account.level, 2);
   assert.equal(account.hash, "x");
 });

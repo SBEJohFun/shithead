@@ -177,3 +177,44 @@ test("Der Startavatar ist einmalig aus dem Waldclub wählbar und danach endgült
   assert.deepEqual(handle({ action: "create" }, undefined, accounts.user(session)).room.avatars, ["A7"]);
   assert.equal(store.data.accounts.neuling.starter, "A7");
 });
+
+test("Avatare lassen sich für je 100 Kristalle bis drei Sterne aufwerten", async () => {
+  const { store, accounts } = setup();
+  const { session } = await accounts.register({ name: "Sterni", password: "geheim1" });
+  accounts.chooseStarter(session, { avatar: "A3" });
+  assert.throws(() => accounts.upgrade(session, { avatar: "A3" }), /100 Kristalle/);
+  store.change(data => { data.accounts.sterni.crystals = 350; });
+  assert.throws(() => accounts.upgrade(session, { avatar: "B1" }), { status: 403 });
+  assert.throws(() => accounts.upgrade(session, { avatar: "sakura" }), /Unbekannter/);
+  assert.throws(() => accounts.upgrade("fremd", { avatar: "A3" }), { status: 401 });
+  for (let star = 1; star <= 3; star++) {
+    const account = accounts.upgrade(session, { avatar: "A3" });
+    assert.equal(account.stars.A3, star);
+    assert.equal(account.crystals, 350 - star * 100);
+  }
+  assert.throws(() => accounts.upgrade(session, { avatar: "A3" }), /3 Sterne/);
+  assert.equal(store.data.accounts.sterni.crystals, 50);
+  // Alle am Tisch sehen das gezeigte Design, Gäste haben keine Sterne.
+  const host = handle({ action: "create" }, undefined, accounts.user(session));
+  const guest = handle({ action: "join", id: host.room.id, name: "Gast" });
+  assert.deepEqual(guest.room.stars, [3, 0]);
+});
+
+test("Jedes erreichte Sterne-Design ist frei wählbar, auch niedrigere", async () => {
+  const { store, accounts } = setup();
+  const { session } = await accounts.register({ name: "Designer", password: "geheim1" });
+  accounts.chooseStarter(session, { avatar: "A4" });
+  store.change(data => { data.accounts.designer.crystals = 200; });
+  accounts.upgrade(session, { avatar: "A4" });
+  // Nach dem Upgrade ist das neue Design aktiv.
+  assert.equal(accounts.upgrade(session, { avatar: "A4" }).looks.A4, 2);
+  assert.equal(accounts.look(session, { avatar: "A4", stars: 0 }).looks.A4, 0);
+  assert.equal(accounts.look(session, { avatar: "A4", stars: 1 }).looks.A4, 1);
+  assert.throws(() => accounts.look(session, { avatar: "A4", stars: 3 }), /noch nicht erreicht/);
+  assert.throws(() => accounts.look(session, { avatar: "A4", stars: -1 }), { status: 403 });
+  assert.throws(() => accounts.look(session, { avatar: "B2", stars: 0 }), /freigeschaltet/);
+  const room = handle({ action: "create" }, undefined, accounts.user(session)).room;
+  assert.deepEqual(room.stars, [1]);
+  // Die erreichte Stufe bleibt erhalten, auch wenn ein niedrigeres Design gezeigt wird.
+  assert.equal(store.data.accounts.designer.stars.A4, 2);
+});

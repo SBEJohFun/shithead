@@ -12,7 +12,8 @@ export function accountDefaults() {
     starter: null, // Startavatar aus dem Waldclub, einmalig wählbar (#62)
     unlocked: [], // freigeschaltete Kosmetik-IDs (#61)
     selection: {}, // aktive Auswahl: avatar, deck, table, icon (#61)
-    stars: {}, // Avatar-ID -> Sternstufe 0–3 (#65)
+    stars: {}, // Avatar-ID -> erreichte Sternstufe 0–3 (#65)
+    looks: {}, // Avatar-ID -> gezeigtes Design 0 bis zur erreichten Stufe (#65)
   };
 }
 

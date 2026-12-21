@@ -48,6 +48,7 @@ export type RoomView = {
   played?: PlayedCard[];
   board?: Board;
   accounts?: boolean[]; // eingeloggte Plätze (#59)
+  stars?: number[]; // gewähltes Design (Sternstufe) der gezeigten Avatare (#65)
   reward?: Reward; // eigene Erfahrungspunkte nach der Partie (#63)
 };
 

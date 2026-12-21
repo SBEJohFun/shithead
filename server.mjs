@@ -86,6 +86,10 @@ async function serve(req, res) {
         data = accounts.botStart(key, body);
       } else if (body?.action === "botResult") {
         data = accounts.botResult(key, body);
+      } else if (body?.action === "upgrade") {
+        data = { account: accounts.upgrade(key, body) };
+      } else if (body?.action === "look") {
+        data = { account: accounts.look(key, body) };
       } else if (body?.action === "openBox") {
         data = accounts.openBox(key);
       } else if (body?.action === "starter") {

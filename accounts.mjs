@@ -14,6 +14,16 @@ const secureRandom = () => randomInt(2 ** 47) / 2 ** 47;
 const strategies = ["einfach", "normal", "schwer"];
 export const botLimits = { minMs: 30 * 1000, maxMs: 3 * 60 * 60 * 1000, daily: 30 };
 
+// Avatar-Sterne (#65): jede Stufe kostet gleich viel, höchstens maxStars.
+export const starCost = 100;
+export const maxStars = 3;
+
+// Gezeigtes Design eines Avatars (#65): gewählte Stufe, sonst die höchste erreichte.
+export function avatarLook(account, id) {
+  const stars = account?.stars?.[id] ?? 0;
+  return Math.min(account?.looks?.[id] ?? stars, stars);
+}
+
 export const starterAvatars = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10"];
 
 // Darf der Account diesen Avatar zeigen? Nur freigeschaltete (#62). Vor der Wahl des Startavatars keiner.
@@ -254,6 +264,40 @@ export function createAccounts(store, { now = Date.now } = {}) {
       if (typeof key !== "string" || !key) return;
       const hash = hashSession(key);
       if (store.data.sessions[hash]) store.change(data => { delete data.sessions[hash]; });
+    },
+
+    // Avatar um einen Stern aufwerten (#65). Der Server prüft Besitz und Kristalle und bucht sofort.
+    upgrade(key, request) {
+      const account = store.data.accounts[signedIn(key)];
+      const id = request.avatar;
+      if (item(id)?.kind !== "avatar") throw new AccountError("Unbekannter Avatar.");
+      if (!allowedAvatar(account, id)) throw new AccountError("Dieser Avatar ist noch nicht freigeschaltet.", 403);
+      account.stars ??= {};
+      const stars = account.stars[id] ?? 0;
+      if (stars >= maxStars) throw new AccountError("Dieser Avatar hat schon " + maxStars + " Sterne.", 409);
+      if (account.crystals < starCost) throw new AccountError("Dafür brauchst du " + starCost + " Kristalle.", 409);
+      store.change(() => {
+        account.crystals -= starCost;
+        account.stars[id] = stars + 1;
+        // Wer aufwertet, sieht das neue Design sofort. Zurückwechseln geht mit look.
+        (account.looks ??= {})[id] = stars + 1;
+      });
+      void store.flush();
+      return publicAccount(account);
+    },
+
+    // Design eines Avatars wählen (#65): jede Stufe von 0 bis zur erreichten Sternstufe, wie in TFT.
+    look(key, request) {
+      const account = store.data.accounts[signedIn(key)];
+      const id = request.avatar;
+      if (item(id)?.kind !== "avatar") throw new AccountError("Unbekannter Avatar.");
+      if (!allowedAvatar(account, id)) throw new AccountError("Dieser Avatar ist noch nicht freigeschaltet.", 403);
+      const stars = account.stars?.[id] ?? 0;
+      if (!Number.isInteger(request.stars) || request.stars < 0 || request.stars > stars) {
+        throw new AccountError("Diese Stufe hast du für diesen Avatar noch nicht erreicht.", 403);
+      }
+      if (avatarLook(account, id) !== request.stars) store.change(() => { (account.looks ??= {})[id] = request.stars; });
+      return publicAccount(account);
     },
 
     // Lootbox öffnen (#64): Der Server würfelt und speichert sofort, der Browser zeigt nur an.
