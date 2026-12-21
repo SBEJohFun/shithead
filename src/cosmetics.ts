@@ -4,7 +4,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const toggle = document.querySelector<HTMLInputElement>("#animate-avatars")!;
 const gallery = document.querySelector<HTMLElement>("#avatar-grid")!;
 const note = document.querySelector<HTMLElement>("#deck-note")!;
-const tabs = document.querySelectorAll<HTMLButtonElement>(".categories button");
+const tabs = document.querySelectorAll<HTMLButtonElement>("#cosmetics .categories button");
 
 function unavailable() {
   note.textContent = "Speichern ist blockiert. Die Auswahl gilt bis zum Neuladen.";

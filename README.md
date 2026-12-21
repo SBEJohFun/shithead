@@ -24,6 +24,8 @@
 
 **[Mit Freunden spielen](#mit-freunden-spielen)** geht zu zweit, zu dritt oder zu viert, [online ohne Installation](https://shithead-sbe.onrender.com/#raum) oder über einen eigenen Spielserver im WLAN.
 
+**[Anmelden oder registrieren](https://shithead-sbe.onrender.com/#konto)** kannst du dich auf Render oder auf dem [lokalen Spielserver](http://localhost:8000/#konto). Im Spielraum verwendest du dann deinen Benutzernamen. Auf GitHub Pages kannst du direkt als Gast spielen. Ohne Konto wird kein Spielfortschritt gespeichert.
+
 Unter **[Kosmetika](https://sbejohfun.github.io/shithead/frontend-test/#kosmetika)** wählst du dein Kartendeck und einen von **[60 Avataren](https://sbejohfun.github.io/shithead/frontend-test/#avatare)** aus. Der Waldclub enthält zehn Tiere. In der Pixel-Arkade stehen zehn Gruppen mit je fünf Figuren zur Wahl. Über die Pfeile oder die Gruppenliste wechselst du auch in der Lobby zwischen ihnen. Der Browser merkt sich deine Auswahl. Bots bekommen verschiedene Figuren. Im Spielraum sehen alle den Avatar, mit dem du beitrittst.
 
 Der grüne Ring zeigt, wer am Zug ist. Du kannst die Animationen unter **Avatare** ausschalten. Bei reduzierter Bewegung im System sind sie zunächst aus. Kartendeck und Animationseinstellung gelten nur für deine Ansicht.
