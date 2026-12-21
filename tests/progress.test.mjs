@@ -14,10 +14,12 @@ test("Bessere Plätze und schwerere Bots bringen mehr Punkte", () => {
 });
 
 test("Der Bedarf steigt mit dem Level und Überschuss wird mitgenommen", () => {
-  assert.equal(xpForLevel(1), 100);
+  assert.equal(xpForLevel(1), 50);
+  assert.equal(xpForLevel(2), 75);
+  assert.equal(xpReward("online", 2, 2), 50);
   assert.ok(xpForLevel(5) > xpForLevel(4));
-  assert.deepEqual(addXp({ level: 1, xp: 90 }, 20), { level: 2, xp: 10, ups: 1 });
-  assert.deepEqual(addXp({ level: 1, xp: 0 }, 260), { level: 3, xp: 10, ups: 2 });
+  assert.deepEqual(addXp({ level: 1, xp: 40 }, 20), { level: 2, xp: 10, ups: 1 });
+  assert.deepEqual(addXp({ level: 1, xp: 0 }, 260), { level: 4, xp: 35, ups: 3 });
   assert.deepEqual(addXp({ level: 100, xp: 0 }, 500), { level: 100, xp: 0, ups: 0 });
 });
 
@@ -56,7 +58,7 @@ test("Partien gegen Bots zählen nur mit Ticket, plausibler Dauer und gültigem 
 
 test("Ein Levelaufstieg schreibt eine Lootbox gut, das Tageslimit bremst", async () => {
   const { store, accounts, session, tick } = await setup();
-  store.change(data => { data.accounts.spieler.xp = 95; });
+  store.change(data => { data.accounts.spieler.xp = 45; });
   let { game } = accounts.botStart(session, { bots: 1, strategy: "einfach" });
   tick(botLimits.minMs);
   const first = accounts.botResult(session, { game, place: 1 });

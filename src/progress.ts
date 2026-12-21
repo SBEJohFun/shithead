@@ -5,12 +5,12 @@ export type Mode = "einfach" | "normal" | "schwer" | "online";
 
 export const maxLevel = 100;
 // Punkte für Grundwert und je Mitspieler hinter dir. Schwerere Bots zählen mehr.
-export const xpBase: Record<Mode, number> = { einfach: 10, normal: 15, schwer: 20, online: 25 };
+export const xpBase: Record<Mode, number> = { einfach: 10, normal: 15, schwer: 20, online: 50 };
 export const xpPerBeaten: Record<Mode, number> = { einfach: 10, normal: 15, schwer: 20, online: 20 };
 
-// Bedarf vom Level zum nächsten: 100, 150, 200, …
+// Bedarf vom Level zum nächsten: 50, 75, 100, …
 export function xpForLevel(level: number) {
-  return 100 + 50 * (level - 1);
+  return 50 + 25 * (level - 1);
 }
 
 // place 1 = Sieger, players = Anzahl Plätze inklusive Bots.
