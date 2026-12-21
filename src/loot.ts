@@ -7,15 +7,15 @@ export type Prize = { crystals: number } | { kind: Kind };
 
 // Anteile in Prozent, zusammen 100.
 export const lootTable: readonly { chance: number; prize: Prize }[] = [
-  { chance: 35, prize: { crystals: 10 } },
-  { chance: 25, prize: { crystals: 20 } },
-  { chance: 15, prize: { crystals: 50 } },
-  { chance: 8, prize: { crystals: 100 } },
+  { chance: 15, prize: { crystals: 10 } },
+  { chance: 10, prize: { crystals: 20 } },
+  { chance: 7, prize: { crystals: 50 } },
+  { chance: 4, prize: { crystals: 100 } },
   { chance: 2, prize: { crystals: 500 } },
-  { chance: 10, prize: { kind: "avatar" } },
-  { chance: 2, prize: { kind: "icon" } },
-  { chance: 1.5, prize: { kind: "deck" } },
-  { chance: 1.5, prize: { kind: "table" } },
+  { chance: 25, prize: { kind: "avatar" } },
+  { chance: 20, prize: { kind: "icon" } },
+  { chance: 8.5, prize: { kind: "deck" } },
+  { chance: 8.5, prize: { kind: "table" } },
 ];
 
 // Innerhalb eines Avatar-Gewinns entscheidet die Seltenheit.
