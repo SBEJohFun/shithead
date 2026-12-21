@@ -13,6 +13,7 @@
 | `index.html` | Hauptmenü, Bot-Auswahl und Kartentisch |
 | `Spielserver.cmd`, `package.json`, `build.mjs` | Windows-Auswahl und plattformübergreifender Build. Wenn `scripts.cloudflare` vorhanden ist, erscheint der zusätzliche Startmodus automatisch. |
 | `network.mjs`, `.env.example` | Host, Port und private IPv4-Adressen für Einladungen. `--lan` und `--local` sind von der externen Konfiguration getrennt. Ist `RENDER_EXTERNAL_URL` gesetzt, lauscht der Server auf 0.0.0.0 und lädt mit dieser HTTPS-Adresse ein. |
+| `store.mjs` | Spielerdaten (#58): Accounts, Sitzungen, Inventar, Level und Kristalle. Ohne `DATA_REPO` und `DATA_TOKEN` nur im Arbeitsspeicher. Sonst lädt der Server `accounts.json` beim Start aus dem privaten Repo `SBERenFre/shithead-data` und schreibt Änderungen nach 5 Sekunden gesammelt als Commit zurück, beim Beenden (`SIGTERM`) sofort. Sind die Daten nicht lesbar, startet der Server nicht. Änderungen nur über `store.change`. Felder neuer Accounts liefert `accountDefaults`. |
 | `render.yaml` | Render.com-Blueprint (Gratis-Tarif, Frankfurt) für https://shithead-sbe.onrender.com. Baut mit `npm run build`. Deploys löst `.github/workflows/render.yml` aus. |
 | `server.mjs`, `rooms.mjs` | HTTP-Server und Räume für 2–4 Personen. POST `/api/room` verarbeitet create, join, avatar, state, leave, start, select und move. Nur vor dem Start darf ein Spieler seinen eigenen Avatar wechseln. Der Server verwaltet das Deck und ruft die kompilierte Spielregel-Logik auf. |
 | `src/board.ts` | Gemeinsame Tischansicht, relativ zum eigenen Platz. `revealOrder` liefert die Reihenfolge der Siegerehrung für alle Sitzpositionen. Nur die eigene Hand und öffentliche Kartenwerte dürfen zum Client. |
@@ -38,7 +39,7 @@
 | `src/cards.ts` | 52 Karten mit eindeutigen IDs wie `AS` (Pik Ass) und Darstellung der Vorderseiten |
 | `src/style.css` | Der Tisch verwendet die verfügbare Höhe für Karten und Abstände. Die sechs Decks aus `src/cosmetics.ts` nutzen die gemeinsame Vorlage `#deck-option` und `data-deck` am HTML-Element und an den Vorschauen |
 | `.github/workflows/pages.yml` | GitHub Pages für Frontend und Vertical Slice |
-| `.github/workflows/render.yml` | Testet jeden Push auf `main`, löst über das Secret `RENDER_DEPLOY_HOOK` das Render-Deploy aus und wartet, bis `/api/version` den neuen Commit meldet (`RENDER_GIT_COMMIT`). Render selbst bemerkt Pushes nicht. |
+| `.github/workflows/render.yml` | Testet jeden Push auf `main`, löst über das Secret `RENDER_DEPLOY_HOOK` das Render-Deploy aus wartet vorher, bis `/api/version` keine laufende Partie (`games`) meldet (höchstens 30 Minuten), und danach, bis es den neuen Commit meldet (`RENDER_GIT_COMMIT`). Render selbst bemerkt Pushes nicht. |
 
 ## Lokal prüfen
 

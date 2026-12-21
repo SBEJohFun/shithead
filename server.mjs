@@ -3,7 +3,8 @@ import { createServer } from "node:http";
 import { createServer as createSecureServer } from "node:https";
 import { settings, lanOrigins, isLocal, isPrivateIPv4 } from "./network.mjs";
 import { readFile } from "node:fs/promises";
-import { expireRooms, handle, RoomError } from "./rooms.mjs";
+import { activeGames, expireRooms, handle, RoomError } from "./rooms.mjs";
+import { createStore } from "./store.mjs";
 
 async function requestBody(req) {
   if (req.headers["content-type"]?.split(";")[0] !== "application/json") {
@@ -38,7 +39,7 @@ async function serve(req, res) {
     // Render setzt RENDER_GIT_COMMIT. Die Deploy-Action wartet auf genau diesen Stand.
     if (path === "/api/version" && req.method === "GET") {
       res.setHeader("Content-Type", "application/json");
-      res.end(JSON.stringify({ commit: process.env.RENDER_GIT_COMMIT ?? null }));
+      res.end(JSON.stringify({ commit: process.env.RENDER_GIT_COMMIT ?? null, games: activeGames() }));
       return;
     }
     if (path === "/api/room" && req.method === "POST") {
@@ -78,6 +79,18 @@ async function serve(req, res) {
   }
 }
 
+// Spielerdaten vor dem Start laden. Schlägt das fehl, nicht starten (Render behält dann die alte Version).
+const store = createStore();
+await store.load();
+
+// Render beendet den Server bei einem Deploy mit SIGTERM. Vorher offene Änderungen speichern.
+for (const signal of ["SIGTERM", "SIGINT"]) {
+  process.once(signal, async () => {
+    await store.flush();
+    process.exit(0);
+  });
+}
+
 const server = tls ? createSecureServer({
   cert: await readFile(process.env.TLS_CERT),
   key: await readFile(process.env.TLS_KEY),
@@ -107,4 +120,5 @@ server.listen(port, host, () => {
   if (!origins.length && host === "0.0.0.0") {
     console.log("Für Gäste die WLAN-IP des Laptops mit Port " + boundPort + " verwenden.");
   }
+  if (store.remote) console.log("Spielerdaten aus " + process.env.DATA_REPO + " geladen.");
 });

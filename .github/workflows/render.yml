@@ -1,7 +1,7 @@
 name: Online-Server auf Render deployen
 
 # Render ist ohne GitHub-App verbunden und bemerkt Pushes nicht selbst.
-# Nach grünen Tests löst der Deploy Hook (Secret RENDER_DEPLOY_HOOK) das Deploy aus.
+# Nach grünen Tests und ohne laufende Partie löst der Deploy Hook (Secret RENDER_DEPLOY_HOOK) das Deploy aus.
 on:
   push:
     branches: [main]
@@ -28,6 +28,16 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm test
+      # Ein Neustart beendet laufende Räume. Höchstens 30 Minuten auf das Ende warten.
+      - name: Warten, bis keine Partie läuft
+        run: |
+          for i in $(seq 1 180); do
+            games=$(curl -fsS --max-time 90 https://shithead-sbe.onrender.com/api/version | sed -n 's/.*"games":\([0-9]*\).*/\1/p' || true)
+            if [ -z "$games" ] || [ "$games" = "0" ]; then echo "Keine laufende Partie."; exit 0; fi
+            echo "Noch $games laufende Partie(n). Warte ..."
+            sleep 10
+          done
+          echo "Nach 30 Minuten laufen noch Partien. Deploy trotzdem."
       - name: Deploy auslösen
         env:
           HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}

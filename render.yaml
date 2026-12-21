@@ -13,3 +13,8 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 22.16.0
+      # Spielerdaten im privaten Repo (#58). DATA_TOKEN im Render-Dashboard setzen, nie im Repo.
+      - key: DATA_REPO
+        value: SBERenFre/shithead-data
+      - key: DATA_TOKEN
+        sync: false
