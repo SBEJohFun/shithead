@@ -41,13 +41,6 @@ function mode(create: boolean) {
 login.onclick = () => mode(false);
 register.onclick = () => mode(true);
 
-function refreshGuestAvatar() {
-  if (signIn.querySelector("img")?.dataset.avatar !== myAvatar) {
-    signIn.querySelector("img")?.remove();
-    signIn.prepend(avatarImage(myAvatar));
-  }
-}
-
 function display(name: string | null, avatar = myAvatar) {
   signIn.hidden = !!name;
   profile.hidden = !name;
@@ -59,7 +52,6 @@ function display(name: string | null, avatar = myAvatar) {
     panel.hidePopover?.();
     profile.replaceChildren();
     profile.removeAttribute("aria-label");
-    refreshGuestAvatar();
   }
   status.textContent = name ? "Angemeldet als " + name : guest;
   if (name || nickname.readOnly) nickname.value = name ?? "";
@@ -121,7 +113,6 @@ export function updateAccount(page: HTMLElement) {
   form.reset();
   mode(false);
   logoutError.textContent = "";
-  if (page.id === "home" && !signIn.hidden) refreshGuestAvatar();
   form.hidden = pages;
   document.querySelector<HTMLElement>("#account-server")!.hidden = !pages;
   if (page === account || page.id === "home" || page.id === "lobby") void request("me");
