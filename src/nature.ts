@@ -1,101 +1,81 @@
 import { box, disk, line } from "./pixels.js";
 
-const { sin, cos, min, max, round, PI } = Math;
+const [ink, deep, blue, surf, mist, white] =
+  ["#0b2056", "#1645a1", "#027fd4", "#12cbe7", "#90f9ff", "#fffef3"];
 
-export function nature(g: CanvasRenderingContext2D, element: string, t: number) {
-  const size = min(1, .2 + t * 4, (1 - t) * 2.5);
-  if (element === "Verdant") {
-    // Spiralbänder mit dunkler Rückseite und heller Vorderkante.
-    const wind = ["#093b43", "#0b8665", "#45d583", "#bfff83", "#fbffda"];
-    for (let band = 0; band < 5; band++) {
-      const r = (14 + band * 11) * size;
-      const x = 80 + sin(16 * t + band) * 9;
-      const y = 93 - band * 17 * size - t * 15 + size * 23;
-      for (let layer = 0; layer < 5; layer++) {
-        for (let i = 0; i <= 80; i++) {
-          const a = i * PI / 40 - PI;
-          const h = (9 - layer * 2) * size * (1 + .26 * sin(2 * a - t * 28 + band));
-          const sy = y + r * sin(a) * .22 - a * 2.8;
-          if ((a < 0 && layer > 1) || (layer === 4 && cos(a - t * 19 + band) < .3)) continue;
-          box(g, x + r * cos(a) - 2, sy - h - layer, 5, max(2, 2 * h), wind[layer]);
-        }
+export function tsunami(g: CanvasRenderingContext2D, t: number, origin: number) {
+  const { min, max, sin, round } = Math;
+  const travel = min(1, t / .5);
+  const crush = min(1, max(0, (t - .36) / .24));
+  const size = min(1, t * 7, (1 - t) * 3);
+  const x = -98 - origin + (100 + origin) * travel + 42 * max(0, t - .5);
+  const h = size * (1 - .86 * crush);
+  const y = (v: number) => 107 - (107 - v) * h;
+
+  // Die Kontur der Welle biegt sich unter der Schaumkrone nach innen.
+  // Zeilenweise füllen, damit auch die hohle Brandung harte Pixelkanten hat.
+  function shape(color: string, ...points: number[]) {
+    for (let row = round(y(12)); row < y(122); row++) {
+      const cuts: number[] = [];
+      for (let i = 0; i < points.length; i += 2) {
+        const j = (i + 2) % points.length;
+        const a = y(points[i+1]), b = y(points[j+1]);
+        if ((row < a) !== (row < b))
+          cuts.push(round(x + points[i] + (row-a) * (points[j]-points[i]) / (b-a)));
       }
+      cuts.sort((a,b) => a-b);
+      for (let i = 1; i < cuts.length; i += 2)
+        box(g, cuts[i-1], row, cuts[i]-cuts[i-1], 1, color);
     }
-    for (let i = 0; i < 19; i++) {
-      const u = (i / 19 + t * .8) % 1;
-      const a = i * 2.4 + t * 16;
-      const x = 80 + (24 + u * 45) * cos(a) * size;
-      const y = 80 + ((.5 - u) * 119 + 11 * sin(a)) * size;
-      const dy = 4 * sin(a + i);
-      line(g, x - 4, y - dy, x + 4, y + dy, 3, wind[0]);
-      disk(g, x, y, 4, wind[0]);
-      disk(g, x, y, 3, i % 2 ? "#96df31" : "#ffd744");
-      line(g, x - 2, y - dy / 2, x + 2, y + dy / 2, 1, wind[4]);
-    }
-    return;
   }
 
-  if (element === "Frostborn") {
-    // Gestaffelte Einschläge. Jede Spitze zerspringt bei Bodenkontakt.
-    for (let i = 0; i < 13; i++) {
-      const age = (t - (i * 2 % 13) * .038) / .32;
-      if (age < 0 || age > 1.8) continue;
-      const x = 30 + (i * 7 % 13) * 8;
-      const y = 85 + (i * 17 % 43);
-      const h = i === 12 ? 65 : 39 + i % 4 * 6;
-      if (age < 1) {
-        const tip = y * age ** 1.4;
-        for (let j = 0; j < h; j += 2) {
-          const w = round(min(j * .21, h - j) + 1);
-          const cx = x + (y - tip + j) * .21;
-          box(g, cx - w - 2, tip - j, 2 * w + 4, 2, "#1c2a70");
-          box(g, cx - w, tip - j, w, 2, "#72eafa");
-          box(g, cx, tip - j, w, 2, "#4087e4");
-          if (w >= 3) box(g, cx - w + 1, tip - j, 2, 2, "#ffffff");
-        }
-      } else {
-        const p = age - 1;
-        for (let j = -2; j <= 2; j++) {
-          const dx = j * 15, dy = -51 + Math.abs(j) * 13 + p * 49;
-          const sx = x + dx * p, sy = y + dy * p;
-          line(g, sx, sy, sx + dx * .25, sy + dy * .25, 5 - p * 5, "#3a93ef");
-          line(g, sx, sy, sx + dx * .2, sy + dy * .2, 3 - p * 3, "#e1ffff");
-        }
-      }
-    }
-    return;
-  }
-
-  // Wasserfontäne mit nach innen brechenden Schaumkronen.
-  const sea = ["#092561", "#155dc9", "#0bb5ef", "#67fff4", "#fcfffa"];
-  for (const dir of [-1, 1]) {
-    const crest = min(1, t * 3.2);
-    for (let layer = 0; layer < 5; layer++) {
-      for (let j = 0; j <= 42; j++) {
-        const u = j / 42 * crest;
-        const x = 80 + dir * (46 * sin(u * 3.21) + u * 19 - layer) * size;
-        const y = 106 - (42 * (1 - cos(u * 4.1))) * size + 8 * sin(8 * t + dir);
-        const r = (19 - u * 8 - layer * 3 + sin(u * 19 - t * 11) * 2) * size;
-        if (layer === 4 && u < .6) continue;
-        disk(g, x, y + layer, max(1, r), sea[layer]);
-      }
-    }
+  if (t < .83) {
+    const tail = -origin - 32;
+    shape(ink, tail,90, -28,87, 2,73, 24,47, 42,31, 65,22, 86,24, 99,35, 104,51, 96,66, 88,57, 78,53, 65,58, 60,69, 65,82, 77,92, 113,107, 101,116, tail,119);
+    shape(deep, tail,93, -25,90, 8,72, 32,45, 54,31, 84,27, 98,42, 94,55, 80,49, 64,54, 56,70, 63,85, 78,96, 106,107, 91,113, tail,115);
+    shape(blue, tail,100, -15,89, 15,70, 36,44, 58,30, 89,30, 99,48, 77,45, 60,53, 49,77, 51,88, 59,99, 46,92, 36,76, 35,93, 42,106, 23,96, 10,82, tail,110);
+    shape(surf, -8,87, 17,67, 39,42, 63,29, 90,31, 100,48, 81,40, 61,43, 44,58, 36,72, 38,58, 21,79, 24,70);
+    shape(mist, 33,52, 48,35, 68,25, 87,30, 100,48, 78,36, 61,38, 48,46, 55,37);
+    // Schaum rollt über die Lippe, dann in die Ablage hinein.
     for (let j = 0; j < 20; j++) {
-      const x = 80 + dir * (2 + j * j * .056) * size;
-      const y = 110 - j * size * (2.5 + .5 * sin(13 * t + dir));
-      const r = (14 - j * .5) * size;
-      disk(g, x, y, r, sea[2]);
-      disk(g, x, y - 2, r * .8, sea[3]);
-      if (j > 14) disk(g, x, y - 3, r * .55, sea[4]);
+      const a = j * .143 - 1.14;
+      const cx = x + 67 + 29 * sin(a);
+      const cy = y(52 - 26 * Math.cos(a)) + sin(j * 3 + t * 28) * 2;
+      const r = (5 + j % 4) * size;
+      disk(g, cx, cy, r+1, blue);
+      disk(g, cx, cy-2, r, mist);
+      disk(g, cx, cy-4, r*.75, white);
+      if (j % 2) disk(g, cx+5, cy-12-j%6, 2*size, white);
     }
-    for (let i = 0; i < 17; i++) {
-      const p = (t * 1.35 + i / 17) % 1;
-      const x = 80 + dir * (9 + i * 19 % 62) * size;
-      const y = 105 - 4 * p * (1 - p) * (57 + i * 13 % 45) * size;
-      const r = (3 + i % 4) * size;
-      disk(g, x, y, r, sea[1]);
-      disk(g, x, y - 1, r * .8, sea[3]);
-      disk(g, x - 1, y - 2, r * .45, sea[4]);
+    for (let j = 0; j < 12; j++) {
+      const u = (j * .37 + t * 2) % 1;
+      const px = x + 3 + u * 61;
+      const py = y(94 - u * 49 + j % 4 * 6);
+      line(g, px, py, px+6, py-4*h, 2, j%3 ? surf : mist);
+    }
+  }
+
+  if (t < .4) return;
+  const p = (t - .4) / .6;
+  // Beim Aufprall schießen die Gischtfächer auseinander.
+  const reach = 1 - (1-p)**3;
+  const power = min(1,p*8,(1-p)*3);
+  for (const [layer,color] of [deep,blue,surf,mist,white].entries()) {
+    for (let i = 0; i < 13; i++) {
+      const dx = (i-6) * 11 * reach;
+      const rise = (38 + i*23%46) * 4*p*(1-p);
+      for (let j = 0; j <= 24; j++) {
+        const u = j/24;
+        if (layer >= 3 && u < .8 && i%3) continue;
+        const px = 80 + dx*u + 3*sin(u*6+i);
+        const py = 102 - rise*u + sin(u*5 + i)*4;
+        const r = (12 - u*8 - layer * (2-u*1.35)) * power;
+        disk(g,px,py-layer,r,color);
+      }
+      if (layer === 4) {
+        disk(g,80+dx,90-rise,3*power,white);
+        disk(g,85+dx,84-rise,2*power,mist);
+      }
     }
   }
 }

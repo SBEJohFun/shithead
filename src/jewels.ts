@@ -43,15 +43,32 @@ export function jewels(g: CanvasRenderingContext2D, element: string, t: number) 
   }
 
   if (element === "Inferno") {
-    // Lava fliegt in Bögen aus dem aufbrechenden Basalt.
-    for (let i = 0; i < 14; i++) {
-      const a = i * PI / 7
-      const x = 80 + 55*spread*cos(a), y = 103 + 18*spread*sin(a)
-      const r = (9 + i%4)*bloom
-      disk(g, x, y, r, ink)
-      disk(g, x, y-3, r*.8, "#803044")
-      disk(g, x, y-6, r*.53, "#ef4421")
+    // Erst hebt sich der Kegel, dann schießt Lava aus dem Krater.
+    const rise = min(1, t / .24, (1 - t) * 3)
+    const rim = round(137 - 49*rise)
+    for (let y = rim; y < 138; y++) {
+      const d = y - rim
+      const w = round(18 + .44*d + d*d*.011 + sin(d*.6)*1.3)
+      box(g, 80-w-2, y, 2*w+4, 3, ink)
+      box(g, 80-w, y, 2*w, 1, "#493048")
+      box(g, 80-w, y, w*.55, 1, "#925054")
+      box(g, 80+w*.36, y, w*.55, 1, "#34213b")
+      for (const slope of [-.64,.04,.5]) {
+        const x = 80 + w*slope + round(sin(d*.26+slope)*2)
+        box(g, x-3, y, 7, 1, "#381d37")
+        if (d < 8 + t*76) {
+          box(g, x-2, y, 5, 1, "#fb4220")
+          box(g, x-1, y, 2, 1, "#ffba27")
+        }
+      }
     }
+    for (let y = -5; y <= 5; y++) {
+      const w = 20 - round(y*y*.42)
+      box(g, 80-w, rim+y, w*2, 1, abs(y)>3 ? ink : abs(y)>1 ? "#ff5d13" : white)
+    }
+    if (t < .28) return
+    t = (t - .28) / .72
+    const eruption = min(1, t*6, (1-t)*3)
     const lava = ["#641633", "#f02c16", "#ff8c09", "#ffe343", white]
     for (let k = 0; k < lava.length; k++) {
       for (let i = -5; i <= 5; i++) {
@@ -61,17 +78,17 @@ export function jewels(g: CanvasRenderingContext2D, element: string, t: number) 
         for (let j = 0; j < 19; j++) {
           const p = age - j * .038
           if (p < 0 || p > 1) continue
-          const radius = (10 - k*1.9 - abs(i)*.67) * (1 - p*.5) * bloom
+          const radius = (10 - k*1.9 - abs(i)*.67) * (1 - p*.5) * eruption
           if (radius < .6) continue
-          disk(g, 80 + reach*p, 102 - height*4*p*(1-p), radius, lava[k])
+          disk(g, 80 + reach*p, rim - .88*height*4*p*(1-p), radius, lava[k])
         }
       }
     }
     for (let i = 0; i < 20; i++) {
       const p = (t + i*.27)%1
-      const x = 80 + 66*sin(7*i)*p, y = 102 - (61+30*cos(i))*4*p*(1-p)
-      disk(g, x, y, 4*bloom, ink)
-      disk(g, x, y-1, 3*bloom, lava[2+i%3])
+      const x = 80 + 66*sin(7*i)*p, y = rim - (55+25*cos(i))*4*p*(1-p)
+      disk(g, x, y, 4*eruption, ink)
+      disk(g, x, y-1, 3*eruption, lava[2+i%3])
     }
     return
   }

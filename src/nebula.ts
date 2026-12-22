@@ -3,6 +3,37 @@ import { box, disk } from "./pixels.js";
 const { sin, cos, PI, min, round } = Math;
 type Brush = CanvasRenderingContext2D;
 
+// Die drei Himmelskörper beschleunigen erst kurz vor dem Sturz ins Zentrum.
+const orbit = [
+  {
+    colors: ["#302556","#9587cc","#d0cdf4","#fffee9"],
+    rows: [
+      "     aaaaa     ","   aaddda      ","  adddda       "," adcdcda       ",
+      " adccda        ","addddca        ","adddcca        ","adcddcca       ",
+      "addddccca    a "," acdddcccaaaaa "," abccdddddcca  ","  abccccccba   ",
+      "   aabbbbaa    ","     aaaa      ",
+    ],
+  },
+  {
+    colors: ["#192053","#2251b5","#3cbaff","#14976a","#a0f168","#edfcff"],
+    rows: [
+      "     aaaaa     ","   aaffffbaa   ","  acceeeedcca  "," acfeeeedccdea ",
+      " aceeedccccdda ","acffddccffccdda","accddcccccccbba","abccceeccffccba",
+      "abccceeedcccbba"," abcfdeedccfba "," abccdddcbbbba ","  abbddbffbba  ",
+      "   aabdbbbaa   ","     aaaaa     ",
+    ],
+  },
+  {
+    colors: ["#7b203b","#ff6813","#ffbf19","#fff36c","#fffdda"],
+    rows: [
+      "       b       ","  b   bcb   b  ","  bbaaacaabbb  ","  bcacccccaab  ",
+      "  aacdeeddcaa  ","  abdeeedddba  "," bbcdeeddddcb  ","bcccdeddcdcccbb",
+      " bbcdddddddcb  ","  abccddddcba  ","  aabcccccbaa  ","  bcaabbbbacb  ",
+      "  bb  aca  bb  ","      bcb      ","       b       ",
+    ],
+  },
+];
+
 function singularity(g: Brush, t: number, size: number) {
   // Hintere Hälfte der geneigten Scheibe, Ereignishorizont, vordere Hälfte.
   for (const front of [false, true]) {
@@ -20,6 +51,24 @@ function singularity(g: Brush, t: number, size: number) {
       }
     });
   }
+  orbit.forEach(({ rows, colors }, i) => {
+    const remaining = .64 + i * .12 - t;
+    if (remaining <= 0) return;
+    const fall = Math.max(0, 1 - remaining / .42);
+    const angle = i * 2 * PI / 3 + t * 7 + fall * fall * 2;
+    const radius = 62 * (1 - fall * fall);
+    const x = 80 + cos(angle) * radius, y = 80 + sin(angle) * radius * .9;
+    // Beim Einsaugen die Pixelkanten auf ganze Koordinaten runden.
+    const scale = 2 * min(1, .4 + t * 6, remaining / .23);
+    rows.forEach((row, j) => {
+      for (let k = 0; k < row.length; k++) {
+        if (row[k] === " ") continue;
+        const left = x + (k - 7.5) * scale, top = y + (j - 7) * scale;
+        box(g, left, top, round(left+scale)-round(left), round(top+scale)-round(top),
+          colors[row.charCodeAt(k)-97]);
+      }
+    });
+  });
 }
 
 const ghost = [

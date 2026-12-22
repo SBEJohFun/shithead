@@ -29,5 +29,6 @@ export function playEffect({ turn, players, pile }: Board, played: PlayedCard[])
     }
   }
   const element = rank === "bomb" ? elements.get(players[turn].avatar) ?? "Waldclub" : undefined;
-  return { rank, skipped, element, previous: rank === "3" ? pile.at(-1) : undefined };
+  return { rank, skipped, element, previous: rank === "3" ? pile.at(-1) : undefined,
+    bombCard: element ? played.at(-1)?.card : undefined };
 }

@@ -35,6 +35,7 @@ test("Vier gleiche Karten lösen nur die Bombe aus, auch bei Achten und Zehnen",
   for (const rank of ["4", "8", "10"]) {
     const effect = playEffect(view(), played(...["S", "H", "D", "C"].map(s => rank + s)));
     assert.equal(effect.rank, "bomb");
+    assert.equal(effect.bombCard.id, rank + "C");
     assert.deepEqual(effect.skipped, []);
   }
   assert.equal(playEffect(view("8D", "8C"), played("8S", "8H")).rank, "bomb");

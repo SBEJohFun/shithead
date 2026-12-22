@@ -521,7 +521,7 @@ function paint(state: Board, result: string, animation?: ReturnType<typeof playE
   takeButton.querySelector("span")!.textContent = required ? "Jetzt aufnehmen" : "Stapel aufnehmen";
   pile.classList.toggle("takeable", !takeButton.disabled);
   if (active || canRestart()) focusCards();
-  if (animation) showEffect(animation.rank, animation.skipped, animation.element, animation.previous);
+  if (animation) showEffect(animation.rank, animation.skipped, animation.element, animation.previous, animation.bombCard);
 }
 
 function mySeat() {
