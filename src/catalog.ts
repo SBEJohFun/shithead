@@ -58,6 +58,7 @@ function skins(kind: Exclude<Kind, "avatar">): Item[] {
 
 export const catalog: readonly Item[] = [...avatars, ...skins("deck"),
   { id: "heimweg", kind: "deck", name: "Heimweg", rarity: "legendär", price: premium },
+  { id: "sommerbrise", kind: "deck", name: "Sommerbrise", rarity: "legendär", price: premium },
   ...skins("background"), ...skins("table")];
 const byId = new Map(catalog.map(item => [item.id, item]));
 

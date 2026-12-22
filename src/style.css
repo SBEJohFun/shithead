@@ -1629,7 +1629,7 @@ svg.gem { width: 1.15em; height: 1.3em; }
   --seal: #432238;
   --mark: "✧";
 }
-[data-deck="heimweg"] {
+[data-deck="sommerbrise"], [data-deck="heimweg"] {
   --ink: #271032;
   --heart: #a0062b;
   --edge: transparent;
@@ -1640,10 +1640,18 @@ svg.gem { width: 1.15em; height: 1.3em; }
   --corner-shadow: 0 0 .11em #fff7cc, 0 0 .18em #fff7cc;
   --card-radius: 6%;
   --back-border: 0;
-  --paper: url("../skins/heimweg-card-front.webp") center / 100% 100%, #ffbd82;
-  --reverse: url("../skins/heimweg-card-back.webp") center / 100% 100%, #281630;
   --rim: transparent;
   --mark: none;
+}
+[data-deck="sommerbrise"] {
+  --ink: #021c35;
+  --heart: #ad0529;
+  --paper: url("../skins/sommerbrise-card-front.webp") center / 100% 100%, #72dce3;
+  --reverse: url("../skins/sommerbrise-card-back.webp") center / 100% 100%, #053950;
+}
+[data-deck="heimweg"] {
+  --paper: url("../skins/heimweg-card-front.webp") center / 100% 100%, #ffbd82;
+  --reverse: url("../skins/heimweg-card-back.webp") center / 100% 100%, #281630;
   --lower-ink: #fff1bd;
   --lower-heart: #ff8291;
   --lower-shadow: 0 1px 2px #190c28, 0 0 .24em #190c28;
