@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { themes, readablePalette, resolveTheme } from "../dist/src/palettes.js";
-import { skinSets } from "../dist/src/catalog.js";
+import { catalog } from "../dist/src/catalog.js";
 
 function luminance(hex) {
   const [r,g,b] = hex.match(/../g).map(pair => parseInt(pair,16)/255)
@@ -9,7 +9,7 @@ function luminance(hex) {
   return .2126*r + .7152*g + .0722*b;
 }
 
-for (const {deck} of skinSets) test(deck + " – Kontrast der UI-Flächen und Beschriftungen", () => {
+for (const {id: deck} of catalog.filter(entry => entry.kind === "deck")) test(deck + " – Kontrast der UI-Flächen und Beschriftungen", () => {
   const [ink,plate,,accent,paper,detail] = themes[deck];
   for (const [light,dark] of [[paper,plate],[accent,ink],[detail,plate],[paper,ink]]) {
     const contrast = (luminance(light)+.05)/(luminance(dark)+.05);

@@ -49,7 +49,7 @@
 | `src/motion.ts` | Kartenanimationen, gemeinsames Ziehen markierter Karten mit Maus und Touch sowie Abbruch beim Seitenwechsel |
 | `tests/*.test.mjs` | Regeltests mit Node.js 22.16 oder neuer nach dem TypeScript-Build |
 | `src/cards.ts` | 52 Karten mit eindeutigen IDs wie `AS` (Pik Ass) und Darstellung der Vorderseiten |
-| `src/style.css` | Midnight Shrine nutzt die bestehende Deck-ID `coast` und die zwei WebP-Motive in `skins/coast-card-*`. Rang und Farbe stehen in den Ecken. Boden und Tisch bleiben Küstenwind. Der Tisch verwendet die verfügbare Höhe für Karten und Abstände. Die acht Decks aus `src/catalog.ts` nutzen die gemeinsame Vorlage `#deck-option` und `data-deck` am HTML-Element und an den Vorschauen |
+| `src/style.css` | Midnight Shrine nutzt die bestehende Deck-ID `coast` und die zwei WebP-Motive in `skins/coast-card-*`. Rang und Farbe stehen in den Ecken. Boden und Tisch bleiben Küstenwind. Der Tisch verwendet die verfügbare Höhe für Karten und Abstände. Heimweg ist ein eigenständiges Deck mit den Bildern in `skins/heimweg-card-*` ohne eigenen Boden oder Tisch. Die neun Decks aus `src/catalog.ts` nutzen die gemeinsame Vorlage `#deck-option` und `data-deck` am HTML-Element und an den Vorschauen |
 | `.github/workflows/pages.yml` | GitHub Pages für Frontend und Vertical Slice |
 | `.github/workflows/render.yml` | Testet jeden Push auf `main`, löst über das Secret `RENDER_DEPLOY_HOOK` das Render-Deploy aus und zeigt den Spiellink als Environment „Online-Server“ oben im Run und unter Deployments. Es wartet vorher, bis `/api/version` keine laufende Partie (`games`) meldet (höchstens 30 Minuten), und danach, bis es den neuen Commit meldet (`RENDER_GIT_COMMIT`). Render selbst bemerkt Pushes nicht. |
 

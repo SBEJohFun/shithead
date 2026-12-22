@@ -301,6 +301,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
   --pip-color: initial;
   --corner-suit: "";
   --corner-shadow: none;
+  --lower-ink: initial;
+  --lower-heart: initial;
+  --lower-shadow: initial;
   --rank-size: .42em;
   --rank-line: 1;
   --card-radius: 10%;
@@ -376,6 +379,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
   outline: 1px solid var(--edge, transparent);
   outline-offset: -1px;
   --rank-color: var(--ink);
+  --lower-color: var(--lower-ink, var(--rank-color));
   color: var(--pip-color, var(--rank-color));
   border-radius: var(--card-radius);
   box-shadow: 0 4px 10px #00150e55;
@@ -383,7 +387,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
   user-select: none;
 }
 
-.red { --rank-color: var(--heart); }
+.red { --rank-color: var(--heart); --lower-color: var(--lower-heart, var(--rank-color)); }
 .card:not(.back)::before, .card:not(.back)::after {
   content: attr(data-rank) var(--corner-suit, "\A" attr(data-suit));
   white-space: pre;
@@ -394,7 +398,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
   font: 800 var(--rank-size) / var(--rank-line) var(--rank-font, system-ui, sans-serif);
 }
 .card:not(.back)::before { top: 6%; left: 9%; }
-.card:not(.back)::after { bottom: 6%; right: 9%; transform: rotate(180deg); }
+.card:not(.back)::after { bottom: 6%; right: 9%; transform: rotate(180deg); color: var(--lower-color); text-shadow: var(--lower-shadow, var(--corner-shadow)); }
 
 .back {
   background: var(--reverse);
@@ -1624,6 +1628,25 @@ svg.gem { width: 1.15em; height: 1.3em; }
   --reverse: url("../skins/firefly-card-back.webp") center / 100% 100%, #382139;
   --seal: #432238;
   --mark: "✧";
+}
+[data-deck="heimweg"] {
+  --ink: #271032;
+  --heart: #a0062b;
+  --edge: transparent;
+  --pip-color: transparent;
+  --corner-suit: initial;
+  --rank-size: .34em;
+  --rank-line: .89;
+  --corner-shadow: 0 0 .11em #fff7cc, 0 0 .18em #fff7cc;
+  --card-radius: 6%;
+  --back-border: 0;
+  --paper: url("../skins/heimweg-card-front.webp") center / 100% 100%, #ffbd82;
+  --reverse: url("../skins/heimweg-card-back.webp") center / 100% 100%, #281630;
+  --rim: transparent;
+  --mark: none;
+  --lower-ink: #fff1bd;
+  --lower-heart: #ff8291;
+  --lower-shadow: 0 1px 2px #190c28, 0 0 .24em #190c28;
 }
 [data-deck="coast"] {
   /* Midnight Shrine trägt Wert und Farbe nur in den Ecken. */

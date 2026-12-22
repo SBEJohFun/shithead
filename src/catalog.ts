@@ -56,7 +56,9 @@ function skins(kind: Exclude<Kind, "avatar">): Item[] {
   });
 }
 
-export const catalog: readonly Item[] = [...avatars, ...skins("deck"), ...skins("background"), ...skins("table")];
+export const catalog: readonly Item[] = [...avatars, ...skins("deck"),
+  { id: "heimweg", kind: "deck", name: "Heimweg", rarity: "legendär", price: premium },
+  ...skins("background"), ...skins("table")];
 const byId = new Map(catalog.map(item => [item.id, item]));
 
 export function item(id: unknown): Item | undefined {
