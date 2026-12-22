@@ -1,6 +1,6 @@
 import { box, disk, line } from "./pixels.js"
 
-export function jewels(g: CanvasRenderingContext2D, element: string, t: number) {
+export function jewels(g: CanvasRenderingContext2D, element: string, t: number, originY: number) {
   const { sin, cos, PI, round, min, max, abs } = Math
   const bloom = min(1, .2 + t * 3.8, (1 - t) * 2.4)
   const spread = 1 - (1 - t) ** 4
@@ -43,31 +43,32 @@ export function jewels(g: CanvasRenderingContext2D, element: string, t: number) 
   }
 
   if (element === "Inferno") {
-    // Kleine Vorboten, dann trifft der große Brocken die Ablage.
-    for (const [targetX, targetY, hit, radius] of [
-      [38, 73, .24, 7], [113, 56, .32, 6], [48, 113, .4, 8],
-      [124, 101, .56, 7], [80, 84, .48, 17],
-    ]) {
-      const dt = t - hit
-      if (dt < -.32 || dt > .12) continue
-      const x = targetX - dt*158, y = targetY + dt*285
-      if (dt > 0) {
-        disk(g, targetX, targetY, radius * (1-dt/.13), "#ffb329")
-        continue
-      }
+    // Nur der große Meteor trifft. Die anderen ziehen auf parallelen Bahnen vorbei.
+    const bottom = g.canvas.height - originY
+    for (const [endX, start, radius, main] of [
+      [16, 0, 7, false], [84, .09, 6, false], [32, .18, 8, false],
+      [112, .29, 7, false], [80, .16, 17, true],
+    ] as const) {
+      const progress = (t - start) / (main ? .32 : .54)
+      if (progress < 0 || progress > 1) continue
+      const distance = originY + radius + (main ? 84 : bottom+radius*6)
+      const drift = main ? 55 : 44
+      const slope = drift / distance
+      const x = endX + (1-progress) * drift
+      const y = -originY - radius + progress * distance
       // Mehrfarbiger Feuerschweif mit versetzten Zungen.
       for (const [layer,color] of ["#9d1c32", "#ff5213", "#ffbf1b", white].entries()) {
         for (let j = 0; j < 20; j++) {
           const d = j*radius*.24
           const w = radius*(1-j/20)*(1.26-.26*layer+.13*sin(j*4+t*46))
-          const px = x+d*.55+sin(j*.5+t*25)*j*.12
+          const px = x+d*slope+sin(j*.5+t*25)*j*.12
           disk(g, px, y-d, w, color)
         }
       }
       for (const side of [-1,1]) {
         const d = radius*(2.5+.6*sin(40*t+side))
-        line(g,x+side*radius,y,x+d*.55+side*radius*1.3,y-d,3,"#ff8624")
-        disk(g,x+d*.55+side*radius*1.4,y-d-5,2,"#ffde65")
+        line(g,x+side*radius,y,x+d*slope+side*radius*1.3,y-d,3,"#ff8624")
+        disk(g,x+d*slope+side*radius*1.4,y-d-5,2,"#ffde65")
       }
       disk(g, x, y, radius, ink)
       disk(g, x+1, y-2, radius*.84, "#873539")
@@ -104,9 +105,27 @@ export function jewels(g: CanvasRenderingContext2D, element: string, t: number) 
       const x = 80+cos(a)*36*scale, y = 85+sin(a)*19*scale
       line(g,x,y,x-13*scale*cos(a+.35),y-6*scale*sin(a),2,"#ca3419")
     }
-    if (age < .4) {
-      disk(g,80,82,35*(1-age/.4),"#ff9b18")
-      disk(g,80,82,27*(1-age/.4),white)
+    if (age < .28) {
+      disk(g,80,82,32*(1-age/.28),"#ff9b18")
+      disk(g,80,82,24*(1-age/.28),white)
+    }
+    // Der glühende Kern bricht auseinander. Alle Stücke bleiben bis zum Ende in der Mulde.
+    const fall = min(1, age/.52)
+    for (const [dx,dy,size,lift] of [
+      [-15,-6,9,23],[8,-7,8,31],[24,1,6,16],[-26,4,5,12],
+      [-3,2,11,8],[13,9,6,19],[-14,10,5,15],
+    ]) {
+      const x = 80 + dx*(.32+.68*fall)*scale
+      const y = 84 + dy*(.35+.65*fall)*scale - lift*4*fall*(1-fall)
+      const r = size*scale
+      for (let row = -round(r); row <= r; row++) {
+        const w = round(r - max(0,abs(row)-r*.38)*.7)
+        const left = x-w-round(row*.24)
+        box(g,left-1,y+row,2*w+2,1,ink)
+        box(g,left,y+row,2*w,1,row < -r*.46 ? "#ff8c35" : "#893e42")
+        if (row > -r*.3) box(g,left,y+row,w*1.6,1,"#4c283a")
+      }
+      line(g,x-r*.4,y-r*.6,x+r*.16,y-r*.23,2,fall < 1 ? "#ffdb65" : "#f86b23")
     }
     for (let i = 0; i < 24; i++) {
       const a = i*2.4

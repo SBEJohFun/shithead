@@ -60,6 +60,7 @@ export function showEffect(rank: string, skipped: number[], element?: string, pr
   const duration = impact ? 980 : 850;
   const sweep = element === "Aquaria" || element === "Verdant" || element === "Frostborn";
   let origin = 0;
+  let originY = 0;
   const style = getComputedStyle(document.documentElement);
   const [ink, light, accent] = ["--ui-ink", "--primary", "--accent"].map(k => style.getPropertyValue(k));
   const width = pile.offsetWidth;
@@ -109,6 +110,14 @@ export function showEffect(rank: string, skipped: number[], element?: string, pr
       canvas.style.left = "50%";
       origin = Math.round((rect.left + rect.width / 2) * scale) - 80;
     }
+    // Die kleinen Meteore fliegen über den Tisch hinaus bis unter den Bildschirm.
+    if (element === "Inferno" && !quiet && size > 0) {
+      const rect = target.getBoundingClientRect();
+      canvas.height = Math.ceil(innerHeight * 160 / size);
+      canvas.style.height = "100dvh";
+      canvas.style.top = "50%";
+      originY = Math.round((rect.top + rect.height / 2) * canvas.height / innerHeight) - 80;
+    }
     contexts.push(g);
   }
   if (rank === "bomb" && !quiet) {
@@ -134,7 +143,7 @@ export function showEffect(rank: string, skipped: number[], element?: string, pr
     for (const g of contexts) {
       g.clearRect(0, 0, g.canvas.width, g.canvas.height);
       g.globalAlpha = fade;
-      if (sweep) g.translate(origin, 0);
+      g.translate(origin, originY);
       if (rank === "10" || rank === "bomb") {
         switch (element) {
           case "Verdant": case "Frostborn":
@@ -147,12 +156,12 @@ export function showEffect(rank: string, skipped: number[], element?: string, pr
             nebula(g, element, t);
             break;
           case "Crystal": case "Inferno": case "Relikte":
-            jewels(g, element, t);
+            jewels(g, element, t, originY);
             break;
           default:
             drawBurst(g, rank === "bomb", element === "Thunder", t);
         }
-        if (sweep) g.resetTransform();
+        g.resetTransform();
       } else if (rank === "8") {
         const rise = Math.round(9*Math.min(1,t*5));
         g.fillStyle = ink;

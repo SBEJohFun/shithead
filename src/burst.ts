@@ -1,18 +1,14 @@
-import { box, disk as puff } from "./pixels.js"
+import { disk as puff } from "./pixels.js"
 
 // Die Wolke überdeckt den Blitzansatz.
 function thundercloud(g: CanvasRenderingContext2D, t: number) {
   const size = Math.min(1, .2 + t * 4, (1 - t) * 2.8)
   const colors = ["#141332", "#31345c", "#505888", "#939bc9", "#d0e7ff"]
-  const lobes = [[-38,8,10],[-24,4,14],[-7,-1,18],[12,0,17],[27,6,13],[39,9,9]]
+  const lobes = [[-38,8,10],[-24,4,14],[-7,-1,18],[11,1,18],[27,6,13],[39,9,9]]
   for (let k = 0; k < colors.length; k++) {
     for (const [x,y,r] of lobes) {
       puff(g, 84 + x*size, 21 + (y-k)*size, (r-k*2)*size, colors[k])
     }
-  }
-  for (let j = 0; j < 5; j++) {
-    const w = Math.round((39 - j*4) * size)
-    box(g,84-w,27+j,2*w,2,"#343665")
   }
 }
 

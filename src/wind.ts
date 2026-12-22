@@ -5,10 +5,10 @@ const { sin, cos, abs, PI } = Math;
 
 function tornado(g: Brush, cx: number, t: number) {
   const ash = ["#202235", "#424354", "#68697b", "#9d9faa", "#d4d7df", "#fffdf1"];
-  // Bodenschatten und Trichter schwingen leicht gegeneinander.
+  // Der Fuß folgt einer ruhigen Bahn, die Mitte biegt sich im Wind.
   const sway = sin(t * PI * 6);
-  cx += 9 * sway;
-  const foot = cx - 14 + 10 * sin(t * 19);
+  const foot = cx - 14 + 2 * sin(t * PI * 2);
+  cx += 5 * sway;
   g.save();
   g.globalAlpha *= .36;
   for (let j = -10; j <= 10; j++) {
@@ -16,18 +16,18 @@ function tornado(g: Brush, cx: number, t: number) {
     box(g, foot - w + 9, 137 + j, 2*w, 1, "#100d20");
   }
   g.restore();
-  // Der Fuß schlängelt sich hinter dem breiten Trichter her.
+  // Staub nahe am Boden.
   for (let i = 0; i < 10; i++) {
     const a = i * 2.4 + t * 13;
-    const x = foot + 24 * cos(a), y = 132 + sin(a) * 5;
+    const x = foot + 19 * cos(a), y = 132 + sin(a) * 3;
     disk(g, x, y, 4 + i % 4, ash[0]);
     disk(g, x, y - 2, 3 + i % 4, ash[2 + i % 2]);
   }
   for (let band = 0; band < 8; band++) {
     const u = band / 7;
-    const x = cx + 23 * u - 14 + 13 * sin(u * 6 + t * 19) * (1 - u);
-    const y = 119 - band * 13 + 4 * sin(t * 16 + u * 4) * sin(PI*u);
-    const r = 9 + 45 * u ** 1.65 + sin(PI*u) * (6 + 10 * sin(22*t - 4*u));
+    const x = foot + (cx + 9 - foot) * u + 7 * sin(u * 6 + t * 14) * sin(PI*u);
+    const y = 119 - band * 13 + 2 * sin(t * 14 + u * 4) * sin(PI*u);
+    const r = 9 + 45 * u ** 1.65 + sin(PI*u) * (6 + 8 * sin(17*t - 4*u));
     for (let j = -r; j <= r; j++) {
       const v = j / r;
       const bx = x + j - (1 - v * v) * 2;
