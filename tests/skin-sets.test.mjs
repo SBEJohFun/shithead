@@ -65,3 +65,12 @@ test("Tisch-Loot ist aktiv, ohne Teile eines Sets automatisch freizuschalten", (
   assert.equal(loot.item.kind, "table");
   assert.equal(loot.item.id, "aurora-table");
 });
+
+test("Midnight Shrine behält bisherige Käufe und die getrennten Küstenwind-Skins", () => {
+  assert.equal(item("coast").name, "Midnight Shrine");
+  assert.equal(item("coast").kind, "deck");
+  assert.equal(owns(["coast"], "coast"), true);
+  assert.equal(item("coast").price, 1000);
+  assert.equal(item("coast-floor").name, "Küstenwind");
+  assert.equal(item("coast-table").name, "Küstenwind");
+});

@@ -42,13 +42,14 @@ export const skinSets = [
   { name: "Ancient", deck: "ancient", background: "ancient-floor", floorName: "Ancient", table: "ancient-table" },
   { name: "Sakura", deck: "sakura", background: "sakura-floor", floorName: "Sakura", table: "sakura-table" },
   { name: "Glühwürmchennacht", deck: "firefly", background: "firefly-floor", floorName: "Glühwürmchennacht", table: "firefly-table" },
-  { name: "Küstenwind", deck: "coast", background: "coast-floor", floorName: "Küstenwind", table: "coast-table" },
+  { name: "Midnight Shrine", tableName: "Küstenwind", deck: "coast", background: "coast-floor", floorName: "Küstenwind", table: "coast-table" },
 ] as const;
 
 function skins(kind: Exclude<Kind, "avatar">): Item[] {
   return skinSets.map(set => {
     const id = set[kind];
-    const name = kind === "background" ? set.floorName : id === "standard" ? "Standard" : set.name;
+    const name = kind === "background" ? set.floorName : id === "standard" ? "Standard"
+      : kind === "table" && "tableName" in set ? set.tableName : set.name;
     return set.deck === "classic"
       ? { id, kind, name, rarity: "gewöhnlich", price: 0, free: true }
       : { id, kind, name, rarity: "legendär", price: premium };

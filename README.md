@@ -60,7 +60,7 @@ Auf eine leere Ablage passt jede Karte. **2, 3 und 10 sind immer erlaubt**, auch
 
 ## Mit Freunden spielen
 
-Auch mit einem Einladungslink kannst du beim Beitreten und im Warteraum deinen Avatar und dein Kartendeck wählen. Alle sehen deinen Avatar. Kartendeck, Boden und Tisch gelten nur für deine eigene Ansicht. Zur Auswahl stehen **Klassik**, **Nordlicht**, **Obsidian**, **Emerald**, **Ancient**, **Sakura**, **Glühwürmchennacht** und **Küstenwind**. Der Browser merkt sich beides für die nächste Partie. Ab der Startkartenauswahl bleibt die Auswahl für die laufende Partie fest.
+Auch mit einem Einladungslink kannst du beim Beitreten und im Warteraum deinen Avatar und dein Kartendeck wählen. Alle sehen deinen Avatar. Kartendeck, Boden und Tisch gelten nur für deine eigene Ansicht. Zur Auswahl stehen **Klassik**, **Nordlicht**, **Obsidian**, **Emerald**, **Ancient**, **Sakura**, **Glühwürmchennacht** und **Midnight Shrine**. Der Browser merkt sich beides für die nächste Partie. Ab der Startkartenauswahl bleibt die Auswahl für die laufende Partie fest.
 
 ### Online
 

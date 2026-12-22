@@ -491,6 +491,7 @@ function paint(state: Board, result: string) {
   pile.className = top ? "card" : "card empty";
   pile.textContent = "";
   delete pile.dataset.rank;
+  delete pile.dataset.suit;
   if (top) renderCardFace(pile, top);
   else pile.setAttribute("aria-label", "Leere Ablage");
   document.querySelector("#remaining")!.textContent = String(view.draw);

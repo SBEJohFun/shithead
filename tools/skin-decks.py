@@ -1,4 +1,4 @@
-"""Reproducible, original pixel-art faces & backs for the Firefly and Coast decks."""
+"""Reproducible, original pixel-art faces & backs for the Firefly deck. Midnight Shrine uses finished WebP assets."""
 from pathlib import Path
 from PIL import Image, ImageDraw
 import random, math
@@ -63,42 +63,5 @@ def firefly(back):
                 pxstar(d,x,yy,"#d4a36a","#814c51")
     return im
 
-def coast(back):
-    rng=random.Random(621 if back else 627)
-    im=gradient((13,32,62),(26,69,93) if back else (15,42,68))
-    d=ImageDraw.Draw(im)
-    if back:
-        d.ellipse((70,12,84,26),fill="#d8eff1")
-        d.ellipse((73,10,86,24),fill="#173c60")
-        for _ in range(20):
-            x=rng.randrange(9,90); y=rng.randrange(10,45)
-            d.point((x,y),fill=rng.choice(["#6baabc","#a5dce1","#4b779d"]))
-        d.polygon([(0,60),(19,35),(28,43),(42,28),(58,52),(70,39),(99,63),(99,76),(0,76)],fill="#315978")
-        d.polygon([(0,65),(16,47),(29,54),(42,40),(56,60),(70,51),(99,70),(99,80),(0,80)],fill="#1e3d59")
-        d.rectangle((0,72,99,139),fill="#164763")
-        for y in range(72,139):
-            for _ in range(3):
-                x=rng.randrange(W); span=rng.randrange(3,19)
-                d.line((x,y,min(99,x+span),y),fill=rng.choice(["#24566d","#2c6882","#387d8e","#17425e"]))
-        for y in range(97,139,3):
-            x=int(13+9*math.sin(y*.17)+(y-97)*.48)
-            d.line((0,y,x,y),fill="#263f53",width=3)
-            d.line((x+1,y,x+6,y),fill="#6bb6bf",width=1)
-        d.polygon([(87,32),(87,55),(93,55),(93,32)],fill="#8da1b3")
-        d.rectangle((86,32,94,34),fill="#e1ae8d")
-        d.line((87,33,70,37),fill="#9a9a96")
-        frame(d,"#568baf","#9cdbde")
-    else:
-        frame(d,"#4c7898","#8ad0d8")
-        for x0,x1,y0 in [(62,90,14),(9,36,103)]:
-            for y in range(y0,y0+22,3):
-                x=rng.randint(x0,x1-8)
-                d.line((x,y,x+rng.randint(5,12),y),fill=rng.choice(["#356a86","#437f99","#5595a5"]))
-            for _ in range(4):
-                x=rng.randint(x0,x1);y=rng.randint(y0,y0+22)
-                pxstar(d,x,y,"#88bccd","#366a83")
-    return im
-
-for theme,draw in [("firefly",firefly),("coast",coast)]:
-    for side in ["front","back"]:
-        draw(side=="back").resize((300,420),Image.Resampling.NEAREST).save(OUT/f"{theme}-card-{side}.webp",lossless=True,method=6)
+for side in ["front","back"]:
+    firefly(side=="back").resize((300,420),Image.Resampling.NEAREST).save(OUT/f"firefly-card-{side}.webp",lossless=True,method=6)

@@ -31,6 +31,7 @@ export const deck: readonly Card[] = suits.flatMap(suit =>
 
 export function renderCardFace(face: HTMLElement, card: Card) {
   face.dataset.rank = card.rank;
+  face.dataset.suit = card.suit.symbol;
   face.classList.toggle("red", card.suit.red);
   face.textContent = card.suit.symbol;
 

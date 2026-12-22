@@ -297,7 +297,19 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
   --seal: #10233d;
   --mark: "✦";
 }
-[data-deck] { --rank-font: system-ui, sans-serif; --seal-size: 65%; --seal-radius: 50%; --seal-font-size: .64em; }
+[data-deck] {
+  --pip-color: initial;
+  --corner-suit: "";
+  --corner-shadow: none;
+  --rank-size: .42em;
+  --rank-line: 1;
+  --card-radius: 10%;
+  --back-border: 3px;
+  --rank-font: system-ui, sans-serif;
+  --seal-size: 65%;
+  --seal-radius: 50%;
+  --seal-font-size: .64em;
+}
 [data-deck="classic"] {
   --edge: initial;
   --paper: #fffdf7;
@@ -363,25 +375,30 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
   background: var(--paper);
   outline: 1px solid var(--edge, transparent);
   outline-offset: -1px;
-  color: var(--ink);
-  border-radius: 10%;
+  --rank-color: var(--ink);
+  color: var(--pip-color, var(--rank-color));
+  border-radius: var(--card-radius);
   box-shadow: 0 4px 10px #00150e55;
   font: calc(var(--width) * .64) / 1 Georgia, serif;
   user-select: none;
 }
 
-.red { color: var(--heart); }
+.red { --rank-color: var(--heart); }
 .card:not(.back)::before, .card:not(.back)::after {
-  content: attr(data-rank);
+  content: attr(data-rank) var(--corner-suit, "\A" attr(data-suit));
+  white-space: pre;
+  text-align: center;
+  color: var(--rank-color);
+  text-shadow: var(--corner-shadow);
   position: absolute;
-  font: 800 .42em / 1 var(--rank-font, system-ui, sans-serif);
+  font: 800 var(--rank-size) / var(--rank-line) var(--rank-font, system-ui, sans-serif);
 }
 .card:not(.back)::before { top: 6%; left: 9%; }
 .card:not(.back)::after { bottom: 6%; right: 9%; transform: rotate(180deg); }
 
 .back {
   background: var(--reverse);
-  border: 3px solid var(--rim);
+  border: var(--back-border, 3px) solid var(--rim);
 }
 .back::before {
   content: var(--mark);
@@ -430,7 +447,7 @@ figcaption { margin-top: 14px; font-size: .83rem; font-weight: 600; color: #e3f0
 label { position: relative; cursor: pointer; }
 input { position: absolute; opacity: 0; inset: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
 label .card { pointer-events: none; transition: transform 160ms ease; }
-label:hover .card { transform: translateY(-5px); }
+label:hover > .card { transform: translateY(-5px); }
 input:checked + .card {
   transform: translateY(-13px);
   outline: 4px solid var(--primary);
@@ -1609,16 +1626,24 @@ svg.gem { width: 1.15em; height: 1.3em; }
   --mark: "✧";
 }
 [data-deck="coast"] {
-  --ink: #e5faff;
-  --heart: #ffc0a6;
-  --edge: #8bc7d7;
+  /* Midnight Shrine trägt Wert und Farbe nur in den Ecken. */
+  --ink: #e1efff;
+  --heart: #ff8595;
+  --edge: #99b3df;
+  --pip-color: transparent;
+  --corner-suit: initial;
+  --rank-size: .36em;
+  --rank-line: .89;
+  --corner-shadow: 0 1px 2px #030816, 0 0 .22em #030816, 0 0 .3em #030816;
+  --card-radius: 6%;
+  --back-border: 0;
+  --rank-font: Georgia, serif;
   --paper: url("../skins/coast-card-front.webp") center / 100% 100%, #112c47;
-  --rim: #9cdbde;
+  --rim: transparent;
   --reverse: url("../skins/coast-card-back.webp") center / 100% 100%, #112c47;
-  --seal: #16344d;
-  --mark: "≈";
+  --mark: none;
 }
-:is([data-deck="firefly"], [data-deck="coast"]) {
+[data-deck="firefly"] {
   --seal-size: 43%;
   --seal-radius: 22%;
   --seal-font-size: .56em;
