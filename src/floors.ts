@@ -69,8 +69,10 @@ function renderSets() {
       line.textContent = description;
       if (player) {
         const owned = owns(player.unlocked, id);
-        line.prepend(owned ? "✓ " : "🔒 ");
-        line.setAttribute("aria-label", description + (owned ? ", im Besitz" : ", gesperrt"));
+        const state = !owned ? "locked" : player.selection[item(id)!.kind] === id ? "active" : "owned";
+        line.dataset.state = state;
+        line.title = state === "active" ? "Ausgerüstet" : owned ? "Im Besitz" : "Gesperrt";
+        line.setAttribute("aria-label", description + ", " + line.title);
       }
       caption.append(line);
     }
