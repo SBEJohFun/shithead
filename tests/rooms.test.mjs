@@ -150,6 +150,9 @@ test("Online sehen beide nach einer Bombe die leere Ablage und den Extrazug", ()
   assert.deepEqual(result.played.map(p => p.index), [2, 0, 1]);
   assert.deepEqual(state(1).played.map(p => p.index), [0, 1, 2]);
   assert.deepEqual(state(1).played.map(p => p.card), [hand[2], hand[0], hand[1]]);
+  assert.equal(typeof result.mirrorBomb, "boolean");
+  assert.equal(state(1).mirrorBomb, result.mirrorBomb);
+  assert.equal(state(0).mirrorBomb, result.mirrorBomb);
   assert.match(result.message, /Bombe/);
   assert.equal(result.board.hand.length, 3);
   assert.equal(result.board.draw, 30);

@@ -46,6 +46,7 @@ export type RoomView = {
   ready: boolean[];
   message: string;
   played?: PlayedCard[];
+  mirrorBomb?: boolean;
   board?: Board;
   accounts?: boolean[]; // eingeloggte Plätze (#59)
   stars?: number[]; // gewähltes Design (Sternstufe) der gezeigten Avatare (#65)

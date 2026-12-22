@@ -66,6 +66,7 @@ function view(room, seat) {
     reward: room.rewards?.[seat],
     // Verdeckte Hände verraten auch nach dem Zug keine Kartenpositionen.
     played: hidePositions(room, seat),
+    mirrorBomb: room.mirrorBomb,
     ready: players.map(p => !!p.selection),
     phase: !game ? "lobby" : game.choosing ? "select" : game.loser === undefined ? "play" : "end",
     board: game ? board(game, seat, names, avatars) : undefined,
@@ -105,6 +106,7 @@ function submit(room, seat, request) {
     for (const p of players) delete p.selection;
     room.message = "";
     delete room.played;
+    delete room.mirrorBomb;
     delete room.rewards;
     return;
   }
@@ -130,6 +132,8 @@ function submit(room, seat, request) {
   } catch (error) {
     throw new RoomError(error.message);
   }
+  // Ein Wurf pro bestätigter Bombe, identisch für alle Plätze und spätere Abfragen.
+  room.mirrorBomb = effect === "bomb" ? Math.random() < .5 : undefined;
   room.actor = seat;
   room.openPlay = openPlay;
   room.handSize = handSize;

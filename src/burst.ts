@@ -1,6 +1,25 @@
+import { disk as puff } from "./pixels.js"
+
+// Die Wolke überdeckt den Blitzansatz.
+function thundercloud(g: CanvasRenderingContext2D, t: number) {
+  const size = Math.min(1, .2 + t * 4, (1 - t) * 2.8)
+  const colors = ["#141332", "#31345c", "#505888", "#939bc9", "#d0e7ff"]
+  const lobes = [[-38,8,10],[-24,4,14],[-7,-1,18],[11,1,18],[27,6,13],[39,9,9]]
+  for (let k = 0; k < colors.length; k++) {
+    for (const [x,y,r] of lobes) {
+      puff(g, 84 + x*size, 21 + (y-k)*size, (r-k*2)*size, colors[k])
+    }
+  }
+}
+
 // 18 Einzelbilder mit zusätzlichem Rand für die Druckwelle der Bombe.
 export function drawBurst(g: CanvasRenderingContext2D, bomb: boolean, electric: boolean, t: number): void {
   if (t < 0 || t >= 1) return
+  const scene = t
+  if (bomb && electric) {
+    if (t < .28) return thundercloud(g, t)
+    t = (t - .28) / .72
+  }
   g.save()
   if (bomb) g.translate(32, 32)
   const frame = Math.floor(t * 18)
@@ -103,7 +122,7 @@ export function drawBurst(g: CanvasRenderingContext2D, bomb: boolean, electric: 
             [48+dir*48,20-bend],[48+dir*46,29],[48+dir*67,11+bend]], 1)
         }
       }
-      bolt([[65+bend,-28],[35+bend,9],[60+bend,5],[48,48]], 3)
+      bolt([[61+bend,-4],[35+bend,21],[60+bend,17],[48,48]], 3)
     }
   }
 
@@ -123,4 +142,5 @@ export function drawBurst(g: CanvasRenderingContext2D, bomb: boolean, electric: 
     block(x, y, w, w + i % 2, heat[bomb && i % 3 === 0 ? 0 : 2 + i % 3])
   }
   g.restore()
+  if (bomb && electric) thundercloud(g, scene)
 }

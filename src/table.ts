@@ -104,9 +104,9 @@ function localNames() {
 }
 
 export async function showRemote(
-  state: Board, isHost: boolean, result: string, send: typeof remote, levels: number[], played?: PlayedCard[],
+  state: Board, isHost: boolean, result: string, send: typeof remote, levels: number[], played?: PlayedCard[], mirrorBomb = false,
 ) {
-  const effect = played?.length ? playEffect(view, played) : undefined;
+  const effect = played?.length ? playEffect(view, played, mirrorBomb) : undefined;
   if (played?.length) {
     const current = session;
     busy = true;
@@ -521,7 +521,7 @@ function paint(state: Board, result: string, animation?: ReturnType<typeof playE
   takeButton.querySelector("span")!.textContent = required ? "Jetzt aufnehmen" : "Stapel aufnehmen";
   pile.classList.toggle("takeable", !takeButton.disabled);
   if (active || canRestart()) focusCards();
-  if (animation) showEffect(animation.rank, animation.skipped, animation.electric, animation.previous);
+  if (animation) showEffect(animation.rank, animation.skipped, animation.element, animation.previous, animation.bombCard, animation.fromRight);
 }
 
 function mySeat() {

@@ -1,6 +1,10 @@
-import { starSprite } from "./avatars.js";
+import { sets } from "./avatars.js";
 import type { Board, PlayedCard, RoomView } from "./board.js";
 import { completesBomb, playError } from "./rules.js";
+
+// Beide Kristall-Sternmotive gehören zur selben Avatargruppe.
+const elements = new Map(sets.flatMap(({title, avatars}) =>
+  avatars.map(({id}) => [id, title] as const)));
 
 // Nur den gerade bestätigten Zug animieren, nie einen alten Stand nach Verbindungsabbruch.
 export function livePlay(before: RoomView | undefined, next: RoomView, recovering: boolean) {
@@ -10,7 +14,7 @@ export function livePlay(before: RoomView | undefined, next: RoomView, recoverin
 }
 
 // Vor play() auswerten: Die lokale Ansicht teilt sich die Ablage mit dem Spiel.
-export function playEffect({ turn, players, pile }: Board, played: PlayedCard[]) {
+export function playEffect({ turn, players, pile }: Board, played: PlayedCard[], mirrorBomb?: boolean) {
   const card = played[0]?.card;
   if (!card || playError(card, pile)) return;
   const rank = completesBomb(pile, card.rank, played.length) ? "bomb" : card.rank;
@@ -24,6 +28,8 @@ export function playEffect({ turn, players, pile }: Board, played: PlayedCard[])
       if (!players[seat].place) skipped.push(seat);
     }
   }
-  const electric = starSprite(players[turn].avatar) === "Thunder";
-  return { rank, skipped, electric, previous: rank === "3" ? pile.at(-1) : undefined };
+  const element = rank === "bomb" ? elements.get(players[turn].avatar) ?? "Waldclub" : undefined;
+  const fromRight = element === "Verdant" && (mirrorBomb ?? Math.random() < .5);
+  return { rank, skipped, element, fromRight, previous: rank === "3" ? pile.at(-1) : undefined,
+    bombCard: element ? played.at(-1)?.card : undefined };
 }
