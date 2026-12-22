@@ -1,46 +1,85 @@
-import { catalog, owns } from "./catalog.js";
-import { decorateItem } from "./cosmetics.js";
+import { catalog, item, owns, skinSets } from "./catalog.js";
+import { deck, renderCardFace } from "./cards.js";
+import { decorateItem, surfaceSample } from "./cosmetics.js";
 import { player, selectItem } from "./inventory.js";
 
-const floors = catalog.filter(entry => entry.kind === "background");
-const group = document.getElementById("floors")!;
-const note = document.getElementById("floor-status")!;
-let guestFloor: string | null = null;
-try { guestFloor = localStorage.getItem("shithead.floor"); } catch { /* Nur für diese Sitzung. */ }
+const note = document.getElementById("deck-note")!;
 
-function renderFloors() {
-  const id = player ? player.selection.background : guestFloor;
-  const active = floors.find(f => f.id === id && (!player || owns(player.unlocked, f.id)))?.id ?? "anthrazit";
-  document.documentElement.dataset.floor = active;
-  group.replaceChildren(...floors.map(entry => {
-    const button = document.createElement("button");
-    const swatch = document.createElement("span");
-    swatch.className = "floor-sample";
-    swatch.dataset.floor = entry.id;
-    button.append(swatch, entry.name);
-    button.setAttribute("aria-pressed", String(entry.id === active));
-    if (decorateItem(button, entry.id)) button.onclick = async () => {
-      note.hidden = true;
+function surfacePicker(kind: "background" | "table", key: "floor" | "table") {
+  const entries = catalog.filter(entry => entry.kind === kind);
+  const group = document.getElementById(key + "s")!;
+  const storage = "shithead." + key;
+  let guest: string | null = null;
+  try { guest = localStorage.getItem(storage); } catch { /* Nur für diese Sitzung. */ }
+
+  function render() {
+    const id = player ? player.selection[kind] : guest;
+    const active = entries.find(entry => entry.id === id && (!player || owns(player.unlocked, id)))?.id
+      ?? entries.find(entry => entry.free)!.id;
+    document.documentElement.dataset[key] = active;
+    group.replaceChildren(...entries.map(entry => {
+      const button = document.createElement("button");
+      button.append(surfaceSample(kind, entry.id), entry.name);
+      button.setAttribute("aria-pressed", String(entry.id === active));
+      if (decorateItem(button, entry.id)) button.onclick = async () => {
+        if (entry.id === active) return;
+        if (player) {
+          try { await selectItem(entry.id); }
+          catch (error) {
+            note.textContent = (error as Error).message;
+            return;
+          }
+        } else {
+          guest = entry.id;
+          try { localStorage.setItem(storage, guest); } catch {
+            note.textContent = "Die Auswahl gilt nur für diese Sitzung.";
+          }
+          render();
+        }
+        group.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
+      };
+      return button;
+    }));
+  }
+  document.addEventListener("inventory", render);
+  render();
+}
+
+function renderSets() {
+  const gallery = document.querySelector("#sets .set-gallery")!;
+  gallery.replaceChildren(...skinSets.map(set => {
+    const figure = document.createElement("figure");
+    figure.dataset.deck = set.deck;
+    const floor = surfaceSample("background", set.background);
+    const table = surfaceSample("table", set.table);
+    const card = document.createElement("span");
+    card.className = "card back";
+    const face = document.createElement("span");
+    face.className = "card";
+    renderCardFace(face, deck.find(card => card.id === "AS")!);
+    table.append(card, face);
+    floor.append(table);
+    const caption = document.createElement("figcaption");
+    const title = document.createElement("strong");
+    title.textContent = set.name;
+    caption.append(title);
+    for (const [label, id] of [["Deck", set.deck], ["Boden", set.background], ["Tisch", set.table]]) {
+      const line = document.createElement("small");
+      const description = label + " · " + item(id)!.name;
+      line.textContent = description;
       if (player) {
-        try { await selectItem(entry.id); }
-        catch (error) {
-          note.textContent = (error as Error).message;
-          note.hidden = false;
-          return;
-        }
-      } else {
-        guestFloor = entry.id;
-        try { localStorage.setItem("shithead.floor", entry.id); } catch {
-          note.textContent = "Der Boden gilt nur für diese Sitzung.";
-          note.hidden = false;
-        }
-        renderFloors();
+        const owned = owns(player.unlocked, id);
+        line.prepend(owned ? "✓ " : "🔒 ");
+        line.setAttribute("aria-label", description + (owned ? ", im Besitz" : ", gesperrt"));
       }
-      group.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
-    };
-    return button;
+      caption.append(line);
+    }
+    figure.append(floor, caption);
+    return figure;
   }));
 }
 
-document.addEventListener("inventory", renderFloors);
-renderFloors();
+surfacePicker("background", "floor");
+surfacePicker("table", "table");
+document.addEventListener("inventory", renderSets);
+renderSets();

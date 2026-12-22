@@ -1,6 +1,6 @@
 import { catalog, kinds, type Item, type Kind } from "./catalog.js";
 import { deck, renderCardFace } from "./cards.js";
-import { avatarImage } from "./cosmetics.js";
+import { avatarImage, surfaceSample } from "./cosmetics.js";
 import { buyItem, player, selectItem } from "./inventory.js";
 
 export const shop = document.querySelector<HTMLElement>("#shop")!;
@@ -50,10 +50,7 @@ function preview({ kind, id }: Item) {
     });
     return sample;
   }
-  const sample = document.createElement("span");
-  sample.dataset[kind === "background" ? "floor" : "table"] = id;
-  sample.className = kind === "background" ? "floor-sample" : "box-skin";
-  return sample;
+  return surfaceSample(kind, id);
 }
 
 function offer(entry: Item) {

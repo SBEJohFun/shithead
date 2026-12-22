@@ -130,6 +130,13 @@ function details(id: string) {
   return meta;
 }
 
+export function surfaceSample(kind: "background" | "table", id: string) {
+  const sample = document.createElement("span");
+  sample.dataset[kind === "background" ? "floor" : "table"] = id;
+  sample.className = kind === "background" ? "floor-sample" : "box-skin";
+  return sample;
+}
+
 // Die Vorschau bleibt ein bedienbarer Button. Sie sendet nie einen Auswahl-Request.
 export function decorateItem(button: HTMLButtonElement, id: string) {
   const entry = item(id)!;
@@ -143,7 +150,7 @@ export function decorateItem(button: HTMLButtonElement, id: string) {
   button.classList.add("locked");
   button.removeAttribute("aria-pressed");
   button.setAttribute("aria-label", `${entry.name}, ${entry.rarity}, ${entry.price} Kristalle, gesperrt. Vorschau anzeigen`);
-  const art = button.querySelector("img, .deck-preview, .floor-sample")!;
+  const art = button.querySelector("img, .deck-preview, .floor-sample, .box-skin")!;
   const frame = document.createElement("i");
   frame.className = "look-lock";
   art.replaceWith(frame);
@@ -187,21 +194,23 @@ function buildGallery() {
   });
 }
 
-export function showCosmetics(category: boolean | "floor") {
-  const id = category === "floor" ? "floor-tab" : category ? "avatar-tab" : "deck-tab";
+export function isCosmeticsPage(hash: string) {
+  return Array.from(tabs).some(tab => tab.dataset.route === hash);
+}
+
+export function showCosmetics() {
   for (const tab of tabs) {
-    const active = tab.id === id;
+    const active = tab.dataset.route === location.hash;
     tab.setAttribute("aria-pressed", String(active));
     document.getElementById(tab.getAttribute("aria-controls")!)!.hidden = !active;
   }
-  if (category === true) buildGallery();
+  if (location.hash === "#avatare") buildGallery();
   else document.getElementById("star-wallet")!.hidden = true;
 }
 
 for (const tab of tabs) tab.onclick = () => {
-  const category = tab.id === "floor-tab" ? "floor" : tab.id === "avatar-tab";
-  history.replaceState(null, "", category === "floor" ? "#boden" : category ? "#avatare" : "#kosmetika");
-  showCosmetics(category);
+  history.replaceState(null, "", tab.dataset.route!);
+  showCosmetics();
 };
 
 const decks = catalog.filter(entry => entry.kind === "deck");
