@@ -31,8 +31,8 @@ test("Arten ohne fehlende Gegenstände gehen an die Kristalle, im Verhältnis de
   assert.equal(chanceOf(odds, "kind", "avatar"), 53);
   assert.equal(chanceOf(odds, "kind", "deck"), 0.5);
   // Alle drei Kosmetikkategorien stehen jetzt als Gewinne bereit.
-  assert.equal(missing("background", []).length, 7);
-  assert.equal(missing("table", []).length, 7);
+  assert.equal(missing("background", []).length, 8);
+  assert.equal(missing("table", []).length, 8);
   assert.equal(chanceOf(odds, "kind", "table"), 0.5);
   assert.equal(chanceOf(odds, "kind", "background"), 0.5);
   close(chanceOf(odds, "crystals", 10) / chanceOf(odds, "crystals", 500), 18 / 2.5);

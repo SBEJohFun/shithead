@@ -370,7 +370,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
   position: relative;
   display: grid;
   place-items: center;
-  background: var(--paper);
+  background: var(--paper, url("../skins/lantern-card-front.webp") var(--suit-x, 0%) center / 400% 100% no-repeat #ffefc9);
   outline: 1px solid var(--edge, transparent);
   outline-offset: -1px;
   --rank-color: var(--ink);
@@ -1864,3 +1864,54 @@ dialog button:not(.look,.primary,[aria-pressed=true]), #rules button {
 }
 canvas.play-effect { height: var(--width); filter: drop-shadow(0 2px 1px #08071888); }
 .prior-card { rotate: -6deg; box-shadow: 0 0 10px var(--primary); }
+
+/* Laternenhof – das Motiv der Vorderseite hängt nur vom lokalen Deck ab. */
+[data-deck="lantern"] {
+  --ink: #14142a;
+  --heart: #a20d19;
+  --edge: #e8ad50;
+  --rim: #f9bc4b;
+  --pip-color: transparent;
+  --corner-suit: initial;
+  --rank-size: .37em;
+  --rank-line: .89;
+  --card-radius: 6%;
+  --mark: none;
+  --back-border: 0;
+  --reverse: url("../skins/lantern-card-back.webp") center / 100% 100%, #670b10;
+  --paper: initial;
+}
+.card[data-suit^="♥"] { --suit-x: 33.3333%; }
+.card[data-suit^="♠"] { --suit-x: 66.6667%; }
+.card[data-suit^="♣"] { --suit-x: 100%; }
+
+[data-floor="lantern-floor"] { --floor-image: url("../skins/lantern-floor.webp"); }
+[data-table="lantern-table"] {
+  --felt: url("../skins/lantern-table.webp");
+  --rail: #68101b;
+  --line: #ffc96c;
+}
+:root[data-table="lantern-table"] #game .table,
+:is(.surfaces, .offer-art, .box-stage, .set-gallery) .box-skin[data-table="lantern-table"] {
+  border-radius: 4%;
+}
+:root[data-table="lantern-table"] #game .table::before { display: none; }
+:root[data-floor="lantern-floor"]:has(.menu:not([hidden])) {
+  background-size: 100% 100%;
+}
+:root[data-floor="lantern-floor"]:has(#home:not([hidden])) {
+  background: radial-gradient(ellipse at center, #160711ee 5%, #17071699 44%, #06081a30 80%),
+    #111223 var(--floor-image) center / 100% 100% fixed no-repeat;
+}
+:root[data-floor="lantern-floor"]:not([data-floor="anthrazit"]):has(#game:not([hidden])) {
+  background-size: 100% 100%;
+  background-attachment: fixed;
+}
+@media (orientation: portrait) {
+  :root[data-floor="lantern-floor"] { --floor-image: url("../skins/lanternportrait-floor.webp"); }
+}
+/* Die goldenen Knoten bleiben am Rand, auch auf hohen Tischen. */
+:root[data-table="lantern-table"] #game .table {
+  background: #4a060b;
+  border-image: var(--felt) 90 84 fill / 24px 8%;
+}

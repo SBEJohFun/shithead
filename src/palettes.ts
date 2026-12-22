@@ -8,6 +8,7 @@ export const themes: Record<string, Palette> = {
   ancient:  ["21151b","462921","975738","ffbf72","fff4d9","a8edee",[1,0,0,0,0]],
   sakura:   ["230f25","452039","9e4771","ffaccb","fff6ee","a8ffdf",[7,4,2,2,1,1]],
   firefly:  ["1d0e20","411c2b","9b423b","ffa659","fff5d5","ffed80",[10,7,4,4,2,2,1]],
+  lantern:  ["190d17","41111a","a53229","ffd16f","fff2d6","ffb69a",[6,5,2,2,1,1]],
   coast:    ["091328","182d50","526c97","afceff","f2f6ff","ffb585",[7,7,3,3,1,1]]
 };
 
