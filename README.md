@@ -28,7 +28,7 @@
 
 Nach der Registrierung wählst du einmalig einen der zehn Waldclub-Avatare. Als Gast spielst du mit Fiete. Unter **[Kosmetika](https://shithead-sbe.onrender.com/#kosmetika)** wechselst du Avatar, Kartendeck, Boden und Tisch unabhängig voneinander. Unter **Sets** kannst du dir passende Kombinationen aus allen drei Gegenständen ansehen. Sie lassen sich frei mischen und werden einzeln gekauft beziehungsweise freigeschaltet. Tippe auf ein Schloss oder fahre mit der Maus darüber, um den Gegenstand anzusehen.
 
-Bei jedem Levelaufstieg bekommst du eine Lootbox. Öffne oben rechts dein Profil und tippe auf **Lootboxen**. Dort siehst du deine persönlichen Chancen, öffnest die Box und kannst neue Gegenstände direkt ausrüsten. Deine Sammlung enthält keine Duplikate.
+Bei jedem Levelaufstieg bekommst du eine kostenlose Lootbox. Unter **Shop → Boxen** oder im Profil kannst du für 125 erspielte Kristalle eine weitere Box kaufen. Der Kauf legt sie ungeöffnet in dein Inventar. Die Chancen sind bei beiden Wegen gleich. Öffne oben rechts dein Profil und tippe auf **Lootboxen**. Dort siehst du deine persönlichen Chancen, öffnest die Box und kannst neue Gegenstände direkt ausrüsten. Deine Sammlung enthält keine Duplikate.
 
 Der grüne Ring zeigt, wer am Zug ist. Du kannst die Animationen unter **Avatare** ausschalten. Bei reduzierter Bewegung im System sind sie zunächst aus. Kartendeck und Animationseinstellung gelten nur für deine Ansicht.
 

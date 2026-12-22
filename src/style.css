@@ -1369,6 +1369,11 @@ body:has(#game:not([hidden])) { padding-bottom: 0; }
 #box-error:empty { display: none; }
 .box-actions { display: flex; gap: 8px; }
 .box-actions button { flex: 1; padding-inline: 5px; }
+#box-shop { border-top: 1px solid var(--ui-edge); padding-top: 10px; }
+#boxes #buy-box { width: 100%; color: var(--ui-paper); background: var(--ui-plate); border-color: var(--primary); }
+#boxes #buy-box:disabled { border-color: var(--ui-edge); opacity: .8; }
+#buy-box .gem { flex: none; }
+#box-shortfall:not(:empty), #box-summary { font-size: .88rem; margin-block: 6px; color: var(--ui-paper); }
 #box-odds > div { display: flex; justify-content: space-between; padding: 4px 8px; font-size: .92rem; }
 #box-odds > div:nth-child(odd) { background: #c4aaff12; }
 #box-odds b { color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -1382,6 +1387,7 @@ body:has(#game:not([hidden])) { padding-bottom: 0; }
   #boxes { width: min(96vw, 610px); padding: 14px; }
   #box-content { grid-template-columns: 2fr 3fr; }
   .box-stage { grid-area: 1 / 1 / 4; }
+  #box-shop { grid-column: 2; }
   #box-error { grid-column: span 2; }
 }
 
@@ -1470,7 +1476,7 @@ svg.gem { width: 1.15em; height: 1.3em; }
   #shop h1 { justify-self: center; font-size: clamp(20px, 6vw, 30px); gap: 4px; }
   #shop header a, .wallet, #shop-guest, #shop-guest a { font-size: clamp(11px, 3.2vw, 14px); }
   .wallet { padding: 9px 7px; }
-  #shop .categories button { font-size: clamp(11px, 3.25vw, 15px); }
+  #shop .categories button { flex: 1 1 auto; font-size: clamp(11px, 3.15vw, 15px); }
   #offers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #shop #offers article { height: clamp(196px, 24dvh, 260px); font-size: 16px; padding: 6px; }
   #offers button { gap: 4px; margin-top: 7px; font-size: clamp(11px, 3.35vw, 14px); }

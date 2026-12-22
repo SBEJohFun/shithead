@@ -1,8 +1,8 @@
 import { rarities, type Kind, type Rarity } from "./catalog.js";
 import { chest } from "./chest.js";
 import { avatarImage, surfaceSample } from "./cosmetics.js";
-import { openBox, player, selectItem } from "./inventory.js";
-import { avatarOdds, lootOdds, missing, type Loot } from "./loot.js";
+import { buyBox, openBox, player, selectItem } from "./inventory.js";
+import { boxPrice, avatarOdds, lootOdds, missing, type Loot } from "./loot.js";
 
 const tones: Record<Rarity, string> = {
   gewöhnlich: "#b8efcb", selten: "#72ceff", episch: "#da97ff", legendär: "#ffcd59",
@@ -29,6 +29,17 @@ dialog.innerHTML = `
       <button id="equip-loot" hidden>Ausrüsten</button>
       <button id="open-box" class="primary">Öffnen</button>
     </div>
+    <div id="box-shop">
+      <button id="buy-box"><svg class="gem" aria-hidden="true"><use href="#gem"/></svg>Box kaufen · ${boxPrice} Kristalle</button>
+      <p id="box-shortfall"></p>
+      <div id="box-confirm" hidden>
+        <p id="box-summary"></p>
+        <div class="box-actions">
+          <button id="box-cancel">Abbrechen</button>
+          <button id="box-pay" class="primary">Kaufen</button>
+        </div>
+      </div>
+    </div>
     <p id="box-error" role="alert"></p>
   </section>`;
 document.body.append(dialog);
@@ -43,6 +54,42 @@ const info = dialog.querySelector<HTMLButtonElement>("#box-chances")!;
 const close = dialog.querySelector<HTMLButtonElement>("#box-close")!;
 const open = dialog.querySelector<HTMLButtonElement>("#open-box")!;
 const equip = dialog.querySelector<HTMLButtonElement>("#equip-loot")!;
+
+const buy = dialog.querySelector<HTMLButtonElement>("#buy-box")!;
+const shortfall = dialog.querySelector<HTMLElement>("#box-shortfall")!;
+const confirmation = dialog.querySelector<HTMLElement>("#box-confirm")!;
+const cancel = dialog.querySelector<HTMLButtonElement>("#box-cancel")!;
+const pay = dialog.querySelector<HTMLButtonElement>("#box-pay")!;
+
+function confirmPurchase(show: boolean) {
+  confirmation.hidden = !show;
+  buy.hidden = show;
+  open.disabled = show || !player?.boxes;
+  equip.disabled = show;
+}
+
+buy.onclick = () => {
+  if (!player) return;
+  const balance = player.crystals;
+  error.textContent = "";
+  dialog.querySelector("#box-summary")!.textContent =
+    `1 Lootbox für ${boxPrice} Kristalle kaufen? Danach hast du ${balance - boxPrice} Kristalle.`;
+  confirmPurchase(true);
+  cancel.focus();
+  pay.onclick = () => {
+    if (confirmation.hidden) return;
+    confirmPurchase(false);
+    void run(async () => {
+      await buyBox(balance);
+      resetChest();
+      result.textContent = "1 Lootbox gekauft. Du kannst sie jetzt oder später öffnen.";
+    });
+  };
+};
+cancel.onclick = () => {
+  confirmPurchase(false);
+  buy.focus();
+};
 
 function chanceRow(label: string, value: number) {
   const row = document.createElement("div");
@@ -83,6 +130,9 @@ function toggleOdds(show: boolean) {
 }
 
 function updateBalance() {
+  const missing = boxPrice - (player?.crystals ?? 0);
+  buy.disabled = !player?.starter || missing > 0;
+  shortfall.textContent = player && missing > 0 ? `Dir fehlen ${missing} Kristalle.` : "";
   if (!player) {
     balance.textContent = "";
     equip.hidden = open.disabled = true;
@@ -136,7 +186,7 @@ function showPrize(loot: Loot) {
 async function run(action: () => Promise<void>) {
   if (close.disabled) return;
   error.textContent = "";
-  close.disabled = info.disabled = open.disabled = equip.disabled = true;
+  buy.disabled = close.disabled = info.disabled = open.disabled = equip.disabled = true;
   try {
     await action();
   } catch (reason) {
@@ -169,18 +219,27 @@ close.onclick = () => dialog.close();
 dialog.oncancel = event => {
   if (close.disabled || !odds.hidden) event.preventDefault();
   if (!odds.hidden) toggleOdds(false);
+  else if (!confirmation.hidden) {
+    event.preventDefault();
+    cancel.click();
+  }
 };
 
-export function showBoxes() {
-  if (!player || dialog.open) return;
-  updateBalance();
-  toggleOdds(false);
-  error.textContent = "";
+function resetChest() {
   equip.hidden = true;
   content.style.removeProperty("--prize");
   stage.classList.remove("won");
   stage.replaceChildren(chest());
-  result.textContent = "Bei jedem Levelaufstieg bekommst du eine Lootbox.";
+}
+
+export function showBoxes() {
+  if (!player || dialog.open) return;
+  confirmPurchase(false);
+  updateBalance();
+  toggleOdds(false);
+  error.textContent = "";
+  resetChest();
+  result.textContent = "Pro Level gibt es eine Gratisbox. Gekaufte Boxen haben dieselben Chancen.";
   dialog.showModal();
   (open.disabled ? info : open).focus();
 }

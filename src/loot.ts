@@ -2,6 +2,9 @@
 // Nur Spielwährung und Belohnungen, keine Käufe mit echtem Geld.
 import { catalog, type Item, type Kind, type Rarity } from "./catalog.js";
 
+// Einheitspreis für eine ungeöffnete Box, unabhängig von den persönlichen Chancen.
+export const boxPrice = 125;
+
 export type Prize = { crystals: number } | { kind: Kind };
 export type Odds = { chance: number; prize: Prize }[];
 

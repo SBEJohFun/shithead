@@ -1,6 +1,7 @@
 import { catalog, kinds, type Item, type Kind } from "./catalog.js";
 import { deck, renderCardFace } from "./cards.js";
 import { avatarImage, surfaceSample } from "./cosmetics.js";
+import { showBoxes } from "./boxes.js";
 import { buyItem, player, selectItem } from "./inventory.js";
 
 export const shop = document.querySelector<HTMLElement>("#shop")!;
@@ -30,6 +31,15 @@ for (const kind of kinds) {
   };
   tabs.append(button);
 }
+
+const boxes = document.createElement("button");
+boxes.textContent = "Boxen";
+boxes.setAttribute("aria-haspopup", "dialog");
+boxes.onclick = () => showBoxes();
+tabs.append(boxes);
+document.addEventListener("inventory", () => {
+  if (!shop.hidden) showShop();
+});
 
 function turn(delta: number) {
   page += delta;
@@ -92,7 +102,8 @@ function offer(entry: Item) {
 export function showShop() {
   shop.querySelector("#balance")!.textContent = (player?.crystals ?? "–") + " Kristalle";
   shop.querySelector<HTMLElement>("#shop-guest")!.hidden = !!player;
-  tabs.querySelectorAll("button").forEach(button => {
+  boxes.disabled = !player;
+  tabs.querySelectorAll<HTMLButtonElement>("button[data-kind]").forEach(button => {
     button.setAttribute("aria-pressed", String(button.dataset.kind === category));
   });
   const items = products.filter(entry => entry.kind === category);

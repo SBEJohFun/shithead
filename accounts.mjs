@@ -6,7 +6,7 @@ import { accountDefaults } from "./store.mjs";
 import { avatarLook, starCost, maxStars } from "./dist/src/avatars.js";
 import { item, owns } from "./dist/src/catalog.js";
 import { addXp, crystalReward, xpForLevel, xpReward } from "./dist/src/progress.js";
-import { rollLoot } from "./dist/src/loot.js";
+import { boxPrice, rollLoot } from "./dist/src/loot.js";
 
 const secureRandom = () => randomInt(2 ** 47) / 2 ** 47;
 
@@ -308,6 +308,21 @@ export function createAccounts(store, { now = Date.now } = {}) {
       store.change(() => {
         account.crystals -= entry.price;
         account.unlocked.push(entry.id);
+      });
+      void store.flush();
+      return publicAccount(account);
+    },
+
+    // Eine Bestätigung bezieht sich auf den angezeigten Preis und Kontostand.
+    buyBox(key, request) {
+      const account = store.data.accounts[signedIn(key)];
+      if (!account.starter) throw new AccountError("Wähle zuerst deinen Startavatar.", 409);
+      if (request.price !== boxPrice) throw new AccountError("Der Preis hat sich geändert. Bitte lade die Seite neu.", 409);
+      if (request.balance !== account.crystals) throw new AccountError("Guthaben geändert. Bitte prüfe deinen Bestand.", 409);
+      if (account.crystals < boxPrice) throw new AccountError("Dafür brauchst du " + boxPrice + " Kristalle.", 409);
+      store.change(() => {
+        account.crystals -= boxPrice;
+        account.boxes++;
       });
       void store.flush();
       return publicAccount(account);
