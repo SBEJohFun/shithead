@@ -9,8 +9,7 @@ export const themes: Record<string, Palette> = {
   sakura:   ["230f25","452039","9e4771","ffaccb","fff6ee","a8ffdf",[7,4,2,2,1,1]],
   firefly:  ["1d0e20","411c2b","9b423b","ffa659","fff5d5","ffed80",[10,7,4,4,2,2,1]],
   coast:    ["091328","182d50","526c97","afceff","f2f6ff","ffb585",[7,7,3,3,1,1]],
-  heimweg:  ["190f26","36203d","a55264","ffd27c","fff4d8","ffac9a",[7,5,3,2,1,1]],
-  sommerbrise: ["071927","103141","327b88","78efde","fff5d8","ffbf89",[6,6,3,2,2,1]]
+  heimweg:  ["190f26","36203d","a55264","ffd27c","fff4d8","ffac9a",[7,5,3,2,1,1]]
 };
 
 // WCAG relative luminance of an opaque sRGB colour.
