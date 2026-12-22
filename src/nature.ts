@@ -57,25 +57,25 @@ export function tsunami(g: CanvasRenderingContext2D, t: number, origin: number) 
 
   if (t < .4) return;
   const p = (t - .4) / .6;
-  // Beim Aufprall schießen die Gischtfächer auseinander.
-  const reach = 1 - (1-p)**3;
-  const power = min(1,p*8,(1-p)*3);
-  for (const [layer,color] of [deep,blue,surf,mist,white].entries()) {
-    for (let i = 0; i < 13; i++) {
-      const dx = (i-6) * 11 * reach;
-      const rise = (38 + i*23%46) * 4*p*(1-p);
-      for (let j = 0; j <= 24; j++) {
-        const u = j/24;
-        if (layer >= 3 && u < .8 && i%3) continue;
-        const px = 80 + dx*u + 3*sin(u*6+i);
-        const py = 102 - rise*u + sin(u*5 + i)*4;
-        const r = (12 - u*8 - layer * (2-u*1.35)) * power;
-        disk(g,px,py-layer,r,color);
-      }
-      if (layer === 4) {
-        disk(g,80+dx,90-rise,3*power,white);
-        disk(g,85+dx,84-rise,2*power,mist);
-      }
+  // Zwei konzentrische Wellen mit einer rollenden, aufbrechenden Schaumkante.
+  for (const delay of [0, .24]) {
+    const age = (p - delay) / (1 - delay);
+    if (age <= 0) continue;
+    const r = (delay ? 52 : 78) * (1 - (1 - age)**2);
+    const height = (delay ? 10 : 24) * sin(Math.PI * age);
+    for (let i = 0; i < 180; i++) {
+      const a = i * Math.PI / 90;
+      const crest = sin(7*a - p*12) * 2 + sin(13*a + p*18);
+      const px = 80 + Math.cos(a) * r;
+      const py = 86 + sin(a) * r * .62;
+      const top = py - height - crest;
+      if (age > .76 && crest < (age-.76)*16 - 2) continue;
+      box(g, px-2, top, 4, py-top+5, deep);
+      box(g, px-2, top, 4, py-top+2, blue);
+      box(g, px-2, top, 4, height*.58+3, surf);
+      disk(g, px, top, 3 + crest*.45, mist);
+      box(g, px-2, top-2, 4, 3, white);
+      if (!delay && i%9 === 0) disk(g, px, top-6-height*(.2+.22*sin(i)), 2, white);
     }
   }
 }

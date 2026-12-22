@@ -49,7 +49,7 @@ function stamp(g: CanvasRenderingContext2D, rows: number[], y: number, scale: nu
 // Zeitpunkt des Treffers innerhalb der Szene. Die Spiellogik wartet nicht darauf.
 const impacts = new Map([
   ["Verdant", .50], ["Frostborn", .50], ["Aquaria", .50],
-  ["Thunder", .28], ["Inferno", .28], ["Void", .20],
+  ["Thunder", .28], ["Inferno", .48], ["Void", .20],
 ]);
 
 export function showEffect(rank: string, skipped: number[], element?: string, previous?: Card, bombCard?: Card) {

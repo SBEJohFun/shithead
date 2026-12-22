@@ -43,52 +43,77 @@ export function jewels(g: CanvasRenderingContext2D, element: string, t: number) 
   }
 
   if (element === "Inferno") {
-    // Erst hebt sich der Kegel, dann schießt Lava aus dem Krater.
-    const rise = min(1, t / .24, (1 - t) * 3)
-    const rim = round(137 - 49*rise)
-    for (let y = rim; y < 138; y++) {
-      const d = y - rim
-      const w = round(18 + .44*d + d*d*.011 + sin(d*.6)*1.3)
-      box(g, 80-w-2, y, 2*w+4, 3, ink)
-      box(g, 80-w, y, 2*w, 1, "#493048")
-      box(g, 80-w, y, w*.55, 1, "#925054")
-      box(g, 80+w*.36, y, w*.55, 1, "#34213b")
-      for (const slope of [-.64,.04,.5]) {
-        const x = 80 + w*slope + round(sin(d*.26+slope)*2)
-        box(g, x-3, y, 7, 1, "#381d37")
-        if (d < 8 + t*76) {
-          box(g, x-2, y, 5, 1, "#fb4220")
-          box(g, x-1, y, 2, 1, "#ffba27")
+    // Kleine Vorboten, dann trifft der große Brocken die Ablage.
+    for (const [targetX, targetY, hit, radius] of [
+      [38, 73, .24, 7], [113, 56, .32, 6], [48, 113, .4, 8],
+      [124, 101, .56, 7], [80, 84, .48, 17],
+    ]) {
+      const dt = t - hit
+      if (dt < -.32 || dt > .12) continue
+      const x = targetX - dt*158, y = targetY + dt*285
+      if (dt > 0) {
+        disk(g, targetX, targetY, radius * (1-dt/.13), "#ffb329")
+        continue
+      }
+      // Mehrfarbiger Feuerschweif mit versetzten Zungen.
+      for (const [layer,color] of ["#9d1c32", "#ff5213", "#ffbf1b", white].entries()) {
+        for (let j = 0; j < 20; j++) {
+          const d = j*radius*.24
+          const w = radius*(1-j/20)*(1.26-.26*layer+.13*sin(j*4+t*46))
+          const px = x+d*.55+sin(j*.5+t*25)*j*.12
+          disk(g, px, y-d, w, color)
         }
       }
-    }
-    for (let y = -5; y <= 5; y++) {
-      const w = 20 - round(y*y*.42)
-      box(g, 80-w, rim+y, w*2, 1, abs(y)>3 ? ink : abs(y)>1 ? "#ff5d13" : white)
-    }
-    if (t < .28) return
-    t = (t - .28) / .72
-    const eruption = min(1, t*6, (1-t)*3)
-    const lava = ["#641633", "#f02c16", "#ff8c09", "#ffe343", white]
-    for (let k = 0; k < lava.length; k++) {
-      for (let i = -5; i <= 5; i++) {
-        const height = 87 - 9*abs(i) + sin(i*8)*11
-        const reach = 12*i + sin(i*3)*6
-        const age = t * 1.4 - (abs(i)%3)*.07
-        for (let j = 0; j < 19; j++) {
-          const p = age - j * .038
-          if (p < 0 || p > 1) continue
-          const radius = (10 - k*1.9 - abs(i)*.67) * (1 - p*.5) * eruption
-          if (radius < .6) continue
-          disk(g, 80 + reach*p, rim - .88*height*4*p*(1-p), radius, lava[k])
-        }
+      for (const side of [-1,1]) {
+        const d = radius*(2.5+.6*sin(40*t+side))
+        line(g,x+side*radius,y,x+d*.55+side*radius*1.3,y-d,3,"#ff8624")
+        disk(g,x+d*.55+side*radius*1.4,y-d-5,2,"#ffde65")
       }
+      disk(g, x, y, radius, ink)
+      disk(g, x+1, y-2, radius*.84, "#873539")
+      disk(g, x+2, y-3, radius*.65, "#f35b22")
+      disk(g, x-radius*.25, y+1, radius*.54, "#51283b")
+      disk(g, x+radius*.42, y-radius*.42, radius*.21, "#ffde61")
     }
-    for (let i = 0; i < 20; i++) {
-      const p = (t + i*.27)%1
-      const x = 80 + 66*sin(7*i)*p, y = rim - (55+25*cos(i))*4*p*(1-p)
-      disk(g, x, y, 4*eruption, ink)
-      disk(g, x, y-1, 3*eruption, lava[2+i%3])
+    if (t < .48) return
+    const age = (t - .48) / .52
+    const scale = min(1, .35+age*4, (1-age)*4)
+    // Aufgebrochener Rand um eine dunkle Mulde mit glühenden Rissen.
+    for (let i = 0; i < 13; i++) {
+      const a = i * 2.4
+      const dx = cos(a)*scale, dy = sin(a)*scale*.61
+      const d = 56 + i%4*5
+      line(g, 80+dx*38, 85+dy*38, 80+dx*d, 85+dy*d, 4, ink)
+      line(g, 80+dx*38, 85+dy*38, 80+dx*(d-4), 85+dy*(d-4), 2, "#f7561c")
+    }
+    for (let i = 0; i < 40; i++) {
+      const a = PI*i/20
+      const x = 80+cos(a)*(42+3*sin(i*7))*scale, y = 85+sin(a)*(24+3*cos(i*4))*scale
+      const r = (6+i*7%8)*scale
+      disk(g,x,y,r,ink)
+      disk(g,x,y-2,r*.75,"#82403f")
+      disk(g,x,y-4,r*.48,i%3 ? "#d56232" : "#ffb040")
+    }
+    for (let j = -21; j <= 21; j++) {
+      const w = round(39*scale*Math.sqrt(1-(j/22)**2))
+      box(g,80-w,84+j*scale,2*w,2,"#fd5414")
+      box(g,80-w+2,84+j*scale,2*w-4,2,j < -13 ? "#602338" : "#21152c")
+    }
+    for (let i = 0; i < 10; i++) {
+      const a = i*2.4
+      const x = 80+cos(a)*36*scale, y = 85+sin(a)*19*scale
+      line(g,x,y,x-13*scale*cos(a+.35),y-6*scale*sin(a),2,"#ca3419")
+    }
+    if (age < .4) {
+      disk(g,80,82,35*(1-age/.4),"#ff9b18")
+      disk(g,80,82,27*(1-age/.4),white)
+    }
+    for (let i = 0; i < 24; i++) {
+      const a = i*2.4
+      const x = 80 + cos(a)*70*(1-(1-age)**3)
+      const y = 84 + sin(a)*age*55 - (26+i%5*10)*4*age*(1-age)
+      disk(g,x,y,(1-age)*(3+i%4),ink)
+      disk(g,x,y-1,(1-age)*(2+i%4),i%2 ? "#ff7523" : "#ffe963")
     }
     return
   }

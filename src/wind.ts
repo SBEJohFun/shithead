@@ -5,22 +5,33 @@ const { sin, cos, abs, PI } = Math;
 
 function tornado(g: Brush, cx: number, t: number) {
   const ash = ["#202235", "#424354", "#68697b", "#9d9faa", "#d4d7df", "#fffdf1"];
+  // Bodenschatten und Trichter schwingen leicht gegeneinander.
+  const sway = sin(t * PI * 6);
+  cx += 9 * sway;
+  const foot = cx - 14 + 10 * sin(t * 19);
+  g.save();
+  g.globalAlpha *= .36;
+  for (let j = -10; j <= 10; j++) {
+    const w = Math.round(44 * Math.sqrt(1 - (j / 11) ** 2));
+    box(g, foot - w + 9, 137 + j, 2*w, 1, "#100d20");
+  }
+  g.restore();
   // Der Fuß schlängelt sich hinter dem breiten Trichter her.
   for (let i = 0; i < 10; i++) {
     const a = i * 2.4 + t * 13;
-    const x = cx - 14 + 24 * cos(a), y = 132 + sin(a) * 5;
+    const x = foot + 24 * cos(a), y = 132 + sin(a) * 5;
     disk(g, x, y, 4 + i % 4, ash[0]);
     disk(g, x, y - 2, 3 + i % 4, ash[2 + i % 2]);
   }
   for (let band = 0; band < 8; band++) {
     const u = band / 7;
-    const x = cx + 23 * u - 14 + 9 * sin(u * 7 + t * 9) * (1 - u);
-    const y = 119 - band * 13;
-    const r = 9 + 45 * u ** 1.65;
+    const x = cx + 23 * u - 14 + 13 * sin(u * 6 + t * 19) * (1 - u);
+    const y = 119 - band * 13 + 4 * sin(t * 16 + u * 4) * sin(PI*u);
+    const r = 9 + 45 * u ** 1.65 + sin(PI*u) * (6 + 10 * sin(22*t - 4*u));
     for (let j = -r; j <= r; j++) {
       const v = j / r;
       const bx = x + j - (1 - v * v) * 2;
-      const lip = y + 7 * (1 - v * v) - v * 6 + sin(v * 3 + t * 9);
+      const lip = y + 7 * (1 - v * v) - v * (6 + 4*sway) + 2*sin(v * 3 + t * 14);
       const shine = cos(v * 4 - t * 21 + band * 1.3);
       box(g, bx, lip - 6, 2, 25, ash[0]);
       box(g, bx, lip - 5, 2, 21, ash[1]);
@@ -34,7 +45,7 @@ function tornado(g: Brush, cx: number, t: number) {
   // Dunkle Öffnung mit hellem Saum.
   for (let j = -52; j <= 52; j++) {
     const h = Math.sqrt(1 - (j / 52) ** 2) * 10;
-    const y = 28 - j * .11;
+    const y = 28 - j * (.11 + .075*sway);
     box(g, cx + 9 + j, y - h - 2, 1, 2 * h + 4, ash[0]);
     box(g, cx + 9 + j, y - h, 1, 2 * h, ash[4]);
     if (h > 3) box(g, cx + 9 + j, y - h + 3, 1, 2 * h - 6, ash[1]);
