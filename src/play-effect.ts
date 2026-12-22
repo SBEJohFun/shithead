@@ -14,7 +14,7 @@ export function livePlay(before: RoomView | undefined, next: RoomView, recoverin
 }
 
 // Vor play() auswerten: Die lokale Ansicht teilt sich die Ablage mit dem Spiel.
-export function playEffect({ turn, players, pile }: Board, played: PlayedCard[]) {
+export function playEffect({ turn, players, pile }: Board, played: PlayedCard[], mirrorBomb?: boolean) {
   const card = played[0]?.card;
   if (!card || playError(card, pile)) return;
   const rank = completesBomb(pile, card.rank, played.length) ? "bomb" : card.rank;
@@ -29,6 +29,7 @@ export function playEffect({ turn, players, pile }: Board, played: PlayedCard[])
     }
   }
   const element = rank === "bomb" ? elements.get(players[turn].avatar) ?? "Waldclub" : undefined;
-  return { rank, skipped, element, previous: rank === "3" ? pile.at(-1) : undefined,
+  const fromRight = element === "Verdant" && (mirrorBomb ?? Math.random() < .5);
+  return { rank, skipped, element, fromRight, previous: rank === "3" ? pile.at(-1) : undefined,
     bombCard: element ? played.at(-1)?.card : undefined };
 }

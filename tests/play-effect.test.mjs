@@ -75,3 +75,18 @@ test("Online nur einen lückenlos bestätigten Zug animieren", () => {
   assert.equal(livePlay(before, { ...next, revision: 14 }, false), undefined);
   assert.equal(livePlay({ ...before, phase: "select" }, next, false), undefined);
 });
+
+test("Nur Verdant spiegelt die Bombe, lokal mit 50 Prozent und online nach Raumvorgabe", t => {
+  const state = view("9H", "9C", "9D");
+  const cards = played("9S");
+  state.players[0].avatar = "B3b";
+  const roll = t.mock.method(Math, "random", () => .4999);
+  assert.equal(playEffect(state, cards).fromRight, true);
+  roll.mock.mockImplementation(() => .5);
+  assert.equal(playEffect(state, cards).fromRight, false);
+  assert.equal(playEffect(state, cards, true).fromRight, true);
+  assert.equal(playEffect(state, cards, false).fromRight, false);
+  state.players[0].avatar = "B4";
+  assert.equal(playEffect(state, cards, true).fromRight, false);
+  assert.equal(roll.mock.callCount(), 2);
+});

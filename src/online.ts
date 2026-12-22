@@ -183,7 +183,7 @@ export function enterRoom(id: string) {
     return showRemote(state, next.seat === 0, next.message, move => {
       if (move === "restart") void send("start");
       else void send("move", { move });
-    }, seatLevelsFor(next), played);
+    }, seatLevelsFor(next), played, next.mirrorBomb);
   }
 
   async function send(action: string, extra: object = {}) {

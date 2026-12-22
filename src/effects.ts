@@ -52,7 +52,7 @@ const impacts = new Map([
   ["Thunder", .28], ["Inferno", .48], ["Void", .20],
 ]);
 
-export function showEffect(rank: string, skipped: number[], element?: string, previous?: Card, bombCard?: Card) {
+export function showEffect(rank: string, skipped: number[], element?: string, previous?: Card, bombCard?: Card, fromRight = false) {
   clearEffects();
   if (round.hidden || !pile.offsetWidth) return;
   const quiet = reduced.matches;
@@ -109,6 +109,11 @@ export function showEffect(rank: string, skipped: number[], element?: string, pr
       canvas.style.width = "100vw";
       canvas.style.left = "50%";
       origin = Math.round((rect.left + rect.width / 2) * scale) - 80;
+      if (fromRight) {
+        // Die Ablage liegt auf dem Handy links der Mitte. Beim Spiegeln ihr Zentrum beibehalten.
+        canvas.style.scale = "-1 1";
+        origin = canvas.width - 160 - origin;
+      }
     }
     // Die kleinen Meteore fliegen über den Tisch hinaus bis unter den Bildschirm.
     if (element === "Inferno" && !quiet && size > 0) {
