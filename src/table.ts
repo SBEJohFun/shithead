@@ -10,6 +10,8 @@ import { focusCards } from "./keyboard.js";
 import { blockedOpen, legalIndices, moveCards, newGame, openPile, placeOpen, play, zone, type Game, type Move } from "./game.js";
 import { effectiveRank, playError } from "./rules.js";
 import { beginDrag, clearMotion, fly } from "./motion.js";
+import { clearEffects, showEffect } from "./effects.js";
+import { playEffect } from "./play-effect.js";
 import { showReward } from "./level.js";
 import { rewardFinish, rewardStart, type Reward } from "./reward.js";
 
@@ -53,9 +55,11 @@ export function stopGame() {
   remoteDrop = undefined;
   window.clearTimeout(timer);
   clearMotion();
+  clearEffects();
 }
 
 export function showRound(visible: boolean) {
+  if (!visible) clearEffects();
   hideResults();
   for (const element of document.querySelectorAll<HTMLElement>("#round, #game .actions, #message")) {
     element.hidden = !visible;
@@ -102,12 +106,13 @@ function localNames() {
 export async function showRemote(
   state: Board, isHost: boolean, result: string, send: typeof remote, levels: number[], played?: PlayedCard[],
 ) {
+  const effect = played?.length ? playEffect(view, played) : undefined;
   if (played?.length) {
     const current = session;
     busy = true;
     await animatePlay(view.turn, played, view.turn === 0 ? remoteDrop : undefined);
     if (session !== current) return;
-  }
+  } else clearEffects();
   remoteDrop = undefined;
   const firstView = !remote;
   remote = send;
@@ -117,7 +122,7 @@ export async function showRemote(
   if (firstView || levels.some((level, i) => level !== seatLevels[i])) {
     seats(state.players.map(p => p.name), state.players.map(p => p.avatar), levels);
   }
-  paint(state, result);
+  paint(state, result, effect);
 }
 
 async function beginRound(current: number) {
@@ -137,6 +142,7 @@ function cardsAt(index: number) {
 }
 
 async function animatePlay(turn: number, played: PlayedCard[], from?: DOMRect[]) {
+  clearEffects();
   const hidden = cardsAt(turn).querySelectorAll<HTMLElement>(".card");
   // play() hat die lokale Hand bereits verkürzt. Der gespeicherte Zähler entspricht noch der Anzeige.
   const handSize = view.players[turn].hand;
@@ -176,11 +182,13 @@ async function submit(move: Move, from?: DOMRect[]) {
   busy = true;
   playButton.disabled = takeButton.disabled = true;
   let result = "";
+  let animation: ReturnType<typeof playEffect>;
   if (typeof move !== "string") {
     const indices = typeof move === "number" ? [move] : move;
     const played = moveCards(player, indices).map((card, k) => ({ card, index: indices[k] }));
     const card = played[0].card;
     const source = cards.querySelectorAll<HTMLElement>(".card")[indices[0]];
+    animation = playEffect(view, played);
     const effect = play(game, move);
     await animatePlay(turn, played, from);
     if (session !== current) return;
@@ -193,6 +201,7 @@ async function submit(move: Move, from?: DOMRect[]) {
     } else if (card.rank === "10") result += " Ablage entfernt.";
     else if (effect) result += skipMessage(effect.skips);
   } else if (move === "take") {
+    clearEffects();
     const target = cards.querySelector<HTMLElement>("label:not([hidden]) .card") ?? cards.querySelector<HTMLElement>(".card")!;
     await fly(from?.[0] ?? pile.getBoundingClientRect(), target);
     if (session !== current) return;
@@ -207,7 +216,8 @@ async function submit(move: Move, from?: DOMRect[]) {
   while (game.pendingDraw) {
     const start = deck.getBoundingClientRect();
     play(game, "draw");
-    render(result);
+    render(result, animation);
+    animation = undefined;
     status.textContent = who + (turn ? " zieht nach" : " ziehst nach");
     const target = cardsAt(turn).querySelectorAll<HTMLElement>(".card")[player.hand.length - 1];
     target.style.visibility = "hidden";
@@ -215,7 +225,7 @@ async function submit(move: Move, from?: DOMRect[]) {
     if (session !== current) return;
   }
   busy = false;
-  render(result);
+  render(result, animation);
   if (game.loser === undefined && game.turn !== 0) {
     timer = window.setTimeout(() => submit(chooseMove(game, strategy)), 690);
   }
@@ -410,8 +420,8 @@ function renderHand(choices: number[]) {
   layoutHand(choices[0] ?? 0);
 }
 
-function render(result: string) {
-  paint(board(game, 0, localNames(), localAvatars), result);
+function render(result: string, animation?: ReturnType<typeof playEffect>) {
+  paint(board(game, 0, localNames(), localAvatars), result, animation);
 }
 
 function pileHint(cards: Board["pile"]) {
@@ -480,7 +490,7 @@ function showResults() {
   revealTimer = window.setTimeout(() => reveal(0), 300);
 }
 
-function paint(state: Board, result: string) {
+function paint(state: Board, result: string, animation?: ReturnType<typeof playEffect>) {
   view = state;
   if (view.loser !== undefined) return showResults();
   const active = !busy && view.turn === 0;
@@ -511,6 +521,7 @@ function paint(state: Board, result: string) {
   takeButton.querySelector("span")!.textContent = required ? "Jetzt aufnehmen" : "Stapel aufnehmen";
   pile.classList.toggle("takeable", !takeButton.disabled);
   if (active || canRestart()) focusCards();
+  if (animation) showEffect(animation.rank, animation.skipped, animation.electric, animation.previous);
 }
 
 function mySeat() {

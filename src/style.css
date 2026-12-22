@@ -1856,3 +1856,11 @@ dialog button:not(.look,.primary,[aria-pressed=true]), #rules button {
 }
 .set-status.active { color: var(--primary); }
 .set-status.owned { color: var(--accent); }
+
+/* #87: transient layers stay outside the table layout and input hit testing. */
+.play-effect {
+  position: fixed; z-index: 20; pointer-events: none; translate: -50% -50%;
+  width: var(--width); image-rendering: pixelated;
+}
+canvas.play-effect { height: var(--width); filter: drop-shadow(0 2px 1px #08071888); }
+.prior-card { rotate: -6deg; box-shadow: 0 0 10px var(--primary); }
