@@ -1277,12 +1277,13 @@ body:has(#game:not([hidden])) { padding-bottom: 0; }
 
 /* chest */
 .loot-chest {
-  --shine: #5cffe7;
+  --shine: var(--accent);
+  --wood-light: color-mix(in srgb, var(--primary) 58%, var(--ui-edge));
   width: min(100%, 260px, 42dvh);
   aspect-ratio: 4 / 3;
   margin-inline: auto;
-  color: #ffea98;
-  background: radial-gradient(ellipse, #9b42ee70, transparent 70%);
+  color: var(--primary);
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--primary) 23%, transparent), transparent 70%);
 }
 .loot-chest svg { display: block; width: 100%; height: 100%; stroke: none; }
 .chest-flare { opacity: 0; transform-origin: 50% 55%; }
@@ -1290,13 +1291,22 @@ body:has(#game:not([hidden])) { padding-bottom: 0; }
 .chest-star { transform: scale(.58); }
 .loot-chest g:nth-child(odd) > .chest-star { color: #fff; transform: scale(.36); }
 .loot-chest.opened {
-  --shine: var(--prize, #cfafff);
+  --shine: var(--prize, var(--primary));
   color: var(--shine);
-  background: radial-gradient(ellipse, var(--shine), transparent 70%);
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--shine) 40%, transparent), transparent 70%);
 }
 .loot-chest.opened .chest-lid { transform: translateY(-13%); }
 .loot-chest.opened .chest-flare { opacity: 1; filter: drop-shadow(0 0 2px var(--shine)); }
+.chest-sparks path { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
+  .opened .chest-sparks path { animation: spark-flight .55s var(--delay) cubic-bezier(.16,.72,.3,1) both; }
+  .opened .chest-gem { animation: gem-charge .34s ease-out both; }
+  .box-stage.won > * { animation: prize-arrival .42s ease-out both; }
+  .box-stage.won::before {
+    content: ""; position: absolute; width: min(165px, 26dvh); aspect-ratio: 1;
+    border: 3px solid var(--prize); pointer-events: none;
+    animation: prize-ring .45s ease-out both;
+  }
   .loot-chest:not(.opened) .chest-star { animation: chest-twinkle 2.2s ease-in-out infinite alternate; }
   .loot-chest:not(.opened) g:nth-child(even) > .chest-star { animation-delay: -1.5s; }
   .loot-chest:not(.opened) g:nth-child(3n) > .chest-star { animation-delay: -.8s; }
@@ -1304,6 +1314,25 @@ body:has(#game:not([hidden])) { padding-bottom: 0; }
   .loot-chest.opened .chest-lid { animation: chest-pop .55s .2s ease-out both; }
   .loot-chest.opened .chest-flare { animation: chest-reveal .52s .26s ease-out both; }
   .loot-chest.opened .chest-star { animation: chest-burst .47s .32s ease-out both; }
+}
+@keyframes gem-charge {
+  from { color: var(--accent); }
+  to { color: white; filter: drop-shadow(0 0 5px var(--shine)); }
+}
+@keyframes spark-flight {
+  from { opacity: 0; transform: translateY(-4px) scale(.25); }
+  24% { opacity: 1; }
+  65% { opacity: .9; }
+  to { opacity: 0; transform: translateY(var(--flight)) scale(.5); }
+}
+@keyframes prize-ring {
+  from { opacity: .85; transform: rotate(45deg) scale(.25); }
+  to { opacity: 0; transform: rotate(45deg) scale(.96); }
+}
+@keyframes prize-arrival {
+  from { opacity: .2; translate: 0 14px; scale: .54; }
+  62% { opacity: 1; translate: 0 -4px; scale: 1.08; }
+  to { translate: 0; scale: 1; }
 }
 @keyframes chest-twinkle {
   0%, 15% { opacity: .2; transform: scale(.2); }
@@ -1334,25 +1363,31 @@ body:has(#game:not([hidden])) { padding-bottom: 0; }
 /* boxes */
 #boxes {
   width: min(94vw, 430px); max-width: none; max-height: 96dvh;
-  background: linear-gradient(160deg, #332751, #19162a 72%); color: #f6eeff;
+  background: linear-gradient(160deg, var(--ui-plate), var(--ui-ink) 72%); color: var(--ui-paper);
   padding: clamp(14px, 4vw, 24px); border: 2px solid var(--accent);
-  box-shadow: inset 0 0 0 4px #171025, inset 0 0 0 5px #644c8c;
+  box-shadow: inset 0 0 0 4px var(--ui-ink), inset 0 0 0 5px var(--ui-edge);
   overscroll-behavior: contain;
 }
-#boxes::backdrop { background: #070a13de; }
+#boxes::backdrop { background: color-mix(in srgb, var(--ui-ink) 86%, transparent); }
 #boxes [hidden] { display: none; }
 #boxes header { height: auto; gap: 6px; margin-bottom: 12px; }
 #boxes h2 { font-size: clamp(1.1rem, 5vw, 1.5rem); margin-right: auto; }
-#boxes button { border-radius: 5px; }
-#boxes button:not(.primary) { background: #3e3155; border-color: #78639b; }
-#boxes button:disabled { background: #443957; color: #dacfe8; }
+#boxes button { border-radius: 2px; }
+#boxes button.primary:enabled {
+  background: var(--primary); color: var(--ui-ink); border-color: var(--primary);
+  box-shadow: inset 0 3px #ffffff50, inset 0 -4px #0003;
+}
+#boxes button:enabled:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
+#boxes header { padding-bottom: 10px; border-bottom: 1px solid var(--ui-edge); }
+#boxes button:not(.primary) { background: var(--ui-plate); border-color: var(--ui-edge); }
+#boxes button:disabled { background: var(--ui-ink); color: var(--ui-paper); }
 #box-close { width: 44px; padding: 0; font-size: 1.45rem; }
 #box-chances { font-size: .85rem; padding: 6px; }
 #box-content {
-  --prize: var(--accent);
+  --prize: var(--primary);
   text-align: center; display: grid; align-items: center; gap: 10px;
 }
-#box-balance { color: #b6ecff; font-weight: 700; font-variant-numeric: tabular-nums; }
+#box-balance { color: var(--primary); font-weight: 700; font-variant-numeric: tabular-nums; }
 .box-stage {
   display: grid; place-items: center; position: relative; min-height: min(195px, 31.5dvh);
   background: radial-gradient(closest-side, color-mix(in srgb, var(--prize) 30%, transparent), transparent);
@@ -1363,8 +1398,8 @@ body:has(#game:not([hidden])) { padding-bottom: 0; }
 .box-stage :is(.floor-sample, .box-skin) {
   width: min(192px, 35dvh); aspect-ratio: 1.6; border: 2px solid var(--prize); border-radius: 6px;
 }
-#box-result { display: grid; align-content: center; min-height: 3.5rem; color: #dfd6ed; font-size: .92rem; }
-#box-result strong { color: var(--prize); font-size: 1.4rem; }
+#box-result { display: grid; align-content: center; min-height: 3.8rem; color: var(--ui-paper); font-size: .92rem; }
+#box-result strong { color: var(--ui-paper); text-shadow: 0 0 12px color-mix(in srgb, var(--prize) 45%, transparent); font-size: 1.4rem; }
 #box-error { color: #ffb6b6; }
 #box-error:empty { display: none; }
 .box-actions { display: flex; gap: 8px; }
@@ -1375,9 +1410,9 @@ body:has(#game:not([hidden])) { padding-bottom: 0; }
 #buy-box .gem { flex: none; }
 #box-shortfall:not(:empty), #box-summary { font-size: .88rem; margin-block: 6px; color: var(--ui-paper); }
 #box-odds > div { display: flex; justify-content: space-between; padding: 4px 8px; font-size: .92rem; }
-#box-odds > div:nth-child(odd) { background: #c4aaff12; }
+#box-odds > div:nth-child(odd) { background: var(--ui-plate); }
 #box-odds b { color: var(--accent); font-variant-numeric: tabular-nums; }
-#box-odds p { color: #dfd6ed; font-size: .86rem; margin-block: 10px; }
+#box-odds p { color: var(--ui-paper); font-size: .86rem; margin-block: 10px; }
 #box-odds h3 { font-size: 1rem; margin: 0 0 6px; }
 @media (prefers-reduced-motion: no-preference) {
   .box-stage.won > * { animation: prize-rise .4s cubic-bezier(.2,.8,.3,1.3); }

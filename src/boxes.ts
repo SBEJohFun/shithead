@@ -17,7 +17,7 @@ dialog.setAttribute("aria-labelledby", "box-title");
 dialog.innerHTML = `
   <header>
     <h2 id="box-title">Lootboxen</h2>
-    <button id="box-chances" aria-expanded="false" aria-controls="box-odds">ⓘ Chancen</button>
+    <button id="box-chances" aria-expanded="false" aria-controls="box-odds">Chancen</button>
     <button id="box-close" aria-label="Schließen">×</button>
   </header>
   <div id="box-odds" hidden></div>
@@ -123,7 +123,7 @@ function showOdds() {
 function toggleOdds(show: boolean) {
   if (show) showOdds();
   info.setAttribute("aria-expanded", String(show));
-  info.textContent = show ? "Zurück" : "ⓘ Chancen";
+  info.textContent = show ? "Zurück" : "Chancen";
   odds.hidden = !show;
   content.hidden = show;
   dialog.scrollTop = 0;
@@ -209,7 +209,7 @@ open.onclick = () => run(async () => {
     result.textContent = "";
     equip.hidden = true;
     box.classList.add("opened");
-    await new Promise(resolve => window.setTimeout(resolve, 800));
+    await new Promise(resolve => window.setTimeout(resolve, 920));
   }
   showPrize(loot);
 });
