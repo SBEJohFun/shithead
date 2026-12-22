@@ -9,6 +9,24 @@
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="pixel-home" viewBox="0 0 16 16">
+      <path fill="currentColor" fill-rule="evenodd" d="M7 1h2v2h2v2h2v2h2v2h-2v6H9v-5H7v5H3V9H1V7h2V5h2V3h2z"/>
+    </symbol>
+    <symbol id="pixel-book" viewBox="0 0 16 16">
+      <path fill="currentColor" fill-rule="evenodd" d="M0 2h6v1h4V2h6v11h-6v1H6v-1H0zM2 4v7h4v1h1V5H5V4zM14 4h-3v1H9v7h1v-1h4zM3 6h3v1H3zM3 8h3v1H3zM10 6h3v1h-3zM10 8h3v1h-3z"/>
+    </symbol>
+    <symbol id="pixel-stack" viewBox="0 0 16 16">
+      <path fill="currentColor" fill-rule="evenodd" d="M1 1h14v7H1zM3 3v3h10V3zM1 9h14v2H1zM1 12h14v2H1z"/>
+    </symbol>
+    <symbol id="pixel-cards" viewBox="0 0 16 16">
+      <path fill="currentColor" fill-rule="evenodd" d="M0 1h10v2H2v7h2v2H0zM5 4h11v12H5zM10 7v2H8v2h2v2h2v-2h2V9h-2V7z"/>
+    </symbol>
+    <symbol id="pixel-reset" viewBox="0 0 16 16">
+      <path fill="currentColor" fill-rule="evenodd" d="M1 2h2v2h2V2h7v2h2v2h1v6h-2v2h-2v1H5v-2H3v-2h3v1h5v-2h1V6h-2V5H6v1H5v1h3v2H1z"/>
+    </symbol>
+    <symbol id="pixel-check" viewBox="0 0 16 16">
+      <path fill="currentColor" fill-rule="evenodd" d="M1 7h3v2h2v2h1V9h2V7h2V5h2V3h3v4h-2v2h-2v2h-2v2H8v2H5v-2H3v-2H1z"/>
+    </symbol>
     <symbol id="gem" viewBox="0 0 12 14" shape-rendering="crispEdges">
       <path fill="#052135" d="M5 0h2v2h2v2h2v2h1v4h-2v2H8v2H4v-2H2v-2H0V6h1V4h2V2h2z"/>
       <path fill="#03bbce" d="M5 1h2v2h1v2h2v1h1v3H9v2H7v2H5v-2H3V9H1V6h2V5h1V3h1z"/>
@@ -101,14 +119,14 @@
         <button id="account-submit" class="primary">Anmelden</button>
       </form>
       <div>
-        <a class="back-link" href="#menue">← Als Gast weiterspielen</a>
+        <a class="back-link" href="#menue"><svg class="action-pixel" viewBox="0 0 16 16" aria-hidden="true"><use href="#pixel-home"/></svg>Als Gast weiterspielen</a>
         <p class="note">Ohne Konto wird dein Fortschritt nicht gespeichert.</p>
       </div>
     </section>
 
     <section id="shop" class="menu" aria-labelledby="shop-title" hidden>
       <header>
-        <a href="#"><svg class="action-pixel" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M7 1h2v2h2v2h2v2h2v2h-2v6H9v-5H7v5H3V9H1V7h2V5h2V3h2z"/></svg>Hauptmenü</a>
+        <a href="#"><svg class="action-pixel" viewBox="0 0 16 16" aria-hidden="true"><use href="#pixel-home"/></svg>Hauptmenü</a>
         <h1 id="shop-title"><svg class="merchant" aria-hidden="true"><use href="#merchant"/></svg>Shop</h1>
         <div class="wallet"><svg class="gem" aria-hidden="true"><use href="#gem"/></svg><span id="balance"></span></div>
       </header>
@@ -133,7 +151,7 @@
 
     <section id="cosmetics" class="menu" aria-labelledby="cosmetics-title" hidden>
       <div id="cosmetic-titlebar">
-        <a class="back-link" href="#menue"><svg class="action-pixel" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M7 1h2v2h2v2h2v2h2v2h-2v6H9v-5H7v5H3V9H1V7h2V5h2V3h2z"/></svg>Hauptmenü</a>
+        <a class="back-link" href="#menue"><svg class="action-pixel" viewBox="0 0 16 16" aria-hidden="true"><use href="#pixel-home"/></svg>Hauptmenü</a>
         <h1 id="cosmetics-title">Kosmetika</h1>
         <div class="wallet" id="star-wallet" hidden><svg class="gem" aria-hidden="true"><use href="#gem"/></svg><span></span></div>
       </div>
@@ -225,7 +243,7 @@
         <button id="start-online" class="primary">Partie starten</button>
         <button id="leave-room">Raum verlassen</button>
       </div>
-      <a class="back-link" href="#menue"><svg class="action-pixel" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M7 1h2v2h2v2h2v2h2v2h-2v6H9v-5H7v5H3V9H1V7h2V5h2V3h2z"/></svg>Hauptmenü</a>
+      <a class="back-link" href="#menue"><svg class="action-pixel" viewBox="0 0 16 16" aria-hidden="true"><use href="#pixel-home"/></svg>Hauptmenü</a>
     </section>
 
     <section id="difficulty" class="menu" aria-labelledby="difficulty-title" hidden>
@@ -250,15 +268,15 @@
         </fieldset>
         <button type="submit" class="primary">Partie starten</button>
       </form>
-      <a class="back-link" href="#menue">← Zurück</a>
+      <a class="back-link" href="#menue"><svg class="action-pixel" viewBox="0 0 16 16" aria-hidden="true"><use href="#pixel-home"/></svg>Hauptmenü</a>
     </section>
 
     <section id="game" aria-label="Spiel" hidden>
       <header>
-        <a class="back-link" href="#menue"><svg class="action-pixel" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M7 1h2v2h2v2h2v2h2v2h-2v6H9v-5H7v5H3V9H1V7h2V5h2V3h2z"/></svg>Hauptmenü</a>
+        <a class="back-link" href="#menue"><svg class="action-pixel" viewBox="0 0 16 16" aria-hidden="true"><use href="#pixel-home"/></svg>Hauptmenü</a>
         <span id="bot-level"></span>
         <button popovertarget="rules">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M1 4h9v2h4V4h9v16h-9v2h-4v-2H1zM3 6v12h7V8H8V6zM14 8v10h7V6h-5v2z"/></svg>
+          <svg class="action-pixel" viewBox="0 0 16 16" aria-hidden="true"><use href="#pixel-book"/></svg>
           Spielregeln
         </button>
       </header>
@@ -267,7 +285,7 @@
         <h2 id="results-title" tabindex="-1">Siegerehrung</h2>
         <ol id="podium" aria-live="polite"></ol>
         <div class="reward" role="status" hidden></div>
-        <button class="primary" id="rematch">Neue Partie</button>
+        <button class="primary" id="rematch"><svg class="action-pixel" viewBox="0 0 16 16" aria-hidden="true"><use href="#pixel-reset"/></svg>Neue Partie</button>
         <p id="wait-host">Der Gastgeber kann die nächste Partie starten.</p>
       </section>
 
@@ -282,8 +300,8 @@
           <div id="six" role="group" aria-label="Sechs Startkarten"></div>
         </div>
         <div class="opening-actions">
-          <button id="reset-choice" disabled>Zurücksetzen</button>
-          <button class="primary" id="confirm-choice" disabled>Bestätigen</button>
+          <button id="reset-choice" disabled><svg class="action-pixel" viewBox="0 0 16 16" aria-hidden="true"><use href="#pixel-reset"/></svg>Zurücksetzen</button>
+          <button class="primary" id="confirm-choice" disabled><svg class="action-pixel" viewBox="0 0 16 16" aria-hidden="true"><use href="#pixel-check"/></svg>Bestätigen</button>
         </div>
       </section>
 
@@ -330,11 +348,11 @@
 
       <div class="actions">
         <button class="primary" id="play">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M2 2h12v17H2z" opacity=".55"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M8 5h14v18H8zM14 8v3h-3v3h3v3h2v-3h3v-3h-3V8z"/></svg>
+          <svg class="action-pixel" viewBox="0 0 16 16" aria-hidden="true"><use href="#pixel-cards"/></svg>
           <span>Karte spielen</span>
         </button>
         <button id="take">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
+          <svg class="action-pixel" viewBox="0 0 16 16" aria-hidden="true"><use href="#pixel-stack"/></svg>
           <span>Stapel aufnehmen</span>
         </button>
       </div>

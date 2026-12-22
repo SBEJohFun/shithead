@@ -1,8 +1,8 @@
-import { themes } from "./palettes.js";
+import { resolveTheme, type Palette } from "./palettes.js";
 
 // A 9-slice border keeps corner art square even on a very wide button.
-function frame(deck: string, bright: boolean) {
-  const [ink,plate,edge,light,paper,detail,steps] = themes[deck];
+function frame(deck: string, values: Palette, bright: boolean) {
+  const [ink,plate,edge,light,paper,detail,steps] = values;
   const canvas = document.createElement("canvas");
   canvas.width = 60;
   canvas.height = 32;
@@ -51,13 +51,13 @@ const root=document.documentElement;
 const cache=new Map<string,string[]>();
 function applyTheme() {
   const id=root.dataset.deck ?? "";
-  const deck=Object.hasOwn(themes,id) ? id : "classic";
-  const values=themes[deck];
+  const {deck,values}=resolveTheme(id);
+  const key=JSON.stringify([deck,values]);
   ["ui-ink","ui-plate","ui-edge","primary","ui-paper","accent"].forEach((name,i)=>{
     root.style.setProperty("--"+name,"#"+values[i]);
   });
-  if(!cache.has(deck)) cache.set(deck,[frame(deck,false),frame(deck,true)]);
-  const [normal,active]=cache.get(deck)!;
+  if(!cache.has(key)) cache.set(key,[frame(deck,values,false),frame(deck,values,true)]);
+  const [normal,active]=cache.get(key)!;
   root.style.setProperty("--frame",normal);
   root.style.setProperty("--lit-frame",active);
 }
