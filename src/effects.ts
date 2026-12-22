@@ -63,11 +63,20 @@ export function showEffect(rank: string, skipped: number[], electric: boolean, p
   for (const target of targets) {
     if (!target) continue;
     const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 96;
+    canvas.width = canvas.height = rank === "bomb" ? 160 : 96;
     canvas.dataset.fx = rank;
     const g = canvas.getContext("2d");
     if (!g) continue;
-    place(canvas, target, rank === "8" ? Math.min(104, width*1.25) : width*3);
+    let size = width * 3;
+    if (rank === "8") size = Math.min(104, width * 1.25);
+    if (!quiet && (rank === "bomb" || rank === "10")) {
+      const span = rank === "bomb" ? 6.8 : 4.25;
+      const rect = target.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      size = Math.min(width * span, 2 * Math.min(x, innerWidth - x, y, innerHeight - y));
+    }
+    place(canvas, target, size);
     contexts.push(g);
   }
   if (rank === "bomb" && !quiet) {
@@ -87,7 +96,7 @@ export function showEffect(rank: string, skipped: number[], electric: boolean, p
       pile.style.opacity = String(1 - reveal * .75);
     }
     for (const g of contexts) {
-      g.clearRect(0,0,96,96);
+      g.clearRect(0, 0, g.canvas.width, g.canvas.height);
       g.globalAlpha = fade;
       if (rank === "10" || rank === "bomb") {
         drawBurst(g, rank === "bomb", electric, t);
