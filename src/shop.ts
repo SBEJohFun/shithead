@@ -69,7 +69,7 @@ function offer(entry: Item) {
   const equipped = player?.selection[entry.kind] === entry.id;
   if (owned) {
     action.className = "owned";
-    action.textContent = equipped ? "✓ Ausgerüstet" : "✓ Im Besitz";
+    action.textContent = equipped ? "Ausgerüstet" : "Im Besitz";
     action.disabled = equipped;
     action.title = equipped ? "Ausgerüstet" : "Ausrüsten";
     rarity.append(" · " + entry.price + " Kristalle");

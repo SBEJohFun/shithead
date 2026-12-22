@@ -1,3 +1,4 @@
+import "./pixel-ui.js";
 import { shop, showShop } from "./shop.js";
 import "./floors.js";
 import { account, updateAccount } from "./account.js";
