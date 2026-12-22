@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { handle, expireRooms, activeGames } from "../rooms.mjs";
+import { livePlay, playEffect } from "../dist/src/play-effect.js";
 
 function create(count) {
   const host = handle({ action: "create", name: "Rene" });
@@ -142,8 +143,10 @@ test("Online sehen beide nach einer Bombe die leere Ablage und den Extrazug", ()
   const swaps = new Map([[51, 43], [50, 30], [49, 17], [33, 4]]);
   startWithSwaps(send, swaps);
   for (const seat of [0, 1]) send(seat, "select", { indices: [0, 1, 2] });
+  const before = structuredClone(state(1));
   const hand = [...state(0).board.hand];
   const result = send(0, "move", { move: [2, 0, 1] });
+  assert.equal(playEffect(before.board, livePlay(before, state(1), false)).rank, "bomb");
   assert.deepEqual(result.played.map(p => p.index), [2, 0, 1]);
   assert.deepEqual(state(1).played.map(p => p.index), [0, 1, 2]);
   assert.deepEqual(state(1).played.map(p => p.card), [hand[2], hand[0], hand[1]]);
@@ -165,7 +168,13 @@ test("Online darf nach zwei Achten nur der vierte Platz spielen", () => {
   // Zwei Achten in der Hand, eine Vier auf der Ablage.
   startWithSwaps(send, new Map([[51, 45], [50, 32], [15, 2]]));
   for (const seat of [0, 1, 2, 3]) send(seat, "select", { indices: [0, 1, 2] });
+  const before = [0, 1, 2, 3].map(seat => structuredClone(state(seat)));
   const result = send(0, "move", { move: [1, 2] });
+  for (const room of before) {
+    const played = livePlay(room, state(room.seat), false);
+    const effect = playEffect(room.board, played);
+    assert.deepEqual(effect.skipped, [(5 - room.seat) % 4, (6 - room.seat) % 4]);
+  }
   assert.match(result.message, /2 Plätze setzen aus/);
   assert.equal(result.board.turn, 3);
   assert.equal(result.board.hand.length, 3);

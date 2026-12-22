@@ -2,6 +2,7 @@ import { player, selectItem } from "./inventory.js";
 import { owns } from "./catalog.js";
 import { deckPicker, avatarGroups, avatarImage, styledAvatar, myAvatar, myDeck, decorateItem } from "./cosmetics.js";
 import { seatLevelsFor, type RoomView } from "./board.js";
+import { livePlay } from "./play-effect.js";
 import { showOpening } from "./opening.js";
 import { showRemote, showRound } from "./table.js";
 import { announceReward } from "./reward.js";
@@ -143,7 +144,8 @@ export function enterRoom(id: string) {
   }
 
   function display(next: RoomView) {
-    const consecutive = room?.phase === "play" && next.revision === room.revision + 1;
+    const played = livePlay(room, next, disconnected || refreshing);
+    disconnected = refreshing = false;
     room = next;
     sessionStorage.setItem("shithead.lastRoom", next.id);
     if (next.phase === "lobby") return showLobby();
@@ -181,7 +183,7 @@ export function enterRoom(id: string) {
     return showRemote(state, next.seat === 0, next.message, move => {
       if (move === "restart") void send("start");
       else void send("move", { move });
-    }, seatLevelsFor(next), consecutive ? next.played : undefined);
+    }, seatLevelsFor(next), played);
   }
 
   async function send(action: string, extra: object = {}) {
@@ -235,7 +237,6 @@ export function enterRoom(id: string) {
         history.replaceState(null, "", "#raum/" + id);
       }
       if (disconnected || refreshing || !poll || next.revision !== room?.revision) {
-        disconnected = refreshing = false;
         tell("");
         await display(next);
         if (reward && !life.signal.aborted && version === generation) announceReward(reward);
