@@ -43,6 +43,7 @@ export const skinSets = [
   { name: "Sakura", deck: "sakura", background: "sakura-floor", floorName: "Sakura", table: "sakura-table" },
   { name: "Glühwürmchennacht", deck: "firefly", background: "firefly-floor", floorName: "Glühwürmchennacht", table: "firefly-table" },
   { name: "Midnight Shrine", tableName: "Küstenwind", deck: "coast", background: "coast-floor", floorName: "Küstenwind", table: "coast-table" },
+  { name: "Laternenhof", deck: "lantern", background: "lantern-floor", floorName: "Laternensteg", table: "lantern-table" },
 ] as const;
 
 function skins(kind: Exclude<Kind, "avatar">): Item[] {
