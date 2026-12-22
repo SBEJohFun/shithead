@@ -1,4 +1,7 @@
 import { renderCardFace, type Card } from "./cards.js";
+import { nature } from "./nature.js";
+import { nebula } from "./nebula.js";
+import { jewels } from "./jewels.js";
 import { drawBurst } from "./burst.js";
 
 const pile = document.querySelector<HTMLElement>("#pile")!;
@@ -42,7 +45,7 @@ function stamp(g: CanvasRenderingContext2D, rows: number[], y: number, scale: nu
   });
 }
 
-export function showEffect(rank: string, skipped: number[], electric: boolean, previous?: Card) {
+export function showEffect(rank: string, skipped: number[], element?: string, previous?: Card) {
   clearEffects();
   if (round.hidden || !pile.offsetWidth) return;
   const quiet = reduced.matches;
@@ -65,6 +68,7 @@ export function showEffect(rank: string, skipped: number[], electric: boolean, p
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = rank === "bomb" ? 160 : 96;
     canvas.dataset.fx = rank;
+    if (element) canvas.dataset.element = element;
     const g = canvas.getContext("2d");
     if (!g) continue;
     let size = width * 3;
@@ -80,8 +84,8 @@ export function showEffect(rank: string, skipped: number[], electric: boolean, p
     contexts.push(g);
   }
   if (rank === "bomb" && !quiet) {
-    shake = round.animate(["0", "-3px 1px", "3px -2px", "-2px", "1px", "0"].map(translate => ({translate})),
-      { duration: 230, delay: 85 });
+    shake = round.animate(["0", "-2px 1px", "2px -1px", "-1px", "1px", "0"].map(translate => ({translate})),
+      { duration: 190, delay: 145 });
   }
 
   const start = performance.now();
@@ -99,7 +103,19 @@ export function showEffect(rank: string, skipped: number[], electric: boolean, p
       g.clearRect(0, 0, g.canvas.width, g.canvas.height);
       g.globalAlpha = fade;
       if (rank === "10" || rank === "bomb") {
-        drawBurst(g, rank === "bomb", electric, t);
+        switch (element) {
+          case "Verdant": case "Frostborn": case "Aquaria":
+            nature(g, element, t);
+            break;
+          case "Void": case "Spuknacht": case "Myzel":
+            nebula(g, element, t);
+            break;
+          case "Crystal": case "Inferno": case "Relikte":
+            jewels(g, element, t);
+            break;
+          default:
+            drawBurst(g, rank === "bomb", element === "Thunder", t);
+        }
       } else if (rank === "8") {
         const rise = Math.round(9*Math.min(1,t*5));
         g.fillStyle = ink;

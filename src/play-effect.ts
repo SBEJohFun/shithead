@@ -1,6 +1,10 @@
-import { starSprite } from "./avatars.js";
+import { sets } from "./avatars.js";
 import type { Board, PlayedCard, RoomView } from "./board.js";
 import { completesBomb, playError } from "./rules.js";
+
+// Beide Kristall-Sternmotive gehören zur selben Avatargruppe.
+const elements = new Map(sets.flatMap(({title, avatars}) =>
+  avatars.map(({id}) => [id, title] as const)));
 
 // Nur den gerade bestätigten Zug animieren, nie einen alten Stand nach Verbindungsabbruch.
 export function livePlay(before: RoomView | undefined, next: RoomView, recovering: boolean) {
@@ -24,6 +28,6 @@ export function playEffect({ turn, players, pile }: Board, played: PlayedCard[])
       if (!players[seat].place) skipped.push(seat);
     }
   }
-  const electric = starSprite(players[turn].avatar) === "Thunder";
-  return { rank, skipped, electric, previous: rank === "3" ? pile.at(-1) : undefined };
+  const element = rank === "bomb" ? elements.get(players[turn].avatar) ?? "Waldclub" : undefined;
+  return { rank, skipped, element, previous: rank === "3" ? pile.at(-1) : undefined };
 }

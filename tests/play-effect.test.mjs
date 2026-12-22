@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { sets } from "../dist/src/avatars.js";
 import { deck } from "../dist/src/cards.js";
 import { livePlay, playEffect } from "../dist/src/play-effect.js";
 
@@ -49,14 +50,18 @@ test("Achten überspringen aktive Plätze in Sitzreihenfolge, auch über Platz n
   assert.deepEqual(playEffect(state, played("8S", "8H")).skipped, [1]);
 });
 
-test("Nur das Thunder-Set des Spielenden bestimmt den elektrischen Effekt", () => {
-  const state = view();
-  assert.equal(playEffect(state, played("10S")).electric, false);
+test("Vierer-Bomben folgen der Avatargruppe des Ausspielenden, auch bei fremden Zügen", () => {
+  const state = view("9H", "9C", "9D");
   state.turn = 1;
-  for (const avatar of ["B5", "B5a", "B5b", "B5c", "B5d"]) {
-    state.players[1].avatar = avatar;
-    assert.equal(playEffect(state, played("10S")).electric, true);
+  for (const {title, avatars} of sets) {
+    for (const {id} of avatars) {
+      state.players[1].avatar = id;
+      assert.equal(playEffect(state, played("9S")).element, title, id);
+      assert.equal(playEffect(state, played("10S")).element, undefined);
+    }
   }
+  state.players[1].avatar = "unbekannt";
+  assert.equal(playEffect(state, played("9S")).element, "Waldclub");
 });
 
 test("Online nur einen lückenlos bestätigten Zug animieren", () => {
