@@ -138,12 +138,18 @@
         <div class="wallet" id="star-wallet" hidden><svg class="gem" aria-hidden="true"><use href="#gem"/></svg><span></span></div>
       </div>
       <div class="categories" role="group" aria-label="Kategorie">
-        <button id="deck-tab" aria-controls="decks" aria-pressed="true">Kartendecks</button>
-        <button id="avatar-tab" aria-controls="avatars" aria-pressed="false">Avatare</button>
-        <button id="floor-tab" aria-controls="floors" aria-pressed="false">Bodenskins</button>
+        <button id="deck-tab" data-route="#kosmetika" aria-controls="decks" aria-pressed="true">Decks</button>
+        <button id="avatar-tab" data-route="#avatare" aria-controls="avatars" aria-pressed="false">Avatare</button>
+        <button id="floor-tab" data-route="#boden" aria-controls="floors" aria-pressed="false">Böden</button>
+        <button id="table-tab" data-route="#tisch" aria-controls="tables" aria-pressed="false">Tische</button>
+        <button id="set-tab" data-route="#sets" aria-controls="sets" aria-pressed="false">Sets</button>
       </div>
-      <div id="floors" role="group" aria-labelledby="floor-tab" hidden></div>
-      <p class="note" role="status" id="floor-status" hidden></p>
+      <div id="floors" class="surfaces" role="group" aria-labelledby="floor-tab" hidden></div>
+      <div id="tables" class="surfaces" role="group" aria-labelledby="table-tab" hidden></div>
+      <section id="sets" aria-labelledby="set-tab" hidden>
+        <p class="note">Set-Vorschau · Deck, Boden und Tisch kannst du einzeln auswählen und frei kombinieren.</p>
+        <div class="set-gallery"></div>
+      </section>
       <fieldset class="decks" id="decks" aria-labelledby="deck-tab">
         <div class="deck-options"></div>
       </fieldset>

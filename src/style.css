@@ -297,7 +297,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
   --seal: #10233d;
   --mark: "✦";
 }
-[data-deck] { --rank-font: system-ui, sans-serif; }
+[data-deck] { --rank-font: system-ui, sans-serif; --seal-size: 65%; --seal-radius: 50%; --seal-font-size: .64em; }
 [data-deck="classic"] {
   --edge: initial;
   --paper: #fffdf7;
@@ -387,13 +387,13 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
   content: var(--mark);
   display: grid;
   place-items: center;
-  width: 65%;
+  width: var(--seal-size, 65%);
   aspect-ratio: 1;
   background: var(--seal);
   border: 1px solid var(--rim);
   color: var(--rim);
-  border-radius: 50%;
-  font-size: .64em;
+  border-radius: var(--seal-radius, 50%);
+  font-size: var(--seal-font-size, .64em);
 }
 
 .piles { align-items: flex-start; gap: calc(var(--width) * .55); }
@@ -1051,38 +1051,83 @@ body:has(#game:not([hidden])) { padding-bottom: 0; }
 #crystals { color: #9affff; margin-left: auto; }
 #guest-look:not([hidden]) { display: flex; align-items: center; gap: 6px; font-size: .82rem; max-width: 185px; }
 #lobby-look [hidden] { display: none; }
-#cosmetics .categories { width: min(100%, 430px); }
-#cosmetics .categories button { padding-inline: 3px; font-size: clamp(.76rem, 3.5vw, .95rem); }
-#floors:not([hidden]) { width: min(100%, 650px); display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-#floors button { min-width: 0; flex-direction: column; padding: 8px; border: 2px solid #665584; background: #251e36; }
-#floors .look-lock { width: 100%; }
-#floors .floor-sample { display: block; width: 100%; height: clamp(75px, 17dvh, 165px); border-radius: 5px; }
-#floors[hidden] + #floor-status, #floor-status[hidden] { display: none; }
-@media (max-width: 530px) {
-  #floors:not([hidden]) { grid-template-columns: 1fr; gap: 6px; }
-  #floors button { display: grid; grid-template-columns: 32% 1fr; grid-template-rows: auto auto; gap: 0 8px; align-content: center; }
-  #floors :is(.floor-sample, .look-lock) { grid-row: 1 / 3; }
+#cosmetics .categories { width: min(100%, 580px); }
+.surfaces:not([hidden]), .set-gallery {
+  width: min(100%, 880px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+}
+.surfaces .look-lock { width: 100%; }
+.surfaces :is(.floor-sample, .box-skin) {
+  display: block; width: 95%; height: clamp(85px, 16dvh, 156px); border-radius: 6px;
+}
+#sets:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; width: 100%; text-align: center; }
+.set-gallery figure { width: 100%; grid-template-columns: minmax(0, 1fr); background: #211c33; clip-path: var(--corners); padding: 6px 6px 12px; }
+.set-gallery figcaption { display: grid; width: 100%; align-content: start; gap: 2px; margin-top: 7px; overflow-wrap: anywhere; }
+.set-gallery strong { color: var(--primary); }
+.set-gallery .floor-sample, .set-gallery .box-skin { display: grid; place-items: center; }
+.set-gallery .floor-sample { width: 100%; aspect-ratio: 1.45; }
+.set-gallery .box-skin { width: 76%; height: 74%; }
+.set-gallery .card { grid-area: 1 / 1; --width: min(5.5vw, 46px); translate: 38%; rotate: 9deg; }
+.set-gallery .back { translate: -38%; rotate: -9deg; border-width: 2px; }
+@media (max-width: 700px) {
+  .surfaces:not([hidden]), .set-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .surfaces :is(.floor-sample, .box-skin) { height: clamp(62px, 10dvh, 110px); }
+  .set-gallery .card { --width: min(10vw, 54px); }
 }
 
-/* Nur der Bereich außerhalb des Spieltischs und die Vorschau verwenden den Boden. */
-.floor-sample { background: #0b1513; }
-:root[data-floor=nebula]:has(#game:not([hidden])), .floor-sample[data-floor=nebula] {
-  background:
-    radial-gradient(1px 1px at 25% 35%, #efd8ff 75%, transparent) 0 0 / 89px 65px,
-    radial-gradient(1px 1px at 70% 50%, #b1ceff 75%, transparent) 0 0 / 61px 103px,
-    radial-gradient(ellipse at 10% 12%, #432066, transparent 60%),
-    radial-gradient(ellipse at 90% 94%, #203967, transparent 60%), #130f26;
+/* Die Bilddateien liegen für Node und Pages relativ zum Stylesheet. */
+[data-floor="nebula"] { --floor-image: url("../skins/nebula-floor.webp"); }
+[data-floor="jade"] { --floor-image: url("../skins/jade-floor.webp"); }
+[data-floor="obsidian-floor"] { --floor-image: url("../skins/obsidian-floor.webp"); }
+[data-floor="ancient-floor"] { --floor-image: url("../skins/ancient-floor.webp"); }
+[data-floor="sakura-floor"] { --floor-image: url("../skins/sakura-floor.webp"); }
+[data-floor="firefly-floor"] { --floor-image: url("../skins/firefly-floor.webp"); }
+[data-floor="coast-floor"] { --floor-image: url("../skins/coast-floor.webp"); }
+[data-floor="anthrazit"] { --floor-image: none; }
+[data-table="aurora-table"] { --felt: url("../skins/aurora-table.webp"); --rail: #495a90; --line: #86eff1; }
+[data-table="emerald-table"] { --felt: url("../skins/emerald-table.webp"); --rail: #145844; --line: #d1d588; }
+[data-table="obsidian-table"] { --felt: url("../skins/obsidian-table.webp"); --rail: #373440; --line: #ecb866; }
+[data-table="ancient-table"] { --felt-size: cover; --felt: url("../skins/ancient-table.webp"); --rail: #5b3324; --line: #ffc98b; }
+[data-table="sakura-table"] { --felt: url("../skins/sakura-table.webp"); --rail: #73354a; --line: #ffc4cf; }
+[data-table="firefly-table"] { --felt: url("../skins/firefly-table.webp"); --rail: #63343b; --line: #f4ae75; }
+[data-table="coast-table"] { --felt: url("../skins/coast-table.webp"); --rail: #235575; --line: #aaeaff; }
+[data-table="standard"] { --rail: #285742; }
+.box-skin[data-table="standard"] {
+  background: repeating-linear-gradient(45deg, #00000008 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse, #24694e, #174d39 65%, #103b2e);
 }
-:root[data-floor=jade]:has(#game:not([hidden])), .floor-sample[data-floor=jade] {
-  background:
-    repeating-linear-gradient(45deg, transparent 0 22px, #82ffd412 22px 24px),
-    repeating-linear-gradient(-45deg, transparent 0 22px, #82ffd412 22px 24px),
-    radial-gradient(ellipse at 20% 5%, #165449, transparent 60%), linear-gradient(120deg, #061716, #0d3731);
+.box-skin:not([data-table="standard"]) { background: #174d39 var(--felt) center / 100% 100%; }
+.floor-sample { background: #0b1513 var(--floor-image) center / cover; }
+:root[data-floor]:not([data-floor="anthrazit"]):has(#game:not([hidden])) {
+  background: linear-gradient(#060a1780, #060a1740 35%, #060a1740 70%, #060a1780),
+    #0b1513 var(--floor-image) center / clamp(280px, 40vw, 560px);
+}
+:root[data-floor]:not([data-floor="anthrazit"]) #game :is(.back-link, #bot-level:not(:empty), #message:not(:empty), #key-hint, #results-title) {
+  background: #071511d9;
+  border-radius: 10px;
+  text-shadow: 0 1px 3px #000;
+}
+:root[data-floor]:not([data-floor="anthrazit"]) #game :is(.back-link:not(:hover), #message, #key-hint) {
+  color: #edf6f1;
+}
+:root[data-floor]:not([data-floor="anthrazit"]) #game :is(#message, #key-hint, #results-title) {
+  align-self: center;
+  padding-inline: 8px;
+}
+:root[data-floor]:not([data-floor="anthrazit"]) #bot-level:not(:empty) { padding: 5px 7px; }
+:root[data-table]:not([data-table="standard"]) .table {
+  background: linear-gradient(#090c1938, #090c1938), #102022 var(--felt) center / var(--felt-size, 100% 100%) no-repeat;
+  border-color: var(--rail);
+  box-shadow: inset 0 0 42px #050818aa, 0 12px 30px #0008;
+}
+:root[data-table]:not([data-table="standard"]) .table::before { border-color: var(--line); opacity: .65; }
+:is(.surfaces, .offer-art, .box-stage, .set-gallery) .box-skin[data-table] {
+  border: 4px solid var(--rail); border-radius: 34% / 38%;
+  box-shadow: inset 0 0 15px #05081866, 0 4px 10px #0006;
 }
 
 /* looks */
 /* Gleicher gestufter Rahmen für alle Vorschauen und beide Auswahldialoge. */
-:where(.avatar-options, .deck-options, #floors, #shop, #cosmetics) {
+:where(.avatar-options, .deck-options, .surfaces, #shop, #cosmetics) {
   --corners: polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,
     calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,
     100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),
@@ -1090,26 +1135,26 @@ body:has(#game:not([hidden])) { padding-bottom: 0; }
     calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),
     4px calc(100% - 8px),0 calc(100% - 8px));
 }
-:is(#avatar-grid, #picker-options, #floors) button.look,
+:is(#avatar-grid, #picker-options, .surfaces) button.look,
 .decks .deck-tile {
   position: relative; isolation: isolate; min-width: 0; border: 0; border-radius: 0;
   background: #665782; clip-path: var(--corners);
 }
-:is(#avatar-grid, #picker-options, #floors) button.look::before, .decks .deck-tile::before {
+:is(#avatar-grid, #picker-options, .surfaces) button.look::before, .decks .deck-tile::before {
   content: ""; position: absolute; z-index: -1; inset: 2px; clip-path: var(--corners);
   background: radial-gradient(ellipse at 50% 30%, #493660, #211c33 82%);
 }
-:is(#avatar-grid, #picker-options, #floors) button.look {
+:is(#avatar-grid, #picker-options, .surfaces) button.look {
   flex-direction: column; padding: 10px 3px; gap: 4px;
   font-size: clamp(.74rem, 2.4vw, .92rem); overflow-wrap: anywhere;
 }
-:is(#avatar-grid, #picker-options, #floors) button.look[aria-pressed=true],
+:is(#avatar-grid, #picker-options, .surfaces) button.look[aria-pressed=true],
 .decks input:checked + .deck-tile { background: var(--primary); }
-:is(#avatar-grid, #floors) button.look[aria-pressed=true]::after {
+:is(#avatar-grid, .surfaces) button.look[aria-pressed=true]::after {
   content: "✓"; position: absolute; top: 4px; right: 4px; border-radius: 50%;
   color: #11201a; background: var(--primary); width: 18px; line-height: 18px;
 }
-:is(#avatar-grid, #picker-options, #floors, .decks) button.look:focus-visible,
+:is(#avatar-grid, #picker-options, .surfaces, .decks) button.look:focus-visible,
 .decks input:focus-visible + .deck-tile { background: white; filter: brightness(1.45); }
 .deck-options button.look { display: grid; background: none; padding: 0; border: 0; grid-template-columns: 100%; align-items: stretch; }
 .deck-options .deck-tile { height: 100%; }
@@ -1152,7 +1197,7 @@ body:has(#game:not([hidden])) { padding-bottom: 0; }
   #picker-options .avatar-options, #avatar-grid .avatar-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-height: 510px) {
-  :is(#avatar-grid, #picker-options, #floors) button.look { padding-block: 5px; gap: 2px; }
+  :is(#avatar-grid, #picker-options, .surfaces) button.look { padding-block: 5px; gap: 2px; }
 }
 .deck-options label input { z-index: 1; }
 @media (min-width: 301px) and (max-width: 360px) {
@@ -1309,7 +1354,6 @@ body:has(#game:not([hidden])) { padding-bottom: 0; }
 .box-stage :is(.floor-sample, .box-skin) {
   width: min(192px, 35dvh); aspect-ratio: 1.6; border: 2px solid var(--prize); border-radius: 6px;
 }
-.box-skin { background: #174d39; }
 #box-result { display: grid; align-content: center; min-height: 3.5rem; color: #dfd6ed; font-size: .92rem; }
 #box-result strong { color: var(--prize); font-size: 1.4rem; }
 #box-error { color: #ffb6b6; }
@@ -1377,7 +1421,7 @@ svg.gem { width: 1.15em; height: 1.3em; }
 #offers [data-rarity="legendär"] { --tone: #ffd168; }
 #offers [data-rarity="episch"] { --tone: #d1a2ff; }
 #offers [data-rarity="selten"] { --tone: #67eaff; }
-#offers strong { color: inherit; }
+#offers strong { color: inherit; overflow-wrap: anywhere; hyphens: auto; }
 #offers small { color: var(--tone); font-weight: 650; font-size: .76em; }
 #offers small::first-letter { text-transform: uppercase; }
 .offer-art { position: relative; display: grid; place-items: center; min-height: 0; grid-template-rows: 100%; }
@@ -1551,4 +1595,32 @@ svg.gem { width: 1.15em; height: 1.3em; }
 :root:has(#animate-avatars:not(:checked)) .star-aura::before { animation: none; opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .star-aura i, .star-aura::before { animation: none; opacity: 0; }
+}
+
+/* Two original scenic decks complement the new themed floor/table items.
+   The six established deck designs above remain untouched. */
+[data-deck="firefly"] {
+  --ink: #fff1bd;
+  --heart: #ffa9a3;
+  --edge: #e6a46c;
+  --paper: url("../skins/firefly-card-front.webp") center / 100% 100%, #382139;
+  --rim: #f2b77f;
+  --reverse: url("../skins/firefly-card-back.webp") center / 100% 100%, #382139;
+  --seal: #432238;
+  --mark: "✧";
+}
+[data-deck="coast"] {
+  --ink: #e5faff;
+  --heart: #ffc0a6;
+  --edge: #8bc7d7;
+  --paper: url("../skins/coast-card-front.webp") center / 100% 100%, #112c47;
+  --rim: #9cdbde;
+  --reverse: url("../skins/coast-card-back.webp") center / 100% 100%, #112c47;
+  --seal: #16344d;
+  --mark: "≈";
+}
+:is([data-deck="firefly"], [data-deck="coast"]) {
+  --seal-size: 43%;
+  --seal-radius: 22%;
+  --seal-font-size: .56em;
 }

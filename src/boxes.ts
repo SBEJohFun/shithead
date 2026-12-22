@@ -1,6 +1,6 @@
 import { rarities, type Kind, type Rarity } from "./catalog.js";
 import { chest } from "./chest.js";
-import { avatarImage } from "./cosmetics.js";
+import { avatarImage, surfaceSample } from "./cosmetics.js";
 import { openBox, player, selectItem } from "./inventory.js";
 import { avatarOdds, lootOdds, missing, type Loot } from "./loot.js";
 
@@ -110,10 +110,7 @@ function showPrize(loot: Loot) {
       card.dataset.deck = id;
       stage.append(card);
     } else {
-      const skin = document.createElement("span");
-      skin.dataset[kind === "background" ? "floor" : "table"] = id;
-      skin.className = kind === "background" ? "floor-sample" : "box-skin";
-      stage.append(skin);
+      stage.append(surfaceSample(kind, id));
     }
     equip.hidden = false;
     equip.onclick = () => run(async () => {

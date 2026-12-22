@@ -33,23 +33,29 @@ const avatars: Item[] = sets.flatMap(set => set.avatars.map(({ id, name }) => {
   return { id, kind: "avatar" as const, name, rarity, price: avatarPrices[rarity] };
 }));
 
-const decks: Item[] = [
-  { id: "classic", kind: "deck", name: "Klassik", rarity: "gewöhnlich", price: 0, free: true },
-  ...[["aurora", "Nordlicht"], ["obsidian", "Obsidian"], ["emerald", "Emerald"], ["ancient", "Ancient"], ["sakura", "Sakura"]]
-    .map(([id, name]) => ({ id, kind: "deck" as const, name, rarity: "legendär" as const, price: premium })),
-];
+// Ein Set gruppiert die Vorschau. Kauf, Loot und Auswahl bleiben pro Gegenstand.
+export const skinSets = [
+  { name: "Klassik", deck: "classic", background: "anthrazit", floorName: "Anthrazit", table: "standard" },
+  { name: "Nordlicht", deck: "aurora", background: "nebula", floorName: "Sternennebel", table: "aurora-table" },
+  { name: "Obsidian", deck: "obsidian", background: "obsidian-floor", floorName: "Obsidian", table: "obsidian-table" },
+  { name: "Emerald", deck: "emerald", background: "jade", floorName: "Jade", table: "emerald-table" },
+  { name: "Ancient", deck: "ancient", background: "ancient-floor", floorName: "Ancient", table: "ancient-table" },
+  { name: "Sakura", deck: "sakura", background: "sakura-floor", floorName: "Sakura", table: "sakura-table" },
+  { name: "Glühwürmchennacht", deck: "firefly", background: "firefly-floor", floorName: "Glühwürmchennacht", table: "firefly-table" },
+  { name: "Küstenwind", deck: "coast", background: "coast-floor", floorName: "Küstenwind", table: "coast-table" },
+] as const;
 
-// Weitere Böden kommen mit #71, weitere Tischskins mit #56.
-const backgrounds: Item[] = [
-  { id: "anthrazit", kind: "background", name: "Anthrazit", rarity: "gewöhnlich", price: 0, free: true },
-  { id: "nebula", kind: "background", name: "Sternennebel", rarity: "legendär", price: premium },
-  { id: "jade", kind: "background", name: "Jade", rarity: "legendär", price: premium },
-];
-const tables: Item[] = [
-  { id: "standard", kind: "table", name: "Standard", rarity: "gewöhnlich", price: 0, free: true },
-];
+function skins(kind: Exclude<Kind, "avatar">): Item[] {
+  return skinSets.map(set => {
+    const id = set[kind];
+    const name = kind === "background" ? set.floorName : id === "standard" ? "Standard" : set.name;
+    return set.deck === "classic"
+      ? { id, kind, name, rarity: "gewöhnlich", price: 0, free: true }
+      : { id, kind, name, rarity: "legendär", price: premium };
+  });
+}
 
-export const catalog: readonly Item[] = [...avatars, ...decks, ...backgrounds, ...tables];
+export const catalog: readonly Item[] = [...avatars, ...skins("deck"), ...skins("background"), ...skins("table")];
 const byId = new Map(catalog.map(item => [item.id, item]));
 
 export function item(id: unknown): Item | undefined {

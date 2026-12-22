@@ -1,7 +1,7 @@
 import { shop, showShop } from "./shop.js";
 import "./floors.js";
 import { account, updateAccount } from "./account.js";
-import { showCosmetics } from "./cosmetics.js";
+import { isCosmeticsPage, showCosmetics } from "./cosmetics.js";
 import { enterRoom, stopOnline } from "./online.js";
 import { startGame, stopGame } from "./table.js";
 import { deck, renderCardFace } from "./cards.js";
@@ -42,7 +42,7 @@ async function showPage() {
     : location.hash === "#shop" ? [shop, "Shop"]
     : location.hash === "#konto" ? [account, "Mein Konto"]
     : location.hash === "#bot" ? [difficulty, "Partie einrichten"]
-    : ["#kosmetika", "#avatare", "#boden"].includes(location.hash) ? [cosmetics, "Kosmetika"]
+    : isCosmeticsPage(location.hash) ? [cosmetics, "Kosmetika"]
     : [home, "Hauptmenü"];
   for (const section of [home, difficulty, cosmetics, shop, game, lobby, account]) {
     section.hidden = section !== page;
@@ -51,7 +51,7 @@ async function showPage() {
   await updateAccount(page);
   if (current !== navigation) return;
   if (page === shop) showShop();
-  if (page === cosmetics) showCosmetics(location.hash === "#boden" ? "floor" : location.hash === "#avatare");
+  if (page === cosmetics) showCosmetics();
   document.title = "Shithead – " + title;
   if (location.hash) page.querySelector<HTMLElement>(":is(a, input:checked, #login):not([hidden], [hidden] *)")?.focus({ preventScroll: true });
   window.scrollTo(0, 0);

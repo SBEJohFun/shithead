@@ -113,12 +113,13 @@ async function serve(req, res) {
     const id = match?.[1] ?? match?.[2];
     const star = /^\/avatars\/stars\/(?:32|48|96|still)\/([A-Za-z-]+)\.gif$/.exec(asset);
     const avatar = (id && avatarId(id) === id) || (star && starSprites.has(star[1]));
-    if (req.method !== "GET" || !avatar && !/^\/(index\.html|src\/[a-zA-Z0-9_-]+\.(js|css))$/.test(asset)) {
+    const skin = /^\/skins\/[a-z]+-(floor|table|card-front|card-back)\.webp$/.test(asset);
+    if (req.method !== "GET" || !avatar && !skin && !/^\/(index\.html|src\/[a-zA-Z0-9_-]+\.(js|css))$/.test(asset)) {
       throw new RoomError("Nicht gefunden.", 404);
     }
     const bytes = await readFile(new URL((avatar ? "." : "./dist") + asset, import.meta.url));
-    if (avatar) {
-      res.setHeader("Content-Type", asset.endsWith(".gif") ? "image/gif" : "image/svg+xml");
+    if (avatar || skin) {
+      res.setHeader("Content-Type", skin ? "image/webp" : asset.endsWith(".gif") ? "image/gif" : "image/svg+xml");
       res.setHeader("Cache-Control", "public, max-age=3600");
       res.end(bytes);
       return;

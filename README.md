@@ -26,7 +26,7 @@
 
 **[Anmelden oder registrieren](https://shithead-sbe.onrender.com/#konto)** kannst du dich auf Render oder auf dem [lokalen Spielserver](http://localhost:8000/#konto). Im Spielraum verwendest du dann deinen Benutzernamen. Auf GitHub Pages kannst du direkt als Gast spielen. Ohne Konto wird kein Spielfortschritt gespeichert.
 
-Nach der Registrierung wählst du einmalig einen der zehn Waldclub-Avatare. Als Gast spielst du mit Fiete. Unter **[Kosmetika](https://shithead-sbe.onrender.com/#kosmetika)** wechselst du Avatar, Kartendeck und Boden. Tippe auf ein Schloss oder fahre mit der Maus darüber, um den Gegenstand anzusehen.
+Nach der Registrierung wählst du einmalig einen der zehn Waldclub-Avatare. Als Gast spielst du mit Fiete. Unter **[Kosmetika](https://shithead-sbe.onrender.com/#kosmetika)** wechselst du Avatar, Kartendeck, Boden und Tisch unabhängig voneinander. Unter **Sets** kannst du dir passende Kombinationen aus allen drei Gegenständen ansehen. Sie lassen sich frei mischen und werden einzeln gekauft beziehungsweise freigeschaltet. Tippe auf ein Schloss oder fahre mit der Maus darüber, um den Gegenstand anzusehen.
 
 Bei jedem Levelaufstieg bekommst du eine Lootbox. Öffne oben rechts dein Profil und tippe auf **Lootboxen**. Dort siehst du deine persönlichen Chancen, öffnest die Box und kannst neue Gegenstände direkt ausrüsten. Deine Sammlung enthält keine Duplikate.
 
@@ -60,7 +60,7 @@ Auf eine leere Ablage passt jede Karte. **2, 3 und 10 sind immer erlaubt**, auch
 
 ## Mit Freunden spielen
 
-Auch mit einem Einladungslink kannst du beim Beitreten und im Warteraum deinen Avatar und dein Kartendeck wählen. Alle sehen deinen Avatar. Dein Kartendeck gilt nur für dich. Zur Auswahl stehen **Klassik**, **Nordlicht**, **Obsidian**, **Emerald**, **Ancient** und **Sakura**. Der Browser merkt sich beides für die nächste Partie. Ab der Startkartenauswahl bleibt die Auswahl für die laufende Partie fest.
+Auch mit einem Einladungslink kannst du beim Beitreten und im Warteraum deinen Avatar und dein Kartendeck wählen. Alle sehen deinen Avatar. Kartendeck, Boden und Tisch gelten nur für deine eigene Ansicht. Zur Auswahl stehen **Klassik**, **Nordlicht**, **Obsidian**, **Emerald**, **Ancient**, **Sakura**, **Glühwürmchennacht** und **Küstenwind**. Der Browser merkt sich beides für die nächste Partie. Ab der Startkartenauswahl bleibt die Auswahl für die laufende Partie fest.
 
 ### Online
 
