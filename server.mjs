@@ -92,6 +92,8 @@ async function serve(req, res) {
         data = { account: accounts.look(key, body) };
       } else if (body?.action === "buy") {
         data = { account: accounts.buy(key, body) };
+      } else if (body?.action === "buyBox") {
+        data = { account: accounts.buyBox(key, body) };
       } else if (body?.action === "openBox") {
         data = accounts.openBox(key);
       } else if (body?.action === "starter") {

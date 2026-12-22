@@ -243,3 +243,30 @@ test("Im Shop kauft man jeden Gegenstand einmal zum Katalogpreis", async () => {
   // Gekauftes ist sofort auswählbar.
   assert.equal(accounts.select(session, { kind: "avatar", id: "B1" }).selection.avatar, "B1");
 });
+
+test("Boxenkauf prüft Preis und Guthaben, bucht nur einmal und lässt die Box ungeöffnet", async () => {
+  const { store, accounts } = setup();
+  const { boxPrice } = await import("../dist/src/loot.js");
+  const { session } = await accounts.register({ name: "Kunde", password: "geheim1" });
+  const request = { price: boxPrice, balance: boxPrice * 2 };
+  store.change(data => { data.accounts.kunde.crystals = request.balance; });
+  assert.throws(() => accounts.buyBox("fremd", request), { status: 401 });
+  assert.throws(() => accounts.buyBox(session, request), /Startavatar/);
+  accounts.chooseStarter(session, { avatar: "A2" });
+  const before = accounts.me(session);
+  assert.throws(() => accounts.buyBox(session, { ...request, price: 0 }), /Preis/);
+  assert.deepEqual(accounts.me(session), before);
+  const first = accounts.buyBox(session, request);
+  assert.equal(first.crystals, boxPrice);
+  assert.equal(first.boxes, before.boxes + 1);
+  assert.deepEqual(first.unlocked, before.unlocked);
+  assert.throws(() => accounts.buyBox(session, request), /Guthaben/);
+  const second = accounts.buyBox(session, { ...request, balance: boxPrice });
+  assert.equal(second.crystals, 0);
+  assert.equal(second.boxes, first.boxes + 1);
+  assert.throws(() => accounts.buyBox(session, { ...request, balance: 0 }), /Kristalle/);
+  assert.deepEqual(accounts.me(session), second);
+  const { account } = accounts.openBox(session, () => 0);
+  assert.equal(account.boxes, first.boxes);
+  assert.equal(account.crystals, 10);
+});
