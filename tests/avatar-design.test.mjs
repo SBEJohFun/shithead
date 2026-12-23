@@ -65,7 +65,10 @@ test("Alle 60 Figuren haben drei Entwicklungen als SVG und in beiden GIF-Größe
         assert.equal(gif.readUInt16LE(6), size, name);
         assert.equal(gif.readUInt16LE(8), size, name);
         assert.equal(gif.at(-1), 0x3b, name);
-        if (level === 3) assert.ok(gif.includes("NETSCAPE2.0"), name);
+        assert.ok(gif.includes("NETSCAPE2.0"), name);
+        // GIF graphic control extensions carry the timing of each frame.
+        const control = Buffer.from([0x21, 0xf9, 0x04]);
+        assert.ok(gif.indexOf(control) >= 0 && gif.lastIndexOf(control) > gif.indexOf(control), name);
         if (size === 240) assert.ok(gif.length < 150000, name);
       }
     }

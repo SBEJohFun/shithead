@@ -23,8 +23,14 @@ def generate(path):
     body=body.split('</svg>')[0]
     for level in range(0 if id == 'B5d' else 1, 4):
         name=f'{id}-{level}' if level else id
+        if level in (1, 2):
+            # Keep each intermediate design intact. idle.cjs animates it as a unit.
+            svg = header + ">" + art(id, level, 0, body) + "</svg>"
+            ElementTree.fromstring(svg)
+            (root / (name + ".svg")).write_text(svg + "\n")
+            continue
         frames=[]
-        n=(16 if pixel else 12) if level in (0,3) else 1
+        n=16 if pixel else 12
         for i in range(n):
             svg=header+'>'+art(id,level,i/n,body)+'</svg>'
             ElementTree.fromstring(svg)
@@ -45,3 +51,4 @@ if __name__=='__main__':
         if '-' not in path.name and (len(sys.argv)==1 or path.stem in sys.argv[1:]):generate(path)
     render.stdin.close()
     assert render.wait()==0
+    subprocess.run(["node", "tools/idle.cjs", *sys.argv[1:]], check=True)
