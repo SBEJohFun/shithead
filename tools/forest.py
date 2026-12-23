@@ -162,7 +162,7 @@ def art(id, level, t, body):
             back = ''.join(place(maple,64,67,a+beat*4,2.1) for a in range(-105,106,30))
             motion = f'translate(0 {wave*2})'
         if mid:
-            front += ''.join(place(maple,64,55,a+3*wave,1.41) for a in [-60,60,-30,30,0])
+            front += ''.join(place(maple,64,40,a+3*wave,1.18) for a in [-60,60,-30,30,0])
     elif id == 'A10':
         color = '#48f5f3'
         front = path('M76 26L70 4L101 19L124 12L108 38L86 35L104 29Z',GOLD)

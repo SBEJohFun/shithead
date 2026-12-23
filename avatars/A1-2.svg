@@ -4,7 +4,7 @@
     <path fill="#4a2d37" stroke="none" d="M22 22q-2 17 4 33l16-15zM106 22q2 17-4 33L86 40z"/>
     <path fill="#ffad52" stroke="none" d="M30 57q12-23 34-23t34 23Q81 47 64 66 47 47 30 57"/>
     <path fill="#fff1cd" stroke="none" d="M19 85l9-10-7-2 8-7q13 4 28 20h14q15-16 28-20l8 7-7 2 9 10c-12 4-32 28-45 28S31 89 19 85"/>
-    <path d="M31 67q8-10 16 0" fill="none" stroke="#231f30" stroke-width="5"/>
+    <path fill="none" d="M27 61l16 3-14 5M79 57q8 5 16-1"/>
     <circle cx="87" cy="65" r="7" fill="#231f30"/><circle cx="89" cy="62" r="2" fill="white"/>
     <path fill="#231f30" d="M54 82q10-4 20 0-3 9-10 9t-10-9Z"/>
     <path fill="none" stroke-width="4" d="M64 91v3q9 7 17-2M64 94q-6 5-11 0"/>

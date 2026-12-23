@@ -94,7 +94,7 @@ def art(id, level, t, body):
             body=paths(back)+body+paths(front)
             back.clear()
             front.clear()
-            move(angle=round(360*t))
+            move(angle=0)  # Keep the frame still. personality.cjs animates the sand.
             glint(2,18+pulse)
             glint(21,5-pulse)
     elif id == 'B9c':

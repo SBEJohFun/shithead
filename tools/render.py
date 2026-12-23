@@ -28,7 +28,7 @@ def generate(path):
             continue  # Keep the existing final form, redraw the earlier looks in JS.
         name=f'{id}-{level}' if level else id
         if level in (1, 2):
-            # Keep each intermediate design intact. idle.cjs animates it as a unit.
+            # Keep each intermediate design intact. idle.cjs adds the original poses and expressions.
             svg = header + ">" + art(id, level, 0, body) + "</svg>"
             ElementTree.fromstring(svg)
             (root / (name + ".svg")).write_text(svg + "\n")

@@ -54,7 +54,7 @@ function fiete(base, level, f) {
   const eye=(x,closed) => closed ? path(`M${x-8} 67q8-10 16 0`,'none',5)
     : dot(x+gaze,65,7,'#231f30')+dot(x+gaze+2,62,2,'white');
   const wink = f===0 || f===1 || f===10 || f===11;
-  let face=base.replace(/<path fill="none" d="M27 61[^>]+>/,eye(39,wink || f===6))
+  let face=base.replace(/<path fill="none" d="M27 61[^>]+>/,match=>wink ? match : eye(39,f===6)+path('M79 57q8 5 16-1','none',5))
     .replace(/<ellipse cx="87"[^>]+>/,eye(87,f===6))
     .replace('M10 77l9-12C12 51 9 23 14 10q3-6 10-1l27 21',
       `M10 77l9-12C12 51 9 23 ${14-twitch} ${10+twitch}q3-6 10-1L51 30l0 0`)
@@ -150,21 +150,22 @@ function phoenix(level,f) {
     }
   }
   stamp(8,13+bob,['.krrrrk.','.koyyok.','..koak..','..koyk..','..royk..','...yo...','...or...','...y....']);
-  stamp(7,4+bob,['o...r..','ro.oy..','.oyyoo.','..ryyor']);
-  if(level>=1) stamp(9,2+bob,['....y','..yoa','..oao','.oayr','oayo.']);
-  stamp(6,6+bob,[
-    '...kkkkkk..','..kroyaaok.','.kroayyyook','krooyrrrrrk',
-    'kroorwkkkrok','kroaywkkkkyyk','kroaywkkkoyyak',
-    'krooyyyooorkk','kroaaywyaok','kroaayyook.','.kroyyaok..','..krook...']);
-  if(f===10) stamp(11,10+bob,['oooo','kkkk','oooo']);
-  else stamp(11,10+bob,['kkkk','kwak','kakk']);
-  if(level>=2) stamp(5,3+bob,['y...','oy..','.oyy','..ro']);
-  if(level===3){
-    stamp(8,13+bob,['..w..','.wyw.','..w..']);
-    for(let j=0;j<6;j++){
-      const y=(j*7+16-f)%16;
-      paint(j%2?1:22,2+y,j%3?'y':'w');
-    }
+  // Mirror the cheek, brow and crest across the central pair of pixels.
+  for(const flip of [false,true]){
+    const half=(x,y,rows)=>stamp(x,y+bob,rows,flip);
+    if(level>=1) half(7,3,['o....','yo...','.ayo.','..ray']);
+    if(level>=2) half(8,1,['y...','oo..','.ya.','.roy']);
+    half(10,2,['.y','.a','oy','ay']);
+    half(6,5,[
+      '...krr','..kroy','.kroay','krooya','krooky','krwway',
+      'krwway','krowwk','kroaao','.kroya','..kroy','...koy','....ka']);
+    half(7,10,f===10 ? ['ooo','kkk','aaa'] : ['kwk','kkk','okk']);
+    half(10,11,['oy','ya','ko','.k']);
+    if(level===3) half(9,15,['..w','.wy','..w']);
+  }
+  if(level===3)for(let j=0;j<6;j++){
+    const y=(j*7+16-f)%16;
+    paint(j%2?1:22,2+y,j%3?'y':'w');
   }
   return svg();
 }
