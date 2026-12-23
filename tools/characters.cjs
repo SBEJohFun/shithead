@@ -8,7 +8,7 @@ const ink = 0x150f2dff;
 const yellow = 0xffe572ff;
 const pixel = (x,y) => (24*y+x)*4;
 
-function flower(out, f, second, petals) {
+function flower(out, f, second, petals, final) {
   // The face stays upright while the ring of six buds turns around it.
   const phase = f*tau/12;
   for (let k=0; k<6; k++) {
@@ -31,6 +31,32 @@ function flower(out, f, second, petals) {
       for(const [u,v] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]) {
         out.writeUInt32BE(u||v ? yellow : 0xffffffff,pixel(x+u,y+v));
       }
+    }
+  }
+  // Look from one bud to the next, then smile and blink.
+  const shift = [0,0,1,1,1,0,0,-1,-1,0,0,0][f];
+  const set = (x,y,c) => out.writeUInt32BE(c,pixel(x,y));
+  for (const x of [8,14]) {
+    for(let i=0;i<2;i++) for(let y=10;y<=12;y++) set(x+i,y,yellow);
+    if(f===9 || (f===5 && x===14)) {
+      for(let i=0;i<3;i++) set(x+i,11+(i===1?0:1),ink);
+    } else {
+      for(let i=0;i<2;i++) for(let y=10;y<=12;y++) set(x+shift+i,y,ink);
+      set(x+shift,10,0xffffffff);
+    }
+  }
+  if(f>=4 && f<=7){
+    for(let i=0;i<5;i++) set(9+i,13+(i===0||i===4?0:1),ink);
+    set(11,13,0xff8198ff);
+  }
+  if(final) {
+    // The butterfly stays outside the eyes, above the rotating buds.
+    const x=Math.round(9+9*Math.cos(phase-.9)), y=Math.round(9+9*Math.sin(phase-.9));
+    const colors=[0,ink,0x64ffb7ff,0x8d62f4ff,0x66dfffff];
+    const wings=f%2?['.1001.','.2112.','.3113.','.4004.']:['110011','121121','331133','040040'];
+    wings.forEach((row,j)=>[...row].forEach((v,i)=>{if(+v)set(x+i,y+j,colors[v]);}));
+    for(const [x,y] of [[6,7],[15,7],[6,16],[15,16],[10,4],[10,18]]) {
+      set(x,y,0xffffffff); set(x+1,y,0xffffffff); set(x,y+1,0xff8198ff);
     }
   }
 }
@@ -75,24 +101,6 @@ function flame(src, out, f, second) {
   }
 }
 
-async function frog(svg, f, size, second) {
-  const leap=[0,0,0,0,1,4,6,3,0,0,0,0][f];
-  const flick=[0,0,0,1,4,8,7,3,0,0,0,0][f];
-  const look=[0,2,4,4,4,4,3,2,0,-2,-2,0][f];
-  svg=svg.replace(/<circle cx="(40|88)" cy="46" r="8.5"\/>/g, (_,x)=>
-    f===9 ? '<ellipse cx="'+x+'" cy="46" rx="9" ry="2"/>' :
-    '<circle cx="'+(+x+look)+'" cy="46" r="8.5"/>')
-    .replace('M62 88q9-7 21-4c0 12 5 18 17 18-12 22-38 13-38-14Z',
-      `M62 88q9-7 21-4Q86 ${104-flick} ${100+2*flick} ${102-3*flick}C${99+2*flick} ${122-2*flick} 62 119 62 88Z`)
-    .replace('M73 87q0 9 6 13',`M73 87q0 9 ${6+flick} ${13-flick/2}`)
-    .replace('translate(0 0)',`translate(0 ${-leap})`);
-  if(second && f>=1 && f<=5) {
-    const x=120+Math.round(Math.sin(f)*4), y=42+6*f;
-    svg=svg.replace('</svg>',`<g transform="translate(${x} ${y})"><ellipse cx="-4" cy="-5" rx="6" ry="4" fill="#bdfff9"/><circle r="4" fill="#24213b"/></g></svg>`);
-  }
-  return sharp(Buffer.from(svg)).resize(size,size).ensureAlpha().raw().toBuffer();
-}
-
 async function poses(name, size) {
   const [id,level]=name.split('-');
   const second=level==='2';
@@ -102,17 +110,13 @@ async function poses(name, size) {
   const src=await sharp(Buffer.from(svg)).resize(24,24).ensureAlpha().raw().toBuffer();
   const petals=id==='B3d' ? await sharp(join(root,'96','B3d.gif'),{animated:true}).ensureAlpha().raw().toBuffer() : null;
   for(let f=0;f<count;f++) {
-    if(id==='A3') {
-      frames.push(await frog(svg,f,size,second));
-      continue;
-    }
     const out=Buffer.alloc(24*24*4);
     if(petals) {
-      flower(out,f,second,petals);
+      flower(out,f,level!=='1',petals,level==='3');
     } else if(id==='B6c') snail(src,out,f,second);
     else flame(src,out,f,second);
     frames.push(await sharp(out,{raw:{width:24,height:24,channels:4}}).resize(size,size,{kernel:'nearest'}).raw().toBuffer());
   }
-  return { frames, delay:id==='A3'?170:id==='B6c'?130:id==='B3d'?120:100 };
+  return { frames, delay:id==='B6c'?130:id==='B3d'?120:100 };
 }
 module.exports={poses};

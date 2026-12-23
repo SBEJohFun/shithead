@@ -1,4 +1,4 @@
-// Render intermediate looks and the repaired Silva original from the source art.
+// Generate the selected avatars, keeping all other files untouched.
 const sharp = require('sharp');
 const { readdirSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
@@ -6,7 +6,8 @@ const root = join(__dirname, '..', 'avatars');
 const frames = 12;
 
 async function animate(name, size) {
-  if (/^(B3d|B6c|B2|A3)-/.test(name) || name === "B6c") {
+  if (/^(A1|A3|B8|B2d)-/.test(name)) return;
+  if (/^(B3d|B6c|B2)-/.test(name) || name === "B6c") {
     const { frames: poses, delay } = await require("./characters.cjs").poses(name, size);
     return save(name, size, Buffer.concat(poses), poses.length, delay);
   }
@@ -74,6 +75,15 @@ async function save(name, size, strip, frames, delay) {
 }
 
 async function main(ids) {
+  for (const id of ["A1", "A3", "B8", "B2d"]) {
+    if (ids.length && !ids.includes(id)) continue;
+    for (let level = id === "B2d" ? 0 : 1; level <= (id === "B8" ? 2 : 3); level++) {
+      await require("./expressions.cjs").draw(level ? id + "-" + level : id, save);
+    }
+  }
+  if (!ids.length || ids.includes("B3d")) {
+    for (const size of [96, 240]) await animate("B3d-3", size);
+  }
   if (!ids.length || ids.includes("B6c")) {
     for (const size of [96, 240]) await animate("B6c", size);
   }
