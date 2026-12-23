@@ -100,7 +100,7 @@ export function createAccounts(store, { now = Date.now } = {}) {
   // Punkte und Kristalle gutschreiben. Jeder Levelaufstieg bringt eine ungeöffnete Lootbox (#64).
   function reward(account, mode, place, players) {
     const gained = xpReward(mode, place, players);
-    const crystals = crystalReward(place, players);
+    const crystals = crystalReward(place, players, mode);
     const next = addXp(account, gained);
     store.change(() => {
       account.level = next.level;
