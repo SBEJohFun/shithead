@@ -1,4 +1,4 @@
-// Generate only the two intermediate looks from their own, unmodified stills.
+// Render intermediate looks and the repaired Silva original from the source art.
 const sharp = require('sharp');
 const { readdirSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
@@ -6,6 +6,10 @@ const root = join(__dirname, '..', 'avatars');
 const frames = 12;
 
 async function animate(name, size) {
+  if (/^(B3d|B6c|B2|A3)-/.test(name) || name === "B6c") {
+    const { frames: poses, delay } = await require("./characters.cjs").poses(name, size);
+    return save(name, size, Buffer.concat(poses), poses.length, delay);
+  }
   const pixel = name.startsWith('B');
   const second = name.endsWith('-2');
   const side = pixel ? 24 : size;
@@ -31,7 +35,7 @@ async function animate(name, size) {
   const drop = Math.min(step, (side - 1 - bottom) * scale);
   const drift = Math.min(step, left * scale, (side - 1 - right) * scale);
   const strip = Buffer.alloc(size * size * 4 * frames);
-  const glider = /^(B6c|B7|B7c|B7d|B4d)-/.test(name);
+  const glider = /^(B7|B7c|B7d|B4d)-/.test(name);
   for (let f = 0; f < frames; f++) {
     const t = f / frames;
     const wave = Math.sin(2 * Math.PI * t);
@@ -56,9 +60,13 @@ async function animate(name, size) {
       }
     }
   }
+  return save(name, size, strip, frames, second ? 150 : 170);
+}
+
+async function save(name, size, strip, frames, delay) {
   const raw = { width: size, height: frames * size, pageHeight: size, channels: 4 };
   const gif = await sharp(strip, { raw }).gif({
-    loop: 0, delay: Array(frames).fill(second ? 150 : 170), colours: 64, dither: 0
+    loop: 0, delay: Array(frames).fill(delay), colours: 64, dither: 0
   }).toBuffer();
   const { pages } = await sharp(gif).metadata();
   if (!(pages > 1) || gif.length >= 150000) throw Error(name + ' ' + size + ': ' + pages + ' frames, ' + gif.length + ' bytes');
@@ -66,6 +74,9 @@ async function animate(name, size) {
 }
 
 async function main(ids) {
+  if (!ids.length || ids.includes("B6c")) {
+    for (const size of [96, 240]) await animate("B6c", size);
+  }
   for (const file of readdirSync(root)) {
     const match = /^([AB]\d+[a-d]?)-[12]\.svg$/.exec(file);
     if (!match || (ids.length && !ids.includes(match[1]))) continue;
