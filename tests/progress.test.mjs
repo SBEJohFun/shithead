@@ -56,12 +56,12 @@ test("Partien gegen Bots zählen nur mit Ticket, plausibler Dauer und gültigem 
   assert.equal(account.level, expected.level);
   assert.equal(account.xp, expected.xp);
   assert.equal(store.data.accounts.spieler.xp, expected.xp);
-  assert.equal(reward.crystals, 20);
-  assert.equal(account.crystals, 20);
-  assert.equal(reward.balance, 20);
+  assert.equal(reward.crystals, 25);
+  assert.equal(account.crystals, 25);
+  assert.equal(reward.balance, 25);
 });
 
-test("Jede Platzierungsstufe bringt 5 Kristalle", () => {
+test("Einfach bringt 5 Kristalle je Platzierungsstufe", () => {
   assert.deepEqual([1, 2, 3, 4].map(place => crystalReward(place, 4)), [20, 15, 10, 5]);
   assert.deepEqual([1, 2].map(place => crystalReward(place, 2)), [10, 5]);
 });
@@ -118,4 +118,18 @@ test("Online-Partien vergeben Punkte an eingeloggte Spieler nach Platz", async t
   assert.equal(accounts.me(session).xp, expected.xp);
   assert.equal(accounts.me(session).level, expected.level);
   assert.equal(handle({ action: "state", id }, guest.token).room.reward, undefined);
+});
+
+test("Botbonus skaliert mit besiegten Gegnern, Online bleibt unverändert", () => {
+  for (const [mode, xp] of [
+    ["einfach", 10], ["normal", 15], ["schwer", 25], ["online", 50]
+  ]) {
+    for (let players = 2; players <= 4; players++) {
+      for (let place = 1; place <= players; place++) {
+        const beaten = players - place;
+        assert.equal(crystalReward(place, players, mode), 5 + 5 * beaten + (mode === "schwer" && beaten ? 5 : 0));
+        assert.equal(xpReward(mode, place, players), xp + beaten * (mode === "online" ? 20 : xp));
+      }
+    }
+  }
 });

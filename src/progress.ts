@@ -5,14 +5,15 @@ export type Mode = "einfach" | "normal" | "schwer" | "online";
 
 export const maxLevel = 100;
 // Punkte für Grundwert und je Mitspieler hinter dir. Schwerere Bots zählen mehr.
-export const xpBase: Record<Mode, number> = { einfach: 10, normal: 15, schwer: 20, online: 50 };
-export const xpPerBeaten: Record<Mode, number> = { einfach: 10, normal: 15, schwer: 20, online: 20 };
+export const xpBase: Record<Mode, number> = { einfach: 10, normal: 15, schwer: 25, online: 50 };
+export const xpPerBeaten: Record<Mode, number> = { einfach: 10, normal: 15, schwer: 25, online: 20 };
 
-// Kristalle nach jeder gewerteten Partie: 5 je Platzierungsstufe, der letzte Platz bekommt 5,
-// bei vier Plätzen der Sieger 20.
+// Der Bonus gilt nur für besiegte Bots. Letzte Plätze behalten den Grundwert.
 export const crystalsPerPlace = 5;
-export function crystalReward(place: number, players: number) {
-  return crystalsPerPlace * Math.max(1, players - place + 1);
+export function crystalReward(place: number, players: number, mode: Mode = "einfach") {
+  const beaten = Math.max(0, players - place);
+  const bonus = mode === "schwer" && beaten > 0 ? 5 : 0;
+  return crystalsPerPlace * (1 + beaten) + bonus;
 }
 
 // Bedarf vom Level zum nächsten: 50, 75, 100, …
