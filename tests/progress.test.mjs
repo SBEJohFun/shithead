@@ -133,3 +133,46 @@ test("Botbonus skaliert mit besiegten Gegnern, Online bleibt unverändert", () =
     }
   }
 });
+
+test("Platz zwei gegen drei schwere Bots übersteht Neustart und verlorene Antwort", async () => {
+  const { store, accounts, session, tick } = await setup();
+  const { game } = accounts.botStart(session, { bots: 3, strategy: "schwer" });
+  assert.equal(accounts.me(session).botTicket, undefined);
+  tick(botLimits.minMs);
+  const restarted = createAccounts(store, { now: () => Date.UTC(2026, 11, 21, 12, 1) });
+  const result = restarted.botResult(session, { game, place: 2 });
+  assert.equal(result.reward.gained, 75);
+  assert.equal(result.reward.crystals, 20);
+  assert.equal(result.account.level, 2);
+  assert.equal(result.account.xp, 25);
+  assert.equal(result.account.botReceipt, undefined);
+  assert.deepEqual(restarted.botResult(session, { game, place: 2, retry: true }), result);
+  assert.equal(store.data.accounts.spieler.botGames.count, 1);
+  assert.throws(() => restarted.botResult(session, { game, place: 1, retry: true }), { status: 409 });
+});
+
+test("Siegerehrung erhält nach Antwortverlust den Beleg und bei Ablehnung eine Erklärung", async () => {
+  const { rewardStart, rewardFinish } = await import("../dist/src/reward.js");
+  const original = globalThis.fetch;
+  globalThis.location = { hostname: "localhost" };
+  const expected = { gained: 75, crystals: 20, levelUp: 1, level: 2, xp: 25, needed: 75 };
+  const calls = [];
+  try {
+    globalThis.fetch = async (_, options) => {
+      const body = JSON.parse(options.body);
+      calls.push(body);
+      if (body.action === "botStart") return Response.json({ game: "test" });
+      if (!body.retry) throw new Error("offline");
+      return Response.json({ reward: expected });
+    };
+    rewardStart("schwer", 3);
+    assert.deepEqual(await rewardFinish(2), expected);
+    assert.deepEqual(calls[2], { ...calls[1], retry: true });
+    globalThis.fetch = async () => Response.json({}, { status: 401 });
+    rewardStart("schwer", 3);
+    assert.match(await rewardFinish(2), /Anmeldung/);
+  } finally {
+    globalThis.fetch = original;
+    delete globalThis.location;
+  }
+});

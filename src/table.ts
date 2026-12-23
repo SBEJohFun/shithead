@@ -12,8 +12,8 @@ import { effectiveRank, playError } from "./rules.js";
 import { beginDrag, clearMotion, fly } from "./motion.js";
 import { clearEffects, showEffect } from "./effects.js";
 import { playEffect } from "./play-effect.js";
-import { showReward } from "./level.js";
-import { rewardFinish, rewardStart, type Reward } from "./reward.js";
+import { levelMeter, showReward } from "./level.js";
+import { announceReward, rewardFinish, rewardStart, type Reward } from "./reward.js";
 
 const hand = document.querySelector<HTMLElement>("#hand")!;
 const handCount = document.querySelector<HTMLElement>("#hand-count")!;
@@ -460,7 +460,27 @@ function showResults() {
   results.hidden = false;
   results.querySelector("h2")!.focus({ preventScroll: true });
   const spectator = !!remote && !host;
-  if (!remote) void rewardFinish([...game.finished, game.loser!].indexOf(0) + 1);
+  const current = session;
+  let revealed = false;
+  let waiting = !remote;
+  let note = "Wertung wird geladen …";
+  function displayResult() {
+    if (!revealed || session !== current || results.hidden) return;
+    rematch.disabled = waiting;
+    if (pendingReward) showReward(rewardBox, pendingReward);
+    else if (!remote) {
+      rewardBox.replaceChildren(note);
+      if (account) rewardBox.append(levelMeter(account.level, account.xp));
+      rewardBox.hidden = false;
+    }
+  }
+  if (!remote) void rewardFinish([...game.finished, game.loser!].indexOf(0) + 1).then(result => {
+    if (session !== current || results.hidden) return;
+    waiting = false;
+    if (typeof result === "string") note = result;
+    else announceReward(result);
+    displayResult();
+  });
   rematch.hidden = spectator;
   rematch.disabled = true;
   waitHost.hidden = !spectator;
@@ -483,8 +503,8 @@ function showResults() {
     if (index + 1 < entries.length) {
       revealTimer = window.setTimeout(() => reveal(index + 1), 1050);
     } else {
-      rematch.disabled = false;
-      if (pendingReward) showReward(rewardBox, pendingReward);
+      revealed = true;
+      displayResult();
     }
   }
   revealTimer = window.setTimeout(() => reveal(0), 300);

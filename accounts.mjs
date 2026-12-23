@@ -87,7 +87,7 @@ export function checkPasswordRules(value) {
 
 // Öffentliche Sicht auf den eigenen Account. Hash und Sitzungen verlassen den Server nie.
 function publicAccount(account) {
-  const { hash, created, ...rest } = account;
+  const { hash, created, botTicket, botReceipt, ...rest } = account;
   return rest;
 }
 
@@ -95,7 +95,7 @@ export function createAccounts(store, { now = Date.now } = {}) {
   const failures = new Map(); // Benutzername oder Adresse -> { count, until }
   const registrations = new Map(); // Adresse -> Zeitpunkte
   const dummy = hashPassword("dummy-password");
-  const tickets = new Map(); // Account -> laufende Partie gegen Bots, je Account nur eine
+
 
   // Punkte und Kristalle gutschreiben. Jeder Levelaufstieg bringt eine ungeöffnete Lootbox (#64).
   function reward(account, mode, place, players) {
@@ -184,15 +184,23 @@ export function createAccounts(store, { now = Date.now } = {}) {
         throw new AccountError("Ungültige Partie.");
       }
       const game = randomBytes(12).toString("base64url");
-      tickets.set(id, { game, bots, strategy, started: now() });
+      // Das Ticket muss einen Neustart zwischen Ausgabe und Abrechnung überstehen.
+      store.change(() => {
+        store.data.accounts[id].botTicket = { game, bots, strategy, started: now() };
+      });
       return { game };
     },
 
     botResult(key, request) {
       const id = signedIn(key);
-      const ticket = tickets.get(id);
+      const account = store.data.accounts[id];
+      const receipt = account.botReceipt;
+      if (request.retry === true && receipt && receipt.game === request.game && receipt.place === request.place) {
+        return { account: publicAccount(account), reward: receipt.reward };
+      }
+      const ticket = account.botTicket;
       if (!ticket || ticket.game !== request.game) throw new AccountError("Diese Partie ist nicht bekannt.", 409);
-      tickets.delete(id);
+      store.change(() => { delete account.botTicket; });
       const elapsed = now() - ticket.started;
       if (elapsed < botLimits.minMs || elapsed > botLimits.maxMs) {
         throw new AccountError("Diese Partie wird nicht gewertet.", 422);
@@ -201,7 +209,6 @@ export function createAccounts(store, { now = Date.now } = {}) {
       if (!Number.isInteger(request.place) || request.place < 1 || request.place > players) {
         throw new AccountError("Ungültiger Platz.");
       }
-      const account = store.data.accounts[id];
       const today = new Date(now()).toISOString().slice(0, 10);
       const count = account.botGames?.day === today ? account.botGames.count : 0;
       if (count >= botLimits.daily) {
@@ -210,6 +217,9 @@ export function createAccounts(store, { now = Date.now } = {}) {
       }
       store.change(() => { account.botGames = { day: today, count: count + 1 }; });
       const result = reward(account, ticket.strategy, request.place, players);
+      store.change(() => {
+        account.botReceipt = { game: ticket.game, place: request.place, reward: result };
+      });
       return { account: publicAccount(account), reward: result };
     },
 

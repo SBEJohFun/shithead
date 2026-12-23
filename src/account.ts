@@ -61,6 +61,8 @@ document.addEventListener("reward", event => {
   const { level, xp, balance } = (event as CustomEvent<Reward>).detail;
   showProgress(level, xp);
   if (player && balance !== undefined) {
+    player.level = level;
+    player.xp = xp;
     player.crystals = balance;
     document.querySelector("#crystals")!.textContent = "◆ " + balance;
     document.querySelector("#crystals")!.setAttribute("aria-label", balance + " Kristalle");
