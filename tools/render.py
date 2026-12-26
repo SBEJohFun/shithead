@@ -16,15 +16,15 @@ def palette(im):
     return p
 def generate(path):
     id=path.stem
-    if id in ('A1', 'A3', 'B2d'):
-        return  # All evolved poses are drawn by tools/expressions.cjs.
+    if id in ('A1', 'A3', 'B2d', 'B3b', 'B3c', 'B2a', 'B2b', 'B6a', 'B6d', 'B9'):
+        return  # Their designs are maintained alongside the JS animation generators.
     pixel=id.startswith('B')
     module=modules[(int(re.search(r'\d+',id)[0])+1)//2 if pixel else 0]
     art=importlib.import_module(module).art
     header,body=path.read_text().split('>',1)
     body=body.split('</svg>')[0]
     for level in range(0 if id == 'B5d' else 1, 4):
-        if id == 'B8' and level < 3:
+        if id in ('A6', 'B8') and level < 3:
             continue  # Keep the existing final form, redraw the earlier looks in JS.
         name=f'{id}-{level}' if level else id
         if level in (1, 2):

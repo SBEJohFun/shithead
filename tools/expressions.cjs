@@ -25,7 +25,8 @@ function quak(base, level, f) {
   if (blink) face = face.replaceAll('cy="44" r="17"', 'cy="44" r="17" transform="translate(0 33) scale(1 .25)"');
   face = face.replace(/M62 88[^"]+Z/, `M60 88Q71 80 82 84Q85 104 ${tip-4} ${height-5}Q${tip+6} ${height} ${tip-2} ${height+9}C${tip-15} ${height+28} 59 120 60 88Z`)
     .replace('M73 87q0 9 6 13', `M73 87q1 14 ${8+reach} ${16-reach/2}`);
-  const petal = (angle, color, s) => group(`translate(64 33) rotate(${angle}) scale(${s})`,
+  const crown = level===3 ? 25 : 33;
+  const petal = (angle, color, s) => group(`translate(64 ${crown}) rotate(${angle}) scale(${s})`,
     path('M0 0Q-19-9 0-27Q19-9 0 0Z',color) + path('M0-4V-17','none',1.8));
   let back='', front=pair(petal(67,'#26c79b',.68));
   if (level>=2) {
@@ -33,18 +34,19 @@ function quak(base, level, f) {
     front+=pair(petal(49,'#ff8fb3',.94))+pair(dot(27,65,3,'#16ae9f')+dot(21,62,2,'#16ae9f'));
   }
   if (level===3) {
-    front+=pair(petal(78,'#fa548e',1.19))+pair(petal(31,'#ff9fc4',1.06));
+    front+=pair(petal(78,'#fa548e',1.19))+pair(petal(31,'#ff9fc4',1));
     for(let i=0;i<5;i++){
       const p=(f/12+i/5)%1, x=i%2 ? 117 : 9, y=118-82*p;
       front+=dot(x,y,6-p*3,'#6fedee')+dot(x-1,y-2,1.5,'white');
     }
   }
-  front+=petal(0,'#ff8fb3',1)+dot(64,29,level===3?5:3,gold);
+  front+=petal(0,'#ff8fb3',level===3 ? .93 : 1)+dot(64,crown-4,level===3?5:3,gold);
   if (f>=1 && f<=5) {
     const x=[0,24,40,89,118,123][f], y=[0,12,10,18,55,72][f];
     front+=group(`translate(${x} ${y})`,dot(-3,-4,4,'#a5efff')+dot(3,-4,4,'#d7faff')+dot(0,0,4,'#272338'));
   }
-  return group(`translate(4 ${4-jump*.75}) scale(.94)`,back+face+front);
+  const lift=level===3 ? .45 : .75;
+  return group(`translate(4 ${4-jump*lift}) scale(.94)`,back+face+front);
 }
 
 function fiete(base, level, f) {
@@ -83,7 +85,7 @@ function fiete(base, level, f) {
 
 const palette = {
   k:'150f2d',r:'c52542',s:'721d42',o:'ff6826',a:'ff9b24',y:'ffd340',w:'fff8cb',
-  v:'6d3db7',b:'372074',p:'ef67c3',l:'c28cff',c:'77f9ff'
+  e:'ced3ff',u:'b884ff',m:'fc50ba',P:'ffafd8',v:'6d3db7',b:'372074',p:'ef67c3',l:'c28cff',c:'77f9ff'
 };
 function grid() {
   const pixels=new Map();
@@ -174,24 +176,35 @@ function flappi(base,level,f) {
   const {paint,stamp,svg}=grid();
   const beat=Math.sin(f*tau/8);
   const bob=Math.round(Math.sin(f*tau/16));
+  // Secondary wings grow from the body at x=7 and x=16.
+  const flap=x=>Math.round(Math.max(0,6-x)*.52*beat);
+  if(level===2)for(const mirror of [false,true]){
+    const lower=['...kkkk','..kuvvk','.kumPvk','kvPmmvk','kvvvkkk','kkkk...'];
+    for(let i=0;i<7;i++){
+      const x=1+i;
+      const lag=Math.round((6-i)*Math.sin(f*tau/8-1)*.18);
+      for(let y=0;y<lower.length;y++){
+        const c=lower[y][i];
+        if(c!=='.')stamp(x,15+y+bob+lag,[c],mirror);
+      }
+    }
+  }
   for(let y=0;y<24;y++) for(let x=0;x<24;x++) {
     const i=(24*y+x)*4;
     if(!base[i+3])continue;
     const edge=Math.min(x,23-x);
-    const flap=edge<6 && y>=8 ? Math.round((6-edge)*.52*beat) : 0;
-    paint(x,y+bob+flap,base.toString('hex',i,i+3));
+    paint(x,y+bob+(y>=8 ? flap(edge) : 0),base.toString('hex',i,i+3));
   }
+  // Pale ears, then pink wing veins and small starlight tips.
   for(const mirror of [false,true]){
-    stamp(4,1+bob,['.kkk','kwclk','kcvvk'],mirror);
-    stamp(5,16+bob,['.kkk','kppp','kvvv','.kkk'],mirror);
+    stamp(4,1+bob,['.kkk','kwwek','keuek'],mirror);
+    stamp(3,10+bob+flap(3),['m','P'],mirror);
     if(level===2){
-      stamp(0,9+bob+Math.round(beat*2),['.c..','cwpl','.clp','..pp','..lv'],mirror);
-      stamp(7,4+bob,['..k','..kc','.klc','kvvc'],mirror);
+      for(const [x,y,c] of [[4,9,'m'],[2,11,'P'],[1,12,'P'],[1,13,'m'],[0,14,'m']])
+        stamp(x,y+bob+flap(x),[c],mirror);
+      stamp(1,17+bob+Math.round(.9*Math.sin(f*tau/8-1)),['.w.','wP.','.w.'],mirror);
     }
   }
-  stamp(9,17+bob,['kppppk','kvllvk','.kkkk.']);
-  if(level===2)stamp(9,17+bob,['..yy..','.ylcy.','..cy..','..yy..']);
-  if(level===2) stamp(10,6+bob,['.y..','yw..','cy.c','.cc.']);
   if(f===6 || f===7)stamp(11,14+bob,['kkk','kpk','kkk']);
   if(f===11)for(const m of [false,true])stamp(9,12+bob,['vv','kk'],m);
   return svg();

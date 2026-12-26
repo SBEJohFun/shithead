@@ -17,7 +17,7 @@ async function animate(name, size) {
 async function save(name, size, strip, frames, delay) {
   const raw = { width: size, height: frames * size, pageHeight: size, channels: 4 };
   const gif = await sharp(strip, { raw }).gif({
-    loop: 0, delay: Array(frames).fill(delay), colours: name.startsWith('A') && !/^A[13]-/.test(name) ? 32 : 64, dither: 0
+    loop: 0, delay: Array.isArray(delay) ? delay : Array(frames).fill(delay), colours: name.startsWith('A') && !/^A[13]-/.test(name) ? 32 : 64, dither: 0
   }).toBuffer();
   const { pages } = await sharp(gif).metadata();
   if (!(pages > 1) || gif.length >= 150000) throw Error(name + ' ' + size + ': ' + pages + ' frames, ' + gif.length + ' bytes');
@@ -44,6 +44,9 @@ async function main(ids) {
     const match = /^([AB]\d+[a-d]?)-[12]\.svg$/.exec(file);
     if (!match || (ids.length && !ids.includes(match[1]))) continue;
     for (const size of [96, 240]) await animate(file.slice(0, -4), size);
+  }
+  for (const module of ['woodland','embers','tides','frost']) {
+    await require('./' + module + '.cjs').draw(ids, save);
   }
 }
 main(process.argv.slice(2));

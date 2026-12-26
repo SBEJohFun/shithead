@@ -36,6 +36,10 @@ function flower(out, f, second, petals, final) {
   // Look from one bud to the next, then smile and blink.
   const shift = [0,0,1,1,1,0,0,-1,-1,0,0,0][f];
   const set = (x,y,c) => out.writeUInt32BE(c,pixel(x,y));
+  // Erase all old facial pixels before glancing to avoid doubled stripes.
+  for(let y=9;y<=14;y++) for(let x=7;x<=16;x++) {
+    if(out.readUInt32BE(pixel(x,y))===ink && (y<=12 || f>=4&&f<=7))set(x,y,yellow);
+  }
   for (const x of [8,14]) {
     for(let i=0;i<2;i++) for(let y=10;y<=12;y++) set(x+i,y,yellow);
     if(f===9 || (f===5 && x===14)) {
