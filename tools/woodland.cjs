@@ -66,6 +66,21 @@ function finalPose(id,design,f,n){
   return pose;
 }
 
+// Movement of the antler midpoint and angle in the original 128-unit poses.
+// The face already includes this motion. Apply it only to the floral layer.
+const antlers = [
+  [0,0,0], [0,1.4,0], [-1.3,.6,-1.9], [-2.4,-.7,-3.8],
+  [-.5,-1.2,-.6], [0,.3,0], [2.2,1.5,3.3], [2.2,.7,3.4],
+  [.1,-1.1,.2], [0,-1.2,0], [0,-1.1,0]
+];
+function fina(design,body,face,f) {
+  const [dx,dy,angle]=antlers[f];
+  const layer=design.replace(body,'').replace(/<g transform="translate\(0 0(?:\.0)?\)">/,
+    () => face+'<g transform="translate('+dx+' '+dy+') rotate('+angle+' 64 28)">');
+  if(!layer.includes(face))throw Error('Missing antler layer');
+  return layer;
+}
+
 function dust(svg,f,n) {
   // Eight falling leaves or motes outside the face.
   const placed=/translate\([\d.]+ [\d.]+\) rotate\([\d.]+\) scale\([\d.]+\)/g;
@@ -104,7 +119,7 @@ async function draw(ids,save) {
             const source=original.subarray(bytes*keys[f],bytes*(keys[f]+1));
             const png=await sharp(source,{raw:{width:size,height:size,channels:4}}).png().toBuffer();
             const face=`<image width="128" height="128" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="data:image/png;base64,${png.toString('base64')}"/>`;
-            frame=id==='A6'?momo(face,level,Math.sin(tau*f/n)):design.replace(body,face);
+            frame=id==='A6'?momo(face,level,Math.sin(tau*f/n)):fina(design,body,face,f);
           }else frame=finalPose(id,design,f,n);
           if(level===3)frame=dust(frame,f,n);
           poses.push(await sharp(Buffer.from(frame)).resize(size,size).ensureAlpha().raw().toBuffer());

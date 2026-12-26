@@ -114,7 +114,10 @@ def art(id, level, t, body):
     elif id == 'B9d':
         sprite(9,6,'..h../.hih./hwtmg/.gtg./..o..')
         if level >= 2:
-            sprite(3,17,'ww..ww..ww..ww..ww/iwwwwwwwwwwwwwwwwi/.iikiiiikiiiikiii./..iiiiiiiiiiiiii..')
+            # A narrow burnished rim with inset stones, below the smile.
+            sprite(3,18,'ohhhhhhhh/ogooooooo/.booooooo',True)
+            sprite(5,18,'hgo/gro',True)
+            sprite(10,18,'ghhg/orro' if full else 'ghhg/oggo')
             sprite(5,1,'.w./whh/.o.',True)
             sprite(11,1,'wh/ho')
         if full:
@@ -139,15 +142,15 @@ def art(id, level, t, body):
             for n in range(7):
                 c='roghsit'[n]
                 sprite(8+n,8-abs(n-3),c+'/'+c)
-                sprite(8+n,15+abs(n-3)//2,c+'/'+c)
                 phase=a+n*tau/7
                 glint(11.5+10*cos(phase),11.5+10*sin(phase),c,n%3==0)
     elif id == 'B10a':
         glint(6,7,'p')
         sprite(7,5,'www')
         if level >= 2:
-            sprite(1,11,'.h./hg./.oh/..gh/...gh/....gh/.....gh/......gh/.......gh/........gh/.........gg',True)
-            sprite(10,19,'hrrh/gprg/.go.')
+            # Follow the gem's bevel and overlap the edge by one pixel.
+            sprite(3,11,'h./gh/oh/.gh/..gh/...gh/....gh/.....gh/......gh',True)
+            sprite(10,18,'ghhg/hrrh/gprg/.go.')
         if full:
             sprite(4,0,'h......hh......h/gh....hwwh....hg/ohh..hgrrgh..hho/.ohhhgprrpghhhho./..hggggggggggh../..ohhhhhhhhhho..')
             beat=abs(sin(a*2))

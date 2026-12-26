@@ -108,13 +108,31 @@ function pose(id,level,base,f) {
         sparkle(2,15+wave,ice);sparkle(21,4-wave,sky,true);
       }
       break;
-    case 'B5':
-      rect(8,12,7,3,0xffdf29ff);
-      eyes(8,13,12,0xffdf29ff,{wink:true});
-      smile(10,15,0xffdf29ff);
+    case 'B5': {
+      // Zapp's inward brows, pale cheeks and tiny mouth follow stage two.
+      const yellow=0xffdf29ff;
+      rect(7,12,8,4,yellow);
+      for(const side of [-1,1]){
+        const x=side<0?8:12;
+        const cheek=side<0?7:13;
+        rect(cheek,13,2,2,0xfffde2ff);
+        rect(cheek,15,2,1,0xff6747ff);
+        if(closed || (side<0 && f>=17 && f<=19)){
+          rect(x,13,2,1,ink);
+          dot(x+(side<0?-1:2),12,ink);
+        }else{
+          rect(x+(side<0?-1:0),12,3,1,ink);
+          rect(x,13,2,2,ink);
+        }
+      }
+      rect(10,15,2,1,ink);
+      if(f>=4 && f<=7){
+        rect(9,15,4,2,ink);rect(10,16,2,1,pink);
+      }else if(f>=17 && f<=19)dot(12,14,ink);
       for(const x of [4,17])if((f+x)%8<3)sparkle(x,6+wave,gold,true);
       if(f%8===1)rect(9,3,5,1,white);
       break;
+    }
     case 'B5a':
       eyes(8,14,12,0xffdf21ff,{wink:true});smile(12,15,0xffdf21ff,true);
       if(level){
@@ -160,7 +178,21 @@ function pose(id,level,base,f) {
       rect(7,4+drop,9,4,ink);
       for(const x of [8,13])rect(x,5+drop+(drop>=3?1:0),2,drop>=3?1:2,gold);
       rect(10,2+drop,3,1,0xfc3867ff);dot(11,2+drop,white);
-      if(drop<2)rect(10,14,3,2,0xfa4774ff);
+      // The tongue retracts as the lid shuts and flops past the lower lip
+      // as it opens. Keep the root inside the mouth while the tip curls.
+      const tip=[0,1,2,2,1,0,-1,-1,0,0,0,0,1,1,0,-1,-2,-2,-1,0,1,1,0,0][f];
+      const length=[0,0,-1,-1,0,1,0,-1,-2,-3,-3,-2,-1,0,1,1,0,-1,0,1,1,0,0,0][f];
+      rect(7,15,8,7,ink);
+      rect(7,22,7,1,0);
+      for(let y=14;y<=22+length;y++){
+        const v=(y-14)/(8+length);
+        const sy=Math.round(15+7*v), dx=Math.round(tip*v);
+        for(let x=7;x<15;x++){
+          const c=base[idx(x,sy)];
+          if(c===0xfa4774ff || c===0xb21a58ff || (c===ink && sy>=21))
+            dot(x+dx,y,c);
+        }
+      }
       for(let j=0;j<3;j++){
         const q=(f+8*j)%24;
         if(q<15){
@@ -193,6 +225,7 @@ function pose(id,level,base,f) {
       smile(12,16,0xffc056ff);
       for(const x of [3,20])sparkle(x,5+wave*(x===3?-2:2),gold,f%5===1);
       move(9,1,6,6,0,wave);
+      if(wave<0)rect(10,6,4,1,0xd87830ff);
       break;
     case 'B10':
       eyes(7,12,13,ink,{color:gold,glint:true,height:2});

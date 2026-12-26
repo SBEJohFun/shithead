@@ -5,7 +5,7 @@ const { join } = require('node:path');
 const root = join(__dirname, '..', 'avatars');
 
 async function animate(name, size) {
-  if (/^(A1|A3|B8|B2d)-/.test(name)) return;
+  if (/^(A1|A3|A5|B8|B2d|B3c)-/.test(name)) return;
   if (/^(B3d|B6c|B2)-/.test(name) || name === "B6c") {
     const { frames: poses, delay } = await require("./characters.cjs").poses(name, size);
     return save(name, size, Buffer.concat(poses), poses.length, delay);

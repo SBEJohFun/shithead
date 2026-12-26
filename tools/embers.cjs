@@ -189,11 +189,21 @@ function acorn(base,level,f){
       stamp(a,5,8,'a..a..a..a..a');
     }
   }
-  const cap=a.slice();
-  for(let x=0;x<24;x++)for(let y=0;y<=11;y++){
-    const dy=round((x-12)*wave(2*f)*.13);
-    const sy=Math.min(11,y-dy);
-    a[at(x,y)]=sy>=0?cap[at(x,sy)]:0;
+  // Keep the glint outside the moving brim.
+  if(level===3){
+    a[at(23,11)]=a[at(22,12)]=a[at(23,12)]=a[at(23,13)]=0;
+    stamp(a,20,2,'.w./wlw/.w.');
+  }
+  // Slide the whole cap one pixel with the glance. The shaded backing
+  // meets the face even at the outermost poses.
+  const dx=f>=4 && f<=6 ? 1 : f>=15 && f<=16 ? -1 : 0;
+  if(dx){
+    const cap=a.slice(0,24*12);
+    a.fill(0,0,24*12);
+    stamp(a,5,10,'stttttttttttts/kkkkkkkkkkkkkk');
+    for(let i=0;i<cap.length;i++){
+      if(cap[i] && i%24+dx>=0 && i%24+dx<24)a[i+dx]=cap[i];
+    }
   }
   expression(a,f,8,14,13,3,0xffe572ff);
   return a;
@@ -236,7 +246,7 @@ function still(a){
 async function draw(ids,save){
   const plans=[
     ['B2',[3],blaze],['B2a',[0,1,2,3],candle],['B2b',[0,1,2,3],volcano],
-    ['B2c',[3],coal],['B3',[3],sprout],['B3b',[0,3],radish],['B3c',[0,1,3],acorn],
+    ['B2c',[3],coal],['B3',[3],sprout],['B3b',[0,3],radish],['B3c',[0,1,2,3],acorn],
   ];
   for(const [id,levels,pose] of plans){
     if(ids.length && !ids.includes(id))continue;

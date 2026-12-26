@@ -190,5 +190,10 @@ def art(id, level, t, body):
                 dust += shine(x,128-y,.42+.45*sin(p*3.14),color)
     scale = .745 if last else .86 if mid else .94
     centered = f'<g transform="{motion}">{body}{front}</g>'
-    figure = place(back + centered,64*(1-scale),64*(1-scale),0,scale)
+    # Leave space above Fina's antlers for the tilted poses.
+    if id == 'A5' and level == 1:
+        scale = .9
+    pad = 64*(1-scale)
+    extra = {1: 6, 2: 2}.get(level, 0) if id == 'A5' else 0
+    figure = place(back + centered,pad,pad+extra,0,scale)
     return f'<g stroke-linecap="round" stroke-linejoin="round">{figure}{dust}</g>'

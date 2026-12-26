@@ -7,7 +7,7 @@ const root = join(__dirname, '..', 'avatars');
 const svg = name => readFileSync(join(root,name+'.svg'),'utf8');
 const raw = width => ({width,height:width,channels:4});
 const repairs = ['B1b','B4a','B4b','B4c','B5a','B5b','B9c','B9d','B7c-3','B9b-3'];
-const redraw = new Set([...repairs,'B2c-1','B2c-2','B3a-1','B3a-2','B3b-1','B3b-2','B6d-1','B6d-2','B1a-2','B3c-2','B7c-1','B7c-2','B8c-2','B6b-1','B6b-2','B8d-1','B8d-2']);
+const redraw = new Set([...repairs,'B2c-1','B2c-2','B3a-1','B3a-2','B3b-1','B3b-2','B6d-1','B6d-2','B1a-2','B7c-1','B7c-2','B8c-2','B6b-1','B6b-2','B8d-1','B8d-2']);
 
 async function originals(id,size) {
   const img=sharp(join(root,String(size),id+'.gif'),{animated:true});
@@ -199,14 +199,6 @@ function custom(name,id,base) {
         rect(8,13,3,1,get(12,13));rect(14,13,3,1,get(12,13));eyes(9,15,12,2,ink,get(12,13),true);grin(11,15);shine();break;
       case 'B9d':
         eyes(8,14,13,3,ink,get(11,14),true);grin(11,16);shine();break;
-      case 'B3c':
-        eyes(8,14,13,3,ink,get(11,14),true);grin(11,16);
-        // Tilt the cap around the centre of its brim.
-        for(let x=0;x<24;x++)for(let y=0;y<=11;y++){
-          const dy=Math.round((x-12)*Math.sin(2*t)*.13);
-          put(x,y,get(x,Math.min(11,y-dy))||0);
-        }
-        break;
       case 'B1a':
         eyes(9,13,15,2,ink,light,true);
         for(let y=8;y<13;y++)for(let x=8;x<16;x++)
