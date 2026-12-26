@@ -162,7 +162,7 @@ def art(id, level, t, body):
             back = ''.join(place(maple,64,67,a+beat*4,2.1) for a in range(-105,106,30))
             motion = f'translate(0 {wave*2})'
         if mid:
-            front += ''.join(place(maple,64,55,a+3*wave,1.41) for a in [-60,60,-30,30,0])
+            front += ''.join(place(maple,64,40,a+3*wave,1.18) for a in [-60,60,-30,30,0])
     elif id == 'A10':
         color = '#48f5f3'
         front = path('M76 26L70 4L101 19L124 12L108 38L86 35L104 29Z',GOLD)
@@ -190,5 +190,10 @@ def art(id, level, t, body):
                 dust += shine(x,128-y,.42+.45*sin(p*3.14),color)
     scale = .745 if last else .86 if mid else .94
     centered = f'<g transform="{motion}">{body}{front}</g>'
-    figure = place(back + centered,64*(1-scale),64*(1-scale),0,scale)
+    # Leave space above Fina's antlers for the tilted poses.
+    if id == 'A5' and level == 1:
+        scale = .9
+    pad = 64*(1-scale)
+    extra = {1: 6, 2: 2}.get(level, 0) if id == 'A5' else 0
+    figure = place(back + centered,pad,pad+extra,0,scale)
     return f'<g stroke-linecap="round" stroke-linejoin="round">{figure}{dust}</g>'

@@ -86,7 +86,9 @@ def art(id, level, t, body):
         if second:
             twins(0, 1, '.kk/kcu/kuk/kuk.kk/kuk.cw/kcukcg/.kccg/..kcg/..kg')
         if final:
-            twins(2, 1+wave, '......kuck/....kkcwwc/..kkccwwcc/.kccwwcccc/kccwcccuup/kcuccuuupp/kucuppppvv/kupvkkkvvv/kvk')
+            # Keep the open silhouette and three wisps of the previous crown.
+            twins(3, 1, '...w..../..cwc..k/.kuwukuc/.kucu.cw/..ug.cup/.ucupvp/..cup/..u')
+            stamp(9, 1, '..cc../.cwwc./kcuuck/.kvvk./..kk..')
             dy = -wave
     elif id == 'B1d':
         stamp(10, 0, '..yy/.yw/yw/yw/.ywy..y/..yyyy')
